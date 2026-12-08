@@ -60,11 +60,22 @@ scene.background = new THREE.Color('#f5f5f2');
 const camera = new THREE.PerspectiveCamera(40, 1, 1, 5000);
 camera.position.set(720, 640, 1000);
 const controls = new OrbitControls(camera, renderer.domElement);
-controls.target.set(P.box.w / 2, P.box.h / 2, -P.box.d / 2);
+// 视角中心取所有零件的包围盒（不依赖 params 的字段名，参数改了也不会白屏）
+const B = { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity, z0: Infinity, z1: -Infinity };
+for (const p of DATA.parts) {
+  const [x, y, z, w, d, h] = p.shape === 'box' ? [p.x, p.y, p.z, p.w, p.d, p.h]
+    : [p.cx - p.dia / 2, p.cy - p.dia / 2, p.z, p.dia, p.dia, p.h];
+  B.x0 = Math.min(B.x0, x); B.x1 = Math.max(B.x1, x + w);
+  B.y0 = Math.min(B.y0, y); B.y1 = Math.max(B.y1, y + d);
+  B.z0 = Math.min(B.z0, z); B.z1 = Math.max(B.z1, z + h);
+}
+const CXV = (B.x0 + B.x1) / 2, CYV = (B.y0 + B.y1) / 2;
+controls.target.set(CXV, (B.z0 + B.z1) / 2, -CYV);
+camera.position.set(CXV + 550, (B.z0 + B.z1) / 2 + 450, -CYV + 900);
 controls.update();
 scene.add(new THREE.AmbientLight(0xffffff, 0.75));
 const dl = new THREE.DirectionalLight(0xffffff, 0.9); dl.position.set(400, 900, 600); scene.add(dl);
-const grid = new THREE.GridHelper(800, 16, 0xcccccc, 0xe3e3e3); grid.position.set(P.box.w / 2, 0, -P.box.d / 2); scene.add(grid);
+const grid = new THREE.GridHelper(800, 16, 0xcccccc, 0xe3e3e3); grid.position.set(CXV, 0, -CYV); scene.add(grid);
 
 // 坐标换算：设计坐标 (x 右, y 后, z 上) -> three (x, y 上, z 前)
 const meshes = [];
@@ -76,13 +87,15 @@ for (const p of DATA.parts) {
     pos = [p.x + p.w / 2, p.z + p.h / 2, -(p.y + p.d / 2)];
   } else {
     geo = new THREE.CylinderGeometry(p.dia / 2, p.dia / 2, p.h, 32);
-    if (p.axis === 'y') { pos = [p.cx, p.z, -(p.cy + p.h / 2)]; rot = Math.PI / 2; }
+    // 横放的圆柱：z 是中心高度；沿 y 时 cy 是起点，沿 x 时 cx 是起点
+    if (p.axis === 'y') { pos = [p.cx, p.z, -(p.cy + p.h / 2)]; rot = ['x', Math.PI / 2]; }
+    else if (p.axis === 'x') { pos = [p.cx + p.h / 2, p.z, -p.cy]; rot = ['z', Math.PI / 2]; }
     else { pos = [p.cx, p.z + p.h / 2, -p.cy]; }
   }
   const mat = new THREE.MeshStandardMaterial({ color: p.color, transparent: p.opacity < 1, opacity: p.opacity, depthWrite: p.opacity >= 1 });
   const m = new THREE.Mesh(geo, mat);
   m.position.set(...pos);
-  if (rot) m.rotation.x = rot;
+  if (rot) m.rotation[rot[0]] = rot[1];
   m.userData = p;
   if (p.opacity >= 0.5) { const e = new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: 0x555555, transparent: true, opacity: 0.35 })); m.add(e); }
   scene.add(m); meshes.push(m);
