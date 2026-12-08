@@ -11,7 +11,7 @@ board:
   supply:
     input: { voltage: 12V, source: "外置 12V 8A 电源适配器（箱外）", fuse: 8A }
     rails:
-      - { name: 12V, used_by: [LED 灯板, 加热垫, 暖风 PTC, 循环风扇, 排气风扇, 气泵] }
+      - { name: 12V, used_by: [LED 灯板, 加热垫, 暖风 PTC, 循环风扇, 排气风扇, 气泵, 蠕动泵] }
       - { name: 5V,  from: "12V→5V 降压模块", used_by: [ESP32 开发板 5V 输入, CO₂ 传感器, 振动马达] }
       - { name: 3V3, from: "ESP32 开发板板载稳压", used_by: [温湿度传感器 ×2, 水温探头, 浮球开关上拉, 漏水检测] }
 
@@ -29,12 +29,15 @@ pins:
   - { gpio: 17, net: CO2_RX,     to: "CO₂ 传感器 RX", note: "UART1 发送；传感器串口电平是否兼容 3.3V 待查证", status: check }
   - { gpio: 18, net: CO2_TX,     to: "CO₂ 传感器 TX", note: "UART1 接收" }
   - { gpio: 21, net: WATER_TEMP, to: "DS18B20 数据线", note: "单总线，4.7kΩ 上拉到 3V3" }
-  - { gpio: 38, net: WATER_LOW,  to: "浮球水位开关", note: "内部上拉，开关闭合 = 低水位" }
+  - { gpio: 38, net: WATER_LOW,  to: "低水位浮球开关", note: "内部上拉，开关闭合 = 低水位" }
+  - { gpio: 20, net: WATER_HIGH, to: "高水位浮球开关（第二个触点）", note: "v0.4.2 新增，只作输入（内部上拉）。GPIO19/20 是原生 USB 引脚：本项目用开发板的 UART 口下载程序，不用原生 USB，所以可当普通输入用", status: check }
+  - { gpio: 19, net: PUMP_DIR,   to: "补水 / 排水方向开关的第二组触点", note: "v0.4.2 新增，只作输入。读开关位置：只有在“补水”档才允许自动补水", status: check }
   - { gpio: 39, net: LEAK,       to: "漏水检测模块数字输出" }
   - { gpio: 4,  net: TOUCH,      to: "营养液中的触摸电极", note: "电容触摸引脚；导线尽量短，并与其他线分开走" }
   # ---- 执行器（均经 MOS 驱动，低边开关）----
   - { gpio: 5,  net: LED_PWM,    to: "LED 灯板 MOS 驱动", note: "PWM 调光；灯板是否支持 PWM 调光取决于第 4 步选型", status: check }
   - { gpio: 6,  net: HEATER_EN,  to: "加热垫 MOS 驱动", note: "只管根温（营养液）；PWM 比例加热（低频）" }
+  - { gpio: 2,  net: PUMP_EN,    to: "蠕动泵 MOS 驱动（经方向开关换向）", note: "v0.4.2 新增：开 / 关泵；方向由手动双刀双掷开关决定" }
   - { gpio: 1,  net: PTC_EN,     to: "暖风 PTC 发热片 MOS 驱动", note: "v0.4 新增：管空气温度。固件联锁：PTC 开时循环风扇必须开；MOS 选能承受约 4A 的型号" }
   - { gpio: 7,  net: FAN_CIRC,   to: "循环风扇 MOS 驱动", note: "PWM 调速" }
   - { gpio: 15, net: FAN_EXH,    to: "排气风扇 MOS 驱动" }
@@ -49,7 +52,7 @@ pins:
   - { gpio: 48, net: DISP_RST,   to: "屏幕 RST", note: "部分 ESP32-S3-DevKitC-1 版本的板载 RGB 灯接在 GPIO48（另一些版本在 GPIO38），选定开发板后核对；若冲突改用 GPIO1 或 2", status: check }
   - { gpio: 14, net: DISP_BL,    to: "屏幕背光（经三极管或 MOS）", note: "PWM 调亮度；晚上自动调暗" }
 
-# 剩余可用引脚（留给以后扩展）：GPIO2
+# 剩余可用引脚：无。以后要扩展，在箱内 I²C 总线上加一个 I/O 扩展模块（如 PCF8574 一类，第 4 步核实）
 # 室外 PM2.5 不用传感器：由电脑端从网上获取本地数据，通过 MQTT 发给 ESP32
 
 # 功率预算（12V）。数值为设计目标，第 4 步按真实模块更新
@@ -57,6 +60,7 @@ power_budget_w:
   led: 20
   heater: 30                 # 水箱下加热垫（根温）
   ptc_heater: 40             # 风扇前的暖风 PTC（空气温度），v0.4 新增
+  peristaltic_pump: 5        # 12V 蠕动泵，每天只转几分钟（估算，第 4 步核实）
   fan_circ: 1
   fan_exh: 1
   air_pump: 2
@@ -72,12 +76,15 @@ safety:
   - "加热垫串联独立硬件温控器（如 XH-W3001 一类，具体型号第 4 步确定），超过 35°C 断电"
   - "加热垫贴温度保险丝"
   - "PTC 发热片自身恒温（到温度自动限流），另串温度保险丝"
+  - "高水位浮球串在蠕动泵“补水”方向的电源里：水满就断电，程序出错也不会溢出（浮球触点电流额定值第 4 步核实，不够就让它控制一个小继电器）"
   - "220V 只出现在箱外的电源适配器里，箱内全部 12V 以下"
   - "窄高控制盒贴在展示盒右侧板外，线缆从顶板后右角穿线孔进入，用硅胶塞密封；展示盒底板不打孔"
 # 安全（固件层）
 firmware_safety:
   - "任一温度传感器读数失败或超出合理范围 → 关闭加热垫和 PTC"
   - "循环风扇停转或关闭 → 立即关闭 PTC"
+  - "自动补水：只在方向开关为“补水”时运行；每天最多 300mL；转到上限时间还没到高水位 → 停泵报警（水瓶空了或管子漏了）"
+  - "排水：方向开关在“排水”时，屏幕确认后才开始；低水位后再抽一会儿即停，同时关闭加热和气泵"
   - "低水位 → 关闭加热和气泵，报警"
   - "漏水 → 关闭所有水相关设备，报警"
   - "CO₂ > 1500ppm → 开排气风扇，提示停止吹气"

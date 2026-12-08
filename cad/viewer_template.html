@@ -63,6 +63,7 @@ const controls = new OrbitControls(camera, renderer.domElement);
 // 视角中心取所有零件的包围盒（不依赖 params 的字段名，参数改了也不会白屏）
 const B = { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity, z0: Infinity, z1: -Infinity };
 for (const p of DATA.parts) {
+  if (p.group === '外部') continue;   // 桌边水瓶等不属于整机，不参与定视角
   const [x, y, z, w, d, h] = p.shape === 'box' ? [p.x, p.y, p.z, p.w, p.d, p.h]
     : [p.cx - p.dia / 2, p.cy - p.dia / 2, p.z, p.dia, p.dia, p.h];
   B.x0 = Math.min(B.x0, x); B.x1 = Math.max(B.x1, x + w);
