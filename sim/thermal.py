@@ -1,17 +1,18 @@
-"""箱体热计算：亚克力内壁会不会结露、需要多大加热功率、换气能除多少湿。
+"""箱体热计算：亚克力前门会不会起雾、需要多大加热功率、换气能除多少湿、吹多少气能补够 CO₂。
 
-只用 Python 标准库。运行：
+只用 Python 标准库。尺寸和材料读取 cad/params.json，与 CAD 保持一致。运行：
     python sim/thermal.py            # 打印报告
     python sim/thermal.py --write    # 同时写入 sim/out/thermal_report.md
 
 模型说明（一维稳态传热，适合判断趋势和量级，不是精确的三维仿真）：
-- 壁面传热：内表面对流换热 -> 亚克力导热 ->（双层时）空气夹层 -> 亚克力导热 -> 外表面对流换热
-- 内壁温度低于箱内空气露点 => 会结露起雾
-- 角落和边框处比平板更冷，实际结露会更早出现，所以判定时留 1°C 余量
+- 壁面传热：内表面对流换热 -> 墙体各层导热 -> 外表面对流换热
+- 内壁温度低于“箱内露点 + 余量” => 有起雾风险
+- 角落和边框比平板更冷，所以判定时留 1°C 余量
 """
 
 from __future__ import annotations
 
+import json
 import math
 import sys
 from dataclasses import dataclass
@@ -19,14 +20,28 @@ from pathlib import Path
 
 # ---------- 物性与经验参数（来源见每行注释） ----------
 K_ACRYLIC = 0.19       # W/(m·K)，PMMA 导热系数，常见手册值 0.17–0.20
-K_XPS = 0.034          # W/(m·K)，挤塑聚苯板（XPS）导热系数，常见值 0.030–0.035
+K_XPS = 0.034          # W/(m·K)，挤塑聚苯板（XPS），常见值 0.030–0.035
+K_WOOD = 0.13          # W/(m·K)，胶合板 / 密度板，常见值 0.12–0.15（展示盒木板材质待到货确认）
 H_OUT = 8.0            # W/(m²·K)，室内静止空气自然对流 + 辐射，外表面常用 7–9
 H_IN_STILL = 8.0       # W/(m²·K)，箱内无风扇
-H_IN_FAN = 15.0        # W/(m²·K)，箱内循环风扇低速吹拂壁面（弱强制对流，量级估计）
-R_AIR_GAP_10MM = 0.15  # m²·K/W，10mm 竖直空气夹层热阻，建筑热工常用值约 0.15
+H_IN_FAN = 15.0        # W/(m²·K)，循环风扇低速，壁面附近有弱气流（量级估计）
+H_IN_FAN_ON_DOOR = 25.0  # W/(m²·K)，风扇正对前门吹（估计值，搭建后实测验证）
 RHO_AIR = 1.2          # kg/m³
 CP_AIR = 1005.0        # J/(kg·K)
-DEW_MARGIN_C = 1.0     # 判定余量：角落、边框比平板冷
+DEW_MARGIN_C = 1.0     # 判定余量
+RH_LIMIT = 70          # 设计湿度上限（%）
+
+# ---------- 几何与材料：读 cad/params.json ----------
+P = json.loads((Path(__file__).resolve().parent.parent / "cad" / "params.json").read_text(encoding="utf-8"))
+W, D, H = (P["box"][k] / 1000 for k in ("w", "d", "h"))
+T_ACR = P["acrylic_t"] / 1000
+T_WOOD = P["wood_t"] / 1000
+T_XPS = P["ext_insulation"]["xps_t"] / 1000
+R = P["reservoir"]
+_inner_w = W - 2 * T_ACR
+_inner_d = D - 2 * T_ACR
+_inner_h = H - 2 * T_WOOD
+AIR_VOLUME_M3 = _inner_w * _inner_d * _inner_h - (R["w"] * R["d"] * (R["h"] + R["lid_t"])) / 1e9
 
 
 def saturation_vp_hpa(t_c: float) -> float:
@@ -53,118 +68,95 @@ class Wall:
         return 1.0 / (1.0 / h_in + self.layers_r + 1.0 / H_OUT)
 
     def inner_surface_c(self, t_in: float, t_out: float, h_in: float) -> float:
-        q = self.u_value(h_in) * (t_in - t_out)
-        return t_in - q / h_in
+        return t_in - self.u_value(h_in) * (t_in - t_out) / h_in
 
 
-WALLS = {
-    "单层亚克力 3mm": Wall("单层亚克力 3mm", 0.003 / K_ACRYLIC),
-    "单层亚克力 5mm": Wall("单层亚克力 5mm", 0.005 / K_ACRYLIC),
-    "双层亚克力 3mm+10mm空气+3mm": Wall("双层亚克力 3mm+10mm空气+3mm", 2 * 0.003 / K_ACRYLIC + R_AIR_GAP_10MM),
-    "XPS 保温板 20mm（不透明）": Wall("XPS 保温板 20mm（不透明）", 0.020 / K_XPS),
-}
+ACRYLIC = Wall(f"单层亚克力 {P['acrylic_t']}mm", T_ACR / K_ACRYLIC)
+ACRYLIC_XPS = Wall(f"亚克力 + 外贴 XPS {P['ext_insulation']['xps_t']}mm", T_ACR / K_ACRYLIC + T_XPS / K_XPS)
+WOOD = Wall(f"木板 {P['wood_t']}mm", T_WOOD / K_WOOD)
 
-# ---------- 箱体几何：直接读 cad/params.json，保证和 CAD 一致 ----------
-import json
-
-_P = json.loads((Path(__file__).resolve().parent.parent / "cad" / "params.json").read_text(encoding="utf-8"))
-BOX_W, BOX_D, BOX_H = (_P["box"][k] / 1000 for k in ("w", "d", "h"))   # m，外形
-_grow_h = _P["zones"]["lamp_z"] - _P["zones"]["root_top_z"] - _P["zones"]["deck_thickness"]
-BOX_VOLUME_M3 = ((_P["box"]["w"] - 2 * _P["wall"]["double_acrylic"])
-                 * (_P["box"]["d"] - _P["wall"]["double_acrylic"] - _P["wall"]["xps"])
-                 * _grow_h) / 1e9                                       # 生长区空气体积
-
-
-def areas() -> dict[str, float]:
-    side = BOX_W * BOX_H
-    top = BOX_W * BOX_D
-    return {
-        "前板": side, "左板": side, "右板": side, "后板": side,
-        "顶板": top, "底板": top,
-    }
-
-
-# 两种构造方案：每块板用什么材料
+FACE_AREA = {"前门": W * H, "左": D * H, "右": D * H, "后": W * H, "顶": W * D, "底": W * D}
 SCHEMES = {
-    "A 全单层亚克力 5mm": {k: "单层亚克力 5mm" for k in areas()},
-    "B 推荐：前/左/右双层亚克力，后/顶/底 XPS": {
-        "前板": "双层亚克力 3mm+10mm空气+3mm",
-        "左板": "双层亚克力 3mm+10mm空气+3mm",
-        "右板": "双层亚克力 3mm+10mm空气+3mm",
-        "后板": "XPS 保温板 20mm（不透明）",
-        "顶板": "XPS 保温板 20mm（不透明）",
-        "底板": "XPS 保温板 20mm（不透明）",
-    },
+    "A 不贴保温（四面亚克力）": {"前门": ACRYLIC, "左": ACRYLIC, "右": ACRYLIC, "后": ACRYLIC, "顶": WOOD, "底": WOOD},
+    "B 推荐：左、右、后外贴可拆 XPS，只留前门透明": {
+        "前门": ACRYLIC, "左": ACRYLIC_XPS, "右": ACRYLIC_XPS, "后": ACRYLIC_XPS, "顶": WOOD, "底": WOOD},
 }
 
 
-def ua_w_per_k(scheme: dict[str, str], h_in: float) -> float:
-    return sum(a * WALLS[scheme[name]].u_value(h_in) for name, a in areas().items())
+def ua(scheme: dict[str, Wall], h_in: float) -> float:
+    return sum(FACE_AREA[f] * wall.u_value(h_in) for f, wall in scheme.items())
+
+
+def max_rh_no_fog(t_in: float, t_surface: float) -> float:
+    lo, hi = 1.0, 100.0
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        if dew_point_c(t_in, mid) < t_surface - DEW_MARGIN_C:
+            lo = mid
+        else:
+            hi = mid
+    return lo
+
+
+CASES = [("白天", 22.0, 10.0), ("夜间", 18.0, 10.0), ("寒冷夜间", 18.0, 5.0)]
+FANS = [("无风扇", H_IN_STILL), ("普通循环风扇", H_IN_FAN), ("风扇正对前门", H_IN_FAN_ON_DOOR)]
 
 
 def report() -> str:
     out: list[str] = []
     w = out.append
     w("# 箱体热计算报告\n")
-    w("由 `sim/thermal.py` 生成。一维稳态模型，用于判断趋势和量级。\n")
+    w(f"由 `sim/thermal.py` 生成。一维稳态模型，用于判断趋势和量级。箱体：{P['box']['source']}。\n")
+    w(f"冬天按室温 10°C（最冷 5°C）、无空调设计；夏天有空调。箱内空气约 {AIR_VOLUME_M3 * 1000:.0f} L。\n")
 
-    # 1. 结露
-    w("## 1. 透明壁会不会起雾\n")
-    w(f"判定：内壁温度 < 露点 + {DEW_MARGIN_C}°C 余量 → 有起雾风险。\n")
-    cases = [
-        ("白天", 22.0, 10.0), ("夜间", 18.0, 10.0), ("寒冷夜间", 18.0, 5.0),
-    ]
-    rhs = [70, 80, 90]
-    w("| 工况 | 箱内 | 室外 | 墙体 | 箱内风扇 | 内壁温度 | " + " | ".join(f"RH{r}% 露点" for r in rhs) + " |")
-    w("|---|---|---|---|---|---|" + "---|" * len(rhs))
-    for label, t_in, t_out in cases:
-        for wall_name in ["单层亚克力 5mm", "双层亚克力 3mm+10mm空气+3mm"]:
-            for fan, h_in in [("无", H_IN_STILL), ("有", H_IN_FAN)]:
-                ts = WALLS[wall_name].inner_surface_c(t_in, t_out, h_in)
-                cells = []
-                for rh in rhs:
-                    dp = dew_point_c(t_in, rh)
-                    mark = "❌ 起雾" if ts < dp + DEW_MARGIN_C else "✅"
-                    cells.append(f"{dp:.1f}°C {mark}")
-                w(f"| {label} | {t_in:.0f}°C | {t_out:.0f}°C | {wall_name} | {fan} | {ts:.1f}°C | " + " | ".join(cells) + " |")
-    w("")
+    w(f"## 1. 前门（{ACRYLIC.name}）不起雾的湿度上限\n")
+    w(f"表中数字：湿度不超过这个值，前门内壁就不会起雾（已留 {DEW_MARGIN_C}°C 余量）。\n")
+    w("| 工况 | 箱内 | 室外 | " + " | ".join(n for n, _ in FANS) + " |")
+    w("|---|---|---|" + "---|" * len(FANS))
+    worst = {n: 100.0 for n, _ in FANS}
+    for label, t_in, t_out in CASES:
+        cells = []
+        for n, h in FANS:
+            ts = ACRYLIC.inner_surface_c(t_in, t_out, h)
+            rh = max_rh_no_fog(t_in, ts)
+            worst[n] = min(worst[n], rh)
+            cells.append(f"{rh:.0f}%（内壁 {ts:.1f}°C）")
+        w(f"| {label} | {t_in:.0f}°C | {t_out:.0f}°C | " + " | ".join(cells) + " |")
+    ok = worst["普通循环风扇"] >= RH_LIMIT
+    w(f"\n**结论**：设计湿度上限 {RH_LIMIT}%。有循环风扇时，最不利工况的上限是 {worst['普通循环风扇']:.0f}%，"
+      + ("所有冬天工况都不起雾。" if ok else "仍有起雾风险，需要风扇正对前门或其他措施。")
+      + f"风扇正对前门时上限可达 {worst['风扇正对前门']:.0f}%（该换热系数是估计值，需实测）。\n")
 
-    # 2. 加热功率
     w("## 2. 需要多大加热功率\n")
-    w("| 构造 | UA（W/K） | 白天 22/10°C 散热 | 夜间 18/10°C 散热 | 寒冷夜间 18/5°C 散热 |")
+    w("| 构造 | UA（W/K） | 白天 22/10°C | 夜间 18/10°C | 寒冷夜间 18/5°C |")
     w("|---|---|---|---|---|")
     for name, scheme in SCHEMES.items():
-        ua = ua_w_per_k(scheme, H_IN_FAN)
-        w(f"| {name} | {ua:.2f} | {ua * 12:.0f} W | {ua * 8:.0f} W | {ua * 13:.0f} W |")
-    w("\n说明：白天 LED 的发热会抵消一大部分散热；夜间关灯，全部靠加热器。"
-      "加热器功率按“寒冷夜间”再乘 1.5 倍余量选取。\n")
+        u = ua(scheme, H_IN_FAN)
+        w(f"| {name} | {u:.2f} | {u * 12:.0f} W | {u * 8:.0f} W | {u * 13:.0f} W |")
+    w("\n白天灯的发热会抵消一部分散热；夜间关灯全靠加热器。加热器按“寒冷夜间”乘 1.5 倍余量选取。"
+      "外贴保温板的三面不再起雾，散热也明显减少。\n")
 
-    # 3. 换气除湿
-    w("## 3. 换气能除多少湿\n")
-    ah_in = abs_humidity_g_m3(22, 75)
-    ah_out = abs_humidity_g_m3(10, 60)
-    per_exchange = (ah_in - ah_out) * BOX_VOLUME_M3
-    w(f"- 箱内 22°C / RH75% 含水 {ah_in:.1f} g/m³；室外 10°C / RH60% 含水 {ah_out:.1f} g/m³")
-    w(f"- 箱内空气约 {BOX_VOLUME_M3 * 1000:.0f} L，**每换一次气可带走约 {per_exchange:.2f} g 水**")
-    w("- 一株番茄每天蒸腾多少水与株龄、光照有关，这里按 **50–150 g/天** 估计（待实测）\n")
-    w("| 每天蒸腾 | 需要换气次数 | 平均风量 | 换气带走的热量 |")
-    w("|---|---|---|---|")
-    for g_day in (50, 100, 150):
-        n_day = g_day / per_exchange
-        n_hr = n_day / 24
-        flow_l_min = BOX_VOLUME_M3 * 1000 * n_hr / 60
-        heat_w = RHO_AIR * CP_AIR * BOX_VOLUME_M3 * n_hr / 3600 * 12
-        w(f"| {g_day} g | {n_hr:.1f} 次/小时 | {flow_l_min:.1f} L/分钟 | {heat_w:.1f} W |")
-    w("\n结论：用房间的冷空气换气就能除湿，所需风量很小，带走的热量也只有几瓦。"
-      "40mm 小风扇间歇运行即可。\n")
+    w("## 3. 换气能不能除湿\n")
+    w("换气能除湿的前提：房间空气每立方米的**含水量**比箱内低（不是看湿度百分比）。\n")
+    w("| 房间情况 | 房间含水量 | 箱内情况 | 箱内含水量 | 每换一次气带走 | 结论 |")
+    w("|---|---|---|---|---|---|")
+    for label, t, rh, t_box in [("冬天无空调 10°C / 60%", 10, 60, 22),
+                                ("夏天开空调 26°C / 55%", 26, 55, 27),
+                                ("夏天不开空调 30°C / 70%", 30, 70, 31)]:
+        ah = abs_humidity_g_m3(t, rh)
+        box_ah = abs_humidity_g_m3(t_box, RH_LIMIT)
+        per = (box_ah - ah) * AIR_VOLUME_M3
+        verdict = "✅ 有效" if per > 0.05 else "❌ 换进来更湿，不能换气"
+        w(f"| {label} | {ah:.1f} g/m³ | {t_box}°C / {RH_LIMIT}% | {box_ah:.1f} g/m³ | {per:.2f} g | {verdict} |")
+    w("\n夏天箱内温度接近室温（灯的热量会让箱内比房间高约 1°C，这里按此估计）。")
+    w("\n一株番茄每天蒸腾约 50–150 g（估计，待实测）。盖严水箱盖可以去掉营养液表面的蒸发。"
+      "冬天每换一次气能带走约 0.1–0.2 g 水，换气风扇间歇运行即可。\n")
 
-    # 4. 呼吸补 CO2
     w("## 4. 呼吸补 CO₂\n")
-    exhaled_co2 = 0.04
     for target in (800, 1000):
-        need_l = (target - 400) * 1e-6 * BOX_VOLUME_M3 * 1000
-        breath_l = need_l / exhaled_co2
-        w(f"- 从 400ppm 提到 {target}ppm：需要纯 CO₂ {need_l * 1000:.0f} mL，约等于呼气 **{breath_l:.2f} L**（一口正常呼气约 0.5 L）")
+        need_l = (target - 400) * 1e-6 * AIR_VOLUME_M3 * 1000
+        w(f"- 从 400ppm 提到 {target}ppm：需要纯 CO₂ {need_l * 1000:.0f} mL，约等于呼气 **{need_l / 0.04:.2f} L**"
+          "（一口正常呼气约 0.5 L）")
     w("")
     return "\n".join(out)
 

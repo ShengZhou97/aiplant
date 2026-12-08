@@ -1,41 +1,20 @@
 {
-  "_说明": "箱体主要参数（单位 mm）。改这里，layout.py 会重新生成布局并检查干涉。坐标：x 向右，y 向后，z 向上，原点在箱体前左下角外侧。",
+  "_说明": "主要参数（单位 mm）。改这里，cad/layout.py 和 sim/thermal.py 都会跟着更新。坐标：x 向右，y 向后，z 向上；原点在展示盒前左下角（底座顶面）。",
   "box": {
-    "w": 260,
-    "d": 260,
-    "h": 570
+    "w": 250, "d": 250, "h": 600,
+    "source": "淘宝亚克力展示盒，人选定 25×25×60cm；假定为外部尺寸、含上下木板（待到货核对）"
   },
-  "wall": {
-    "double_acrylic": 16,
-    "xps": 20
-  },
-  "zones": {
-    "root_top_z": 150,
-    "deck_thickness": 5,
-    "lamp_z": 510
-  },
+  "acrylic_t": 2.5,
+  "wood_t": 12,
+  "ext_insulation": { "xps_t": 20, "on": ["back", "left", "right"], "removable": true },
+  "base": { "h": 70, "note": "展示盒下方的底座：放控制板、屏幕、箱外传感器、气泵" },
+  "heat_stack": { "xps_under": 10, "pad": 2 },
   "reservoir": {
-    "w": 210,
-    "d": 210,
-    "h": 120,
-    "z0": 22,
-    "fill_h": 100
+    "w": 200, "d": 200, "h": 150, "fill_h": 120, "lid_t": 3,
+    "source": "占位尺寸：食品级 PP 不透光收纳盒，第 4 步按选定商品更新"
   },
-  "net_cup": {
-    "d": 52,
-    "h": 50
-  },
-  "plant": {
-    "max_height": 250,
-    "max_width": 200
-  },
-  "lamp": {
-    "w": 200,
-    "d": 200,
-    "t": 4,
-    "min_clearance": 100
-  },
-  "door": {
-    "hand_port_d": 90
-  }
+  "net_cup": { "d": 52, "h": 50 },
+  "nursery_hole": { "d": 30 },
+  "plant": { "max_height": 250, "max_width": 200 },
+  "lamp": { "w": 200, "d": 200, "t": 4, "gap_below_top": 10, "min_clearance": 100 }
 }
