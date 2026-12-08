@@ -1,11 +1,13 @@
 {
-  "_说明": "主要参数（单位 mm）。改这里，cad/layout.py 和 sim/thermal.py 都会跟着更新。坐标：x 向右，y 向后，z 向上；原点在展示盒前左下角（底座顶面）。",
+  "_说明": "主要参数（单位 mm）。改这里，cad/layout.py 和 sim/thermal.py 都会跟着更新。坐标：x 向右，y 向后，z 向上；原点在展示盒前左下角（底座顶面）。box 给的是内径，外形由程序加上板厚算出。",
   "box": {
-    "w": 250, "d": 250, "h": 600,
-    "source": "淘宝亚克力展示盒，人选定 25×25×60cm；假定为外部尺寸、含上下木板（待到货核对）"
+    "inner_w": 250, "inner_d": 250, "inner_h": 600,
+    "source": "淘宝有机玻璃展示盒，人选定（第二家）：25×25×60cm 为内径，上下板为环保密度板（MDF）。透明板 2.5mm、上下板 12mm（商家已确认）"
   },
   "acrylic_t": 2.5,
+  "acrylic_t_note": "有机玻璃（PMMA，即亚克力）2.5mm，商家已确认",
   "wood_t": 12,
+  "wood_note": "上下板为环保密度板（MDF）1.2cm，商家已确认；MDF 遇水膨胀，内侧必须做防水",
   "ext_insulation": { "xps_t": 20, "on": ["back", "left", "right"], "removable": true },
   "base": { "h": 70, "note": "展示盒下方的底座：放控制板、屏幕、箱外传感器、气泵" },
   "heat_stack": { "xps_under": 10, "pad": 2 },

@@ -21,7 +21,7 @@ from pathlib import Path
 # ---------- 物性与经验参数（来源见每行注释） ----------
 K_ACRYLIC = 0.19       # W/(m·K)，PMMA 导热系数，常见手册值 0.17–0.20
 K_XPS = 0.034          # W/(m·K)，挤塑聚苯板（XPS），常见值 0.030–0.035
-K_WOOD = 0.13          # W/(m·K)，胶合板 / 密度板，常见值 0.12–0.15（展示盒木板材质待到货确认）
+K_WOOD = 0.13          # W/(m·K)，中密度板（MDF），常见值 0.12–0.15
 H_OUT = 8.0            # W/(m²·K)，室内静止空气自然对流 + 辐射，外表面常用 7–9
 H_IN_STILL = 8.0       # W/(m²·K)，箱内无风扇
 H_IN_FAN = 15.0        # W/(m²·K)，循环风扇低速，壁面附近有弱气流（量级估计）
@@ -33,9 +33,12 @@ RH_LIMIT = 70          # 设计湿度上限（%）
 
 # ---------- 几何与材料：读 cad/params.json ----------
 P = json.loads((Path(__file__).resolve().parent.parent / "cad" / "params.json").read_text(encoding="utf-8"))
-W, D, H = (P["box"][k] / 1000 for k in ("w", "d", "h"))
 T_ACR = P["acrylic_t"] / 1000
 T_WOOD = P["wood_t"] / 1000
+# 商家给的是内径；外形 = 内径 + 板厚
+W = P["box"]["inner_w"] / 1000 + 2 * T_ACR
+D = P["box"]["inner_d"] / 1000 + 2 * T_ACR
+H = P["box"]["inner_h"] / 1000 + 2 * T_WOOD
 T_XPS = P["ext_insulation"]["xps_t"] / 1000
 R = P["reservoir"]
 _inner_w = W - 2 * T_ACR
@@ -73,7 +76,7 @@ class Wall:
 
 ACRYLIC = Wall(f"单层亚克力 {P['acrylic_t']}mm", T_ACR / K_ACRYLIC)
 ACRYLIC_XPS = Wall(f"亚克力 + 外贴 XPS {P['ext_insulation']['xps_t']}mm", T_ACR / K_ACRYLIC + T_XPS / K_XPS)
-WOOD = Wall(f"木板 {P['wood_t']}mm", T_WOOD / K_WOOD)
+WOOD = Wall(f"密度板 {P['wood_t']}mm", T_WOOD / K_WOOD)
 
 FACE_AREA = {"前门": W * H, "左": D * H, "右": D * H, "后": W * H, "顶": W * D, "底": W * D}
 SCHEMES = {
