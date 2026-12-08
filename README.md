@@ -53,6 +53,9 @@ pytest -v
 
 ## 文档
 
+- [人机协作硬件开发流程](docs/process.md)：十一个步骤，每步只有一个负责方
+- [项目状态](docs/status.md)
+- [模块库规范](docs/module-library.md)
 - [总体设计](docs/design.md)
 - [目标验收表](docs/acceptance.md)
 - [开发日志](docs/devlog.md)
