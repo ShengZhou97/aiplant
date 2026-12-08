@@ -1,0 +1,69 @@
+id: mh-z19c
+name: Winsen MH-Z19C 红外 CO₂ 传感器
+category: sensor
+function: 测量空气中的 CO₂ 浓度（NDIR 红外，真测量）
+summary: 5V 供电（至少留 150mA），UART 3.3V 电平，400–5000ppm，±(50ppm+5%)，T90<120s
+verify_level: L1
+electrical:
+  supply_voltage: { value: 5.0, unit: V, note: "±0.1V；说明书注释要求保持在 4.5–5.5V，且电源至少能给 150mA", source: manual }
+  current_avg: { max: 40, unit: mA, note: 5V, source: manual }
+  current_peak: { value: 125, unit: mA, note: 5V, source: manual }
+  logic_level: { value: 3.3, unit: V, note: "TTL，兼容 5V；ESP32 可直接连", source: manual }
+interface:
+  protocols: [UART, PWM]
+  pins:
+    - { name: Vin, type: power, note: 5V }
+    - { name: GND, type: ground }
+    - { name: TXD, type: uart_tx }
+    - { name: RXD, type: uart_rx }
+    - { name: PWM, type: pwm }
+    - { name: HD, type: gpio, note: 零点校准，拉低 ≥7 秒 }
+  notes:
+    - 串口 9600 8N1（说明书）
+    - 有插针版和端子版两种，引脚顺序不同，以到货版本的说明书为准
+performance:
+  range: { min: 400, max: 5000, unit: ppm, note: 说明书列 2000 / 5000 两档；产品页还列了 10000 档, source: manual }
+  accuracy: { value: "±(50ppm + 读数的 5%)", source: manual }
+  response_t90_s: { max: 120, unit: s, source: manual }
+  warmup_product_page: { value: 1, unit: min, source: product }
+  warmup_manual: { value: 2.5, unit: min, source: manual }
+environment:
+  operating_temp_c: { min: -10, max: 50, source: product }
+  operating_rh: { min: 0, max: 95, unit: "%RH", note: 不凝露, source: manual }
+  condensing_ok: false
+  condensing_source: manual
+software:
+  driver: WifWaf/MH-Z19（Arduino）
+  driver_source: https://github.com/WifWaf/MH-Z19
+  notes:
+    - "**必须关闭自动校准（ABC）**：命令 0x79，byte3=0x00 关（资料摘要，待通读）；库里是 autoCalibration(false)"
+    - 偶尔在室外空气里手动校零
+sourcing:
+  - { platform: taobao, shop: null, url: null, price_cny: 150, price_type: quoted, date: "2026-12-08", checked_by: human }
+alternatives:
+  - id: scd41
+    differences: [I²C, 体积小很多（10×10mm）, 3.3V 可供电, 精度 ±(40ppm+5%), 价格待核实]
+  - id: senseair-s8-lp
+    differences: [UART（Modbus）, 精度 ±(40ppm+3%)（运行 3 周后）, 湿度只到 85%, RX 不耐 5V]
+known_issues:
+  - issue: 自动校准（ABC）默认开，每 24 小时把最低读数当作 400ppm。厂家说明书写明不适合温室、农场，应关闭——密封箱里植物会把 CO₂ 吸到 400ppm 以下
+    source: manual
+  - issue: 预热时间产品页写 1 分钟、说明书写 2.5 分钟；寿命产品页写 >10 年、说明书写 >5 年
+    source: manual
+  - issue: 不能凝露。箱内湿度设计上限 70%，传感器装在遮光罩里、远离水
+    source: manual
+  - issue: 外形尺寸只在图片里，暂未读到数字，第 5 步按实物测量
+    source: null
+eda:
+  lcsc: null
+  library_name: null
+  footprint: null
+  jlc_class: null
+  how_used: module_header
+  checked: "2026-12-08"
+  note: 嘉立创EDA 系统库搜“MH-Z19C”没有结果。控制板上自己放排针 / 插座，引脚按数据手册画
+used_in: [aiplant]
+sources:
+  product: https://www.winsen-sensor.com/sensors/co2-sensor/mh-z19c.html
+  manual: https://cdn-reichelt.de/documents/datenblatt/C150/MH-Z19C-PC_DATENBLATT.pdf
+  manual_official: https://www.winsen-sensor.com/d/files/mh-z19c-pins%26terminal-type-co2-manual(ver1_2).pdf

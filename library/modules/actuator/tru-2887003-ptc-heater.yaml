@@ -1,0 +1,33 @@
+id: tru-2887003-ptc-heater
+name: TRU Components 2887003 12V 50W PTC 发热元件
+category: actuator
+function: 恒温 PTC 发热片：风扇吹过变成暖风
+summary: 12V，额定约 4A，启动冲击约 8A，95×31×25mm（资料摘要，待通读）
+verify_level: L0
+electrical:
+  power: { value: 50, unit: W, source: datasheet }
+  inrush_power: { max: 100, unit: W, source: datasheet }
+  current_rated: { value: 4, unit: A, note: 约, source: datasheet }
+  current_inrush: { value: 8, unit: A, note: 约, source: datasheet }
+mechanical:
+  size_mm: { x: 95, y: 31, z: 25, source: datasheet }
+interface:
+  protocols: [电阻负载]
+  pins:
+    - { name: "+", type: power }
+    - { name: "-", type: power }
+known_issues:
+  - issue: 冷态电阻低，启动电流约为额定的 2 倍：MOS、保险丝、电源都要按约 8A 启动电流选；固件用 PWM 慢慢升功率（软启动）
+    source: datasheet
+  - issue: PTC 会自己限温，没有风时功率大幅下降。必须和风扇一起开
+    source: tdk_slides
+  - issue: 资料摘要里没标清楚哪一栏是 12V 版本；这是国外零售型号，国内要找同类，第 4 步请人比较
+    source: datasheet
+  - issue: 50W 比设计的 40W 大，可用 PWM 限到 40W
+    source: null
+sourcing: []
+used_in: [aiplant]
+sources:
+  datasheet: https://asset.conrad.com/media10/add/160267/c1/-/en/002887003DS00/tehnicni-podatki-2887003-tru-components-grelni-element-12-vdc-12-vac-50-w-d-x-s-x-v-95-x-31-x-25-mm.pdf
+  tdk_ptc: https://product.tdk.com/en/products/sw_piezo/sw_piezo/ptc_heat-element/index.html
+  tdk_slides: https://de.tdk-electronics.tdk.com/download/2852468/752b2fd3eacc42ead490598c9350ca6c/ptc-heating-presentation.pdf

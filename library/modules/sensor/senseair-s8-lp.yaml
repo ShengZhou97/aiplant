@@ -1,0 +1,43 @@
+id: senseair-s8-lp
+name: Senseair S8 LP（004-0-0053）红外 CO₂ 传感器
+category: sensor
+function: 测量空气中的 CO₂ 浓度（NDIR 红外，真测量）
+summary: UART（Modbus），4.5–5.25V，400–2000ppm ±(40ppm+3%)，湿度只到 85%
+verify_level: L1
+electrical:
+  supply_voltage: { min: 4.5, max: 5.25, unit: V, note: 无浪涌、反接保护；Mouser 写 4.5–5.5V, source: spec }
+  current_avg: { max: 18, unit: mA, source: spec }
+  current_peak: { value: 300, unit: mA, source: spec }
+  logic_level: { value: 3.3, unit: V, note: RX 不耐 5V，接 3.3V ESP32 没问题, source: spec }
+interface:
+  protocols: [UART, Modbus, PWM]
+  pins:
+    - { name: G+, type: power }
+    - { name: G0, type: ground }
+    - { name: UART_TxD, type: uart_tx }
+    - { name: UART_RxD, type: uart_rx }
+mechanical:
+  size_mm: { x: 33.5, y: 20, z: 8.5, source: spec }
+performance:
+  range: { min: 400, max: 2000, unit: ppm, note: 规定范围；扩展到 10000 精度降低, source: spec }
+  accuracy: { value: "±40ppm ±读数的 3%（ABC 运行 3 周后）", source: spec }
+  response_t90_s: { value: 120, unit: s, source: spec }
+environment:
+  operating_temp_c: { min: 0, max: 50, source: spec }
+  operating_rh: { min: 0, max: 85, unit: "%RH", note: 不凝露, source: spec }
+  condensing_ok: false
+  condensing_source: spec
+software:
+  driver: jcomas/S8_UART
+  driver_source: https://github.com/jcomas/S8_UART
+  notes: [关闭 ABC：保持寄存器 HR32 写 0（资料摘要，待通读）]
+sourcing: []
+known_issues:
+  - issue: ABC 默认开（8 天周期），箱内低于 400ppm 会让它校错，要关闭
+    source: spec
+  - issue: 精度是在 ABC 运行 3 周后给出的；关闭 ABC 后需要手动校零
+    source: spec
+used_in: [aiplant]
+sources:
+  spec: https://senseiot.com/upload/system/2026/07/23/zdd5ym60vt4vsewf.pdf
+  mouser: https://www.mouser.de/en/ProductDetail/Senseair/004-0-0053

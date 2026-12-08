@@ -1,0 +1,35 @@
+id: pololu-d24v22f5
+name: Pololu D24V22F5 5V 2.5A 降压模块
+category: power
+function: 把 12V 降成 5V
+summary: 输入 5.3–36V，输出 5V ±4%，约 2.5A，效率 85–95%
+verify_level: L1
+electrical:
+  input_voltage: { min: 5.3, max: 36, unit: V, source: product }
+  output_voltage: { value: 5, unit: V, note: "±4%", source: product }
+  output_current: { value: 2.5, unit: A, note: 典型值，24V 输入时, source: product }
+  efficiency: { min: 85, max: 95, unit: "%", source: product }
+  quiescent_current: { value: 1, unit: mA, note: 约, source: product }
+interface:
+  protocols: [电源]
+  pins:
+    - { name: VIN, type: power }
+    - { name: GND, type: ground }
+    - { name: VOUT, type: power }
+    - { name: EN, type: gpio }
+mechanical:
+  size_mm: { x: 17.8, y: 17.8, z: 8, source: product }
+sourcing: []
+alternatives:
+  - id: lm2596-module
+    differences: [3A, 150kHz, 体积大很多, 5V 版 12V 输入 3A 时效率约 80%（资料摘要）, 国内很便宜很常见]
+  - id: mp1584-module
+    differences: [3A, 体积小、常见, 厂家已标为“不推荐用于新设计”（资料摘要）]
+known_issues:
+  - issue: 国内不一定好买，第 4 步请人比较国内常见降压模块
+    source: null
+used_in: [aiplant]
+sources:
+  product: https://www.pololu.com/product/2858
+  lm2596: https://www.ti.com/lit/ds/symlink/lm2596.pdf
+  mp1584: https://www.monolithicpower.com/pub/media/document/MP1584_r1.1.pdf

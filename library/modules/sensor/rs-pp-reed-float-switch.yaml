@@ -1,0 +1,26 @@
+id: rs-pp-reed-float-switch
+name: PP 浮球干簧管液位开关（RS PRO 一类）
+category: sensor
+function: 液位到了就通断：低水位报警、高水位停泵
+summary: PP 外壳，干簧触点 10W DC、最大 0.5A（资料摘要，待通读）
+verify_level: L0
+electrical:
+  contact_power: { value: 10, unit: W, note: DC, source: datasheet }
+  contact_current: { max: 0.5, unit: A, source: datasheet }
+  contact_voltage: { max: 200, unit: V, note: DC, source: datasheet }
+interface:
+  protocols: [开关]
+  pins:
+    - { name: A, type: gpio }
+    - { name: B, type: ground }
+known_issues:
+  - issue: 0.5A 刚好在蠕动泵电流附近，电机启动冲击和断开时的反电动势会烧蚀干簧触点。不要直接串在泵电源里；只让它通过信号级电流（接 GPIO，或串在 MOS 栅极信号里）
+    source: datasheet
+sourcing: []
+alternatives:
+  - id: levelpro-pls
+    differences: [同样 PP、10W 触点（资料摘要）]
+used_in: [aiplant]
+sources:
+  datasheet: https://assets.rs-online.com/v1703245727/Datasheets/062cc91700cfd3e80bd3f920039130e6.pdf
+  levelpro: https://core.instrumart.com/assets/LevelPro-PLS-Series-Datasheet.pdf

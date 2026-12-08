@@ -1,0 +1,39 @@
+id: adafruit-1150-peristaltic-pump
+name: Adafruit 1150 12V 蠕动泵
+category: actuator
+function: 用电机挤压硅胶管来输送液体，反接电源就反向
+summary: 12V，200–300mA，最大约 100mL/min，能自吸约 0.5m 水柱
+verify_level: L1
+electrical:
+  supply_voltage: { value: 12, unit: V, source: product }
+  current: { min: 200, max: 300, unit: mA, source: product }
+interface:
+  protocols: [直流电机]
+  pins:
+    - { name: "+", type: motor }
+    - { name: "-", type: motor }
+  notes:
+    - 反接电源就反向（商品页）；要自动换向需要 H 桥，手动换向可用多刀双掷开关
+    - 低边 MOS 驱动要加续流二极管
+performance:
+  flow: { max: 100, unit: mL/min, source: product }
+  self_priming_head: { value: 0.5, unit: m 水柱, source: product }
+  tube: { value: "硅胶，约 2mm 内径 / 4mm 外径（商品页说规格有变，到货实测）", source: product }
+environment:
+  operating_temp_c: { min: 0, max: 40, source: product }
+  condensing_ok: null
+software:
+  driver: null
+  notes: [支持 PWM 调速（商品页）]
+sourcing: []
+alternatives:
+  - id: kamoer-nkp
+    differences: [12V 约 0.25A, 流量 10–60mL/min（看管子型号）, 可选 PharMed BPT 管（资料摘要，待通读）]
+known_issues:
+  - issue: 商品页写明附带的硅胶管不是无菌的，也没有 FDA/USDA 认证。接触营养液要换成食品级硅胶管或 PharMed BPT 管
+    source: product
+  - issue: 自吸能力约 0.5m 水柱。本项目排水时，管子要先爬过水面以上约 0.47m 的顶板，接近极限；正常使用时管子里一直充满水（泵不转时夹住管子），影响不大，第 9 步实测
+    source: product
+used_in: [aiplant]
+sources:
+  product: https://www.adafruit.com/product/1150

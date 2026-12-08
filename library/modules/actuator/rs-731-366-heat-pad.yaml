@@ -1,0 +1,30 @@
+id: rs-731-366-heat-pad
+name: RS PRO 731-366 12V 30W 硅胶加热垫 150×200mm
+category: actuator
+function: 贴在水箱下面加热营养液（根温）
+summary: 12V DC，30W，150×200mm，背胶，厚 1.4mm（资料摘要，待通读）
+verify_level: L0
+electrical:
+  supply_voltage: { value: 12, unit: V, source: listing }
+  power: { value: 30, unit: W, source: listing }
+mechanical:
+  size_mm: { x: 150, y: 200, z: 1.4, source: listing }
+interface:
+  protocols: [电阻负载]
+  pins:
+    - { name: "+", type: power }
+    - { name: "-", type: power }
+performance:
+  max_temp_listing: { value: 200, unit: °C, source: listing }
+  max_temp_tech_doc: { value: 300, unit: °C, source: listing, note: 商品页和技术文件说法不同 }
+known_issues:
+  - issue: 商品页写最高 200°C，RS 技术文件写 300°C，两个都记录
+    source: listing
+  - issue: 电阻式加热垫不会自己限温（不像 PTC）。必须有硬件温控器 + 温度保险丝，不能只靠程序
+    source: null
+  - issue: 拿出水箱时加热垫空烧最危险：水箱上的传感器线拔开 → 固件判定传感器失效 → 关加热；硬件温控器再兜底
+    source: null
+sourcing: []
+used_in: [aiplant]
+sources:
+  listing: https://uk.rs-online.com/web/p/heater-pads/0731366

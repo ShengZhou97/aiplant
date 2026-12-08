@@ -1,0 +1,72 @@
+# BOM（物料清单）
+
+> 由 `tools/bom_report.py` 从 `hardware/bom.yaml` 和模块库自动生成，**不要手改**。
+> 价格以模块库为准（标价 / 实付）。“需要人提供商品页”的行：请按“要求”一栏搜索，把 2–3 个候选页面发给 AI。
+
+进度：🟡 有候选待人选 18，⬜ 未开始 21，🔎 AI 查资料 3，✅ 已选定 2，👤 需要人提供商品页 2
+
+## 电子模块
+
+| 项目 | 数量 | 要求 | 模块库 | 价格 | 状态 |
+|---|---|---|---|---|---|
+| mcu | 1 | ESP32-S3，模组带 8MB PSRAM（N8R8 或 N16R8）；官方 DevKitC-1 或引脚完全兼容的板子；确认板载 RGB 灯引脚（38 或 48） | [esp32-s3-devkitc-1](../library/modules/mcu/esp32-s3-devkitc-1.yaml)（L1） | 待核实 | 🟡 有候选待人选 |
+| display | 1 | 2.4 寸 SPI 彩屏，3.3V 逻辑；人想要方屏——先查有没有真实的 2.4 寸 1:1 方屏，没有就用 240×320；模块宽度要放进约 70mm 宽的控制盒正面；对比：[display.md](../library/modules/compare/display.md) | [waveshare-2in4-lcd](../library/modules/display/waveshare-2in4-lcd.yaml)（L1） | 待核实 | 🟡 有候选待人选 |
+| camera | 1 | 每 10 分钟拍一张整株照片，通过 Wi-Fi 上传；装在顶板前沿支架上，向下约 35° 拍；对比：[camera.md](../library/modules/compare/camera.md) | [xiao-esp32s3-sense](../library/modules/camera/xiao-esp32s3-sense.yaml)（L1） | 待核实 | 🟡 有候选待人选 |
+| co2 | 1 | NDIR（不是 eCO₂ 推算）；量程 ≥ 2000ppm；能在 15–31°C、湿度到 80% 的箱内长期工作；UART 或 I²C；串口 3.3V 兼容；已核实淘宝标价约 150 元（人，2026-12-08）；对比：[co2-sensor.md](../library/modules/compare/co2-sensor.md) | [mh-z19c](../library/modules/sensor/mh-z19c.yaml)（L1） | ¥150（标价） | 🟡 有候选待人选 |
+| th-inside | 1 | 温湿度，I²C（地址 0x38，放在箱内总线）；耐长期高湿；带遮光罩 | [aht20](../library/modules/sensor/aht20.yaml)（L1） | 待核实 | 🟡 有候选待人选 |
+| th-outside | 1 | 同上，放在箱外总线（和箱内的地址相同，所以分两条总线） | [aht20](../library/modules/sensor/aht20.yaml)（L1） | 待核实 | 🟡 有候选待人选 |
+| tvoc | 1 | TVOC 趋势，I²C 地址不能是 0x38；显示时标“仅供参考” | [sgp40](../library/modules/sensor/sgp40.yaml)（L1） | 待核实 | 🟡 有候选待人选 |
+| water-temp | 1 | 不锈钢外壳防水探头，单总线，配 4.7kΩ 上拉；线长 ≥ 1m（要绕到顶板穿线孔再到控制盒） | [ds18b20-waterproof](../library/modules/sensor/ds18b20-waterproof.yaml)（L1） | 待核实 | 🟡 有候选待人选 |
+| float-low | 1 | PP 浮球开关（不要黄铜），低水位报警 | [rs-pp-reed-float-switch](../library/modules/sensor/rs-pp-reed-float-switch.yaml)（L0） | 待核实 | 🟡 有候选待人选 |
+| float-high | 1 | PP 浮球开关，高水位：既要让 ESP32 读到，又要串在补水方向的泵电源里。单触点浮球做不到两件事 → 浮球带一个小继电器（两组触点），或者用两个浮球。触点电流额定值要查 | [rs-pp-reed-float-switch](../library/modules/sensor/rs-pp-reed-float-switch.yaml)（L0） | 待核实 | 🟡 有候选待人选 |
+| leak | 1 | 漏水检测模块，数字输出（3.3V）；放在底板上 | — | — | ⬜ 未开始 |
+| grow-light | 1 | 植物灯板约 200×200mm、约 20W，散热片能从顶板开孔伸出；必须能 PWM 调光（恒流驱动带 PWM/DIM 输入，或 12V 灯板 + MOS） | — | — | 🔎 AI 查资料 |
+| heat-pad | 1 | 12V 硅胶加热垫约 30W、约 150×150mm；配硬件温控器（35°C 断电）和温度保险丝 | [rs-731-366-heat-pad](../library/modules/actuator/rs-731-366-heat-pad.yaml)（L0） | 待核实 | 🟡 有候选待人选 |
+| ptc-heater | 1 | 12V PTC 恒温发热片约 40W（表面温度选低一档），或现成 12V PTC 暖风模块（风扇 + 发热片一体）；尺寸能装在 40mm 风扇前 | [tru-2887003-ptc-heater](../library/modules/actuator/tru-2887003-ptc-heater.yaml)（L0） | 待核实 | 🟡 有候选待人选 |
+| fan-circ | 1 | 40mm 12V 风扇，常开低速，安静；低边 PWM 调速 | [noctua-nf-a4x10-flx](../library/modules/actuator/noctua-nf-a4x10-flx.yaml)（L0） | 待核实 | 🟡 有候选待人选 |
+| fan-exh | 1 | 40mm 12V 风扇，装在顶板后右，间歇排气 | [noctua-nf-a4x10-flx](../library/modules/actuator/noctua-nf-a4x10-flx.yaml)（L0） | 待核实 | 🟡 有候选待人选 |
+| air-pump | 1 | 小型鱼缸气泵 5V 或 12V，适合 4–5L 水箱；安静；配气石、止回阀、食品级硅胶气管 | — | — | 🔎 AI 查资料 |
+| peristaltic-pump | 1 | 12V 蠕动泵，可正反转；食品级硅胶管；能把液体抬过约 65cm（桌面水瓶 → 顶板 → 水箱）；流量最好 ≥ 50mL/min | [adafruit-1150-peristaltic-pump](../library/modules/actuator/adafruit-1150-peristaltic-pump.yaml)（L1） | 待核实 | 🟡 有候选待人选 |
+| vibrator | 1 | 小振动马达 3–5V（授粉），挂在吊绳挂钩处 | — | — | ⬜ 未开始 |
+| buzzer | 1 | 有源蜂鸣器 3.3–5V（报警） | — | — | ⬜ 未开始 |
+| mos-driver | 8 | 低边 N-MOS，3.3V 栅极能完全导通（看 Vgs=2.5V 的导通电阻）；PTC 通道约 4A。通道：灯、加热垫、PTC、循环风扇、排气风扇、气泵、蠕动泵、振动马达 | [ao3400a](../library/modules/power/ao3400a.yaml)（L0） | 待核实 | 🟡 有候选待人选 |
+| buck-5v | 1 | 12V → 5V 降压，≥ 2A（ESP32、CO₂ 传感器、振动马达、摄像头峰值约 0.35A、可能的 5V 气泵） | [pololu-d24v22f5](../library/modules/power/pololu-d24v22f5.yaml)（L1） | 待核实 | 🟡 有候选待人选 |
+| psu-12v | 1 | 12V 8A（96W）桌面电源适配器，有 3C 认证；接口能承受 8A | — | — | 🔎 AI 查资料 |
+| thermostat-hw | 1 | 独立硬件温控器（加热垫超过 35°C 断电），12V 供电，探头贴加热垫 | — | — | ⬜ 未开始 |
+
+## 零件 / 材料
+
+| 项目 | 数量 | 要求 | 模块库 | 价格 | 状态 |
+|---|---|---|---|---|---|
+| touch-electrode | 1 | 316（或 304）不锈钢丝，约 Ø1mm × 200mm；接 ESP32 触摸引脚 GPIO4 | — | — | ⬜ 未开始 |
+| io-expander | 1 | ESP32 引脚已用完：扩展风扇转速检测（PTC 联锁要用）、按键等输入。上电 IO 全为高，只做输入，不控制负载 | [pcf8574](../library/modules/io/pcf8574.yaml)（L1） | 待核实 | 🟡 有候选待人选 |
+| fuse | 1 | 8A 保险丝 + 保险丝座，串在 12V 总输入 | — | — | ⬜ 未开始 |
+| thermal-fuse | 2 | 温度保险丝，加热垫和 PTC 各一个；动作温度第 5 步按真实部件定 | — | — | ⬜ 未开始 |
+| dir-switch | 1 | 双刀双掷（DPDT）拨动开关：一组给蠕动泵换向，一组给 ESP32 读档位（GPIO19）；电流 ≥ 泵电流 | — | — | ⬜ 未开始 |
+| display-box | 1 | 有机玻璃展示盒，内径 25×25×60cm，透明板 2.5mm，上下密度板 12mm，前开门（人已选定，价格待人填） | — | — | ✅ 已选定 |
+| control-box | 1 | 现成 ABS 盒，约 70×200×170mm（宽 70–90 都可以）；正面能开屏幕窗口 | — | — | 👤 需要人提供商品页 |
+| reservoir | 1 | 食品级 PP（底标 5）或 HDPE（底标 2）收纳盒，深色或黑色不透光，带盖；外形约 200×200×150mm，宽和深都不超过 225mm；底要平 | — | — | 👤 需要人提供商品页 |
+| net-cup | 1 | 2 寸（约 Ø52mm）PP 定植杯 + 水培海绵 / 岩棉块 | — | — | ⬜ 未开始 |
+| silicone-strip | 1 | 硅胶条：水箱限位、风扇支架固定 | — | — | ⬜ 未开始 |
+| tubing | 1 | 食品级硅胶管：气管、吹气管、补水 / 排水管（内径按泵和气泵接口），约 5m；快插接头若干 | — | — | ⬜ 未开始 |
+| breath-kit | 1 | 吹气口：吹嘴、单向阀、小冷凝瓶、过滤棉 | — | — | ⬜ 未开始 |
+| brackets | 1 | 风扇 + PTC 支架、摄像头支架、箱内传感器遮光罩（3D 打印或现成件，第 5 步出图） | — | — | ⬜ 未开始 |
+| grommet | 1 | 顶板穿线孔硅胶塞 / 过线护套 | — | — | ⬜ 未开始 |
+| misc-decor | 1 | 前门下部黑膜、后板 1cm 网格纸、吊绳和挂钩 | — | — | ⬜ 未开始 |
+| bottle | 1 | 约 5L 食品级深色带盖水瓶（桌边补水 / 接旧液） | — | — | ⬜ 未开始 |
+
+## 耗材
+
+| 项目 | 数量 | 要求 | 模块库 | 价格 | 状态 |
+|---|---|---|---|---|---|
+| mdf-sealer | 1 | 防水漆（刷密度板底板内侧和顶板孔壁） | — | — | ⬜ 未开始 |
+| aquarium-silicone | 1 | 鱼缸专用硅胶（不含防霉剂） | — | — | ⬜ 未开始 |
+| seeds | 1 | Micro-Tom 种子（已购买 10 粒） | — | — | ✅ 已选定 |
+| nutrient | 1 | 果菜类水培专用营养液（A/B 液或一体） | — | — | ⬜ 未开始 |
+| ph-adjust | 1 | 水培专用 pH 上升液、pH 下降液 | — | — | ⬜ 未开始 |
+
+## 工具
+
+| 项目 | 数量 | 要求 | 模块库 | 价格 | 状态 |
+|---|---|---|---|---|---|
+| tds-ph-pen | 1 | TDS 笔 + pH 笔（读到 0.1）+ 校准粉；可买套装 | — | — | ⬜ 未开始 |

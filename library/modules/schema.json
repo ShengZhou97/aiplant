@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "library/modules/schema.json",
+  "title": "模块库条目",
+  "description": "一个电子模块一个 YAML 文件。null = 还没查证（不是 0，也不是不存在）。有数值的字段必须带 source（由 tools/check.py 额外检查）。",
+  "type": "object",
+  "required": ["id", "name", "category", "function", "verify_level", "sources", "used_in"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "name": { "type": "string", "minLength": 1 },
+    "category": { "enum": ["sensor", "actuator", "power", "mcu", "display", "camera", "io"] },
+    "function": { "type": "string", "minLength": 1, "description": "一句话：它是做什么的（总结表用）" },
+    "summary": { "type": ["string", "null"], "description": "一句话关键参数（总结表用）；每个数字在下面的详细字段里都有出处" },
+    "verify_level": { "enum": ["L0", "L1", "L2", "L3"] },
+    "electrical": { "type": "object", "additionalProperties": { "$ref": "#/$defs/quantity" } },
+    "interface": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "protocols": { "type": "array", "items": { "type": "string" } },
+        "i2c_address": { "$ref": "#/$defs/quantity" },
+        "pins": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "type"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "type": "string" },
+              "type": { "enum": ["power", "ground", "i2c_sda", "i2c_scl", "uart_tx", "uart_rx", "spi_sck", "spi_mosi", "spi_miso", "spi_cs", "gpio", "pwm", "analog", "onewire", "motor", "other"] },
+              "note": { "type": ["string", "null"] }
+            }
+          }
+        },
+        "connector": { "$ref": "#/$defs/quantity" },
+        "notes": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "mechanical": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "size_mm": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "x": { "type": ["number", "null"] }, "y": { "type": ["number", "null"] }, "z": { "type": ["number", "null"] },
+            "source": { "type": ["string", "null"] }
+          }
+        },
+        "mounting_holes": { "type": "array" },
+        "keep_out": { "type": ["string", "null"] }
+      }
+    },
+    "performance": { "type": "object", "additionalProperties": { "$ref": "#/$defs/quantity" } },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "operating_temp_c": { "$ref": "#/$defs/quantity" },
+        "operating_rh": { "$ref": "#/$defs/quantity" },
+        "condensing_ok": { "type": ["boolean", "null"] },
+        "condensing_source": { "type": ["string", "null"] }
+      }
+    },
+    "software": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "driver": { "type": ["string", "null"] },
+        "driver_source": { "type": ["string", "null"] },
+        "notes": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "sourcing": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["platform", "price_type", "date", "checked_by"],
+        "additionalProperties": false,
+        "properties": {
+          "platform": { "type": "string" },
+          "shop": { "type": ["string", "null"] },
+          "url": { "type": ["string", "null"] },
+          "variant": { "type": ["string", "null"] },
+          "price_cny": { "type": ["number", "null"] },
+          "price_type": { "enum": ["quoted", "paid"] },
+          "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+          "checked_by": { "enum": ["human", "ai", "api"] }
+        }
+      }
+    },
+    "eda": {
+      "type": "object",
+      "description": "嘉立创EDA（立创商城）系统库里的对应器件，画控制板时用。lcsc 为 null = 库里没找到",
+      "required": ["lcsc", "checked"],
+      "additionalProperties": false,
+      "properties": {
+        "lcsc": { "type": ["string", "null"], "pattern": "^C[0-9]+$" },
+        "library_name": { "type": ["string", "null"] },
+        "footprint": { "type": ["string", "null"] },
+        "jlc_class": { "type": ["string", "null"] },
+        "how_used": { "enum": ["on_board", "module_header", "not_on_board"], "description": "on_board = 芯片直接焊在控制板上；module_header = 买现成模块，控制板上只放插座；not_on_board = 不在控制板上（线接出去）" },
+        "checked": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "note": { "type": ["string", "null"] }
+      }
+    },
+    "alternatives": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id"],
+        "additionalProperties": false,
+        "properties": { "id": { "type": "string" }, "differences": { "type": "array", "items": { "type": "string" } } }
+      }
+    },
+    "known_issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["issue"],
+        "additionalProperties": false,
+        "properties": { "issue": { "type": "string" }, "source": { "type": ["string", "null"] } }
+      }
+    },
+    "used_in": { "type": "array", "items": { "type": "string" } },
+    "sources": {
+      "type": "object",
+      "description": "资料清单。上面各字段的 source 可以直接写网址，也可以写这里的键名",
+      "additionalProperties": { "type": ["string", "null"] }
+    }
+  },
+  "$defs": {
+    "quantity": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "value": { "type": ["number", "string", "boolean", "null"] },
+        "min": { "type": ["number", "null"] },
+        "max": { "type": ["number", "null"] },
+        "unit": { "type": ["string", "null"] },
+        "source": { "type": ["string", "null"] },
+        "note": { "type": ["string", "null"] }
+      }
+    }
+  }
+}

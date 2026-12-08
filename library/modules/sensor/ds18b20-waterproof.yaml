@@ -1,0 +1,45 @@
+id: ds18b20-waterproof
+name: DS18B20 不锈钢防水温度探头
+category: sensor
+function: 测营养液水温（单总线）
+summary: 3.0–5.5V，±0.5°C（-10–85°C），4.7kΩ 上拉；市售探头大多是仿制芯片
+verify_level: L1
+electrical:
+  supply_voltage: { min: 3.0, max: 5.5, unit: V, source: datasheet }
+interface:
+  protocols: [1-Wire]
+  pins:
+    - { name: VDD, type: power }
+    - { name: GND, type: ground }
+    - { name: DQ, type: onewire, note: 4.7kΩ 上拉到 3.3V }
+performance:
+  accuracy: { value: 0.5, unit: °C, note: -10–85°C；全量程 ±2°C, source: datasheet }
+  range: { min: -55, max: 125, unit: °C, source: datasheet }
+  conversion_ms: { max: 750, unit: ms, note: 12 位, source: datasheet }
+mechanical:
+  size_mm: { x: 6, y: 6, z: 30, source: adafruit_381 }
+environment:
+  condensing_ok: null
+software:
+  driver: DallasTemperature + OneWire
+  driver_source: https://github.com/milesburton/Arduino-Temperature-Control-Library
+  notes: [单独接电源线，不用寄生供电（部分仿制芯片寄生供电会失败）]
+sourcing: []
+known_issues:
+  - issue: 一项 2019 年的调查测了 70 多家卖家的 1000 多个探头，eBay、AliExpress 买的全是仿制芯片，有的在 0°C 偏 -0.5°C。买来先和可靠温度计对比，记录偏差（资料摘要，待通读）
+    source: counterfeit
+  - issue: 探头外形（约 Ø6×30mm 不锈钢管、约 91cm 线）来自 Adafruit 381 的资料摘要；本项目需要线长 ≥1m，按实物为准
+    source: adafruit_381
+eda:
+  lcsc: C5451632
+  library_name: DS18B20
+  footprint: TO-92-3_L4.5-W3.5-P1.27-L
+  jlc_class: null
+  how_used: not_on_board
+  checked: "2026-12-08"
+  note: 库里是 TO-92 芯片；本项目用不锈钢防水探头，不焊在板上，控制板上只放 3 针插座和 4.7kΩ 上拉电阻
+used_in: [aiplant]
+sources:
+  datasheet: https://cdn.sparkfun.com/datasheets/Sensors/Temp/DS18B20.pdf
+  adafruit_381: https://www.adafruit.com/product/381
+  counterfeit: https://github.com/cpetrich/counterfeit_DS18B20

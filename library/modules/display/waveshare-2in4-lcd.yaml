@@ -1,0 +1,40 @@
+id: waveshare-2in4-lcd
+name: 微雪 2.4inch LCD Module（ILI9341，240×320）
+category: display
+function: 控制盒正面的屏幕：时间、表情、温湿度、提醒
+summary: 2.4 寸 240×320，ILI9341，4 线 SPI，3.3/5V 供电；外形 70.5×43.3mm，竖着装放进约 70mm 宽的控制盒正面
+verify_level: L1
+electrical:
+  supply_voltage: { min: 3.3, max: 5, unit: V, note: 逻辑电平跟供电一致——接 ESP32 必须用 3.3V 供电, source: wiki }
+interface:
+  protocols: [SPI]
+  pins:
+    - { name: BL, type: pwm, note: 背光单独一个脚；高 / 低有效、能不能 PWM 调光，资料没写（待核实） }
+  notes:
+    - 除 BL 外的引脚名以微雪 wiki 和到货丝印为准
+performance:
+  resolution: { value: "240×320", unit: px, source: wiki }
+  active_area_mm: { value: "36.72×48.96", unit: mm, source: wiki }
+mechanical:
+  size_mm: { x: 70.5, y: 43.3, z: null, source: wiki }
+environment:
+  condensing_ok: false
+  condensing_source: null
+software:
+  driver: TFT_eSPI 或 LovyanGFX（ILI9341）
+  driver_source: null
+  notes: []
+sourcing: []
+known_issues:
+  - issue: 微雪 wiki 把控制芯片写成“IL9341”，应为 ILI9341
+    source: wiki
+  - issue: 2.4 寸没有找到真正的 1:1 方屏（微雪、Adafruit、DFRobot 都只有 240×320）。想要方屏只能用 1.54 寸 240×240，见 compare/display.md
+    source: null
+  - issue: 横放 70.5mm 比控制盒正面（约 70mm）还宽，必须竖着装（43.3mm 宽）。淘宝同类模块外形各不相同，以到货实测为准
+    source: wiki
+alternatives:
+  - id: waveshare-1in54-lcd
+    differences: [1:1 方屏 240×240, 显示区只有 27.7mm 见方, 控制芯片 ST7789VW]
+used_in: [aiplant]
+sources:
+  wiki: https://www.waveshare.com/wiki/2.4inch_LCD_Module

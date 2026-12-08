@@ -1,0 +1,40 @@
+id: xiao-esp32s3-sense
+name: Seeed XIAO ESP32S3 Sense（带摄像头扩展板）
+category: camera
+function: 定时给整株植物拍照，通过 Wi-Fi 上传
+summary: OV5640（过渡期可能是 OV3660），8MB PSRAM + 8MB Flash，21×17.8×15mm，USB-C 5V，拍照平均约 140mA
+verify_level: L1
+electrical:
+  supply_voltage: { value: 5, unit: V, note: USB-C 供电, source: wiki }
+  current_avg: { value: 140, unit: mA, note: 网络摄像头模式平均, source: wiki }
+  current_peak: { value: 347, unit: mA, note: 网络摄像头模式峰值, source: wiki }
+interface:
+  protocols: [WiFi]
+  notes: [单独一块板，自己连 Wi-Fi 上传，和主控之间不用接信号线，只要 5V 供电]
+performance:
+  sensor: { value: OV5640, note: 部分批次发 OV3660, source: wiki }
+  psram: { value: 8, unit: MB, source: wiki }
+  flash: { value: 8, unit: MB, source: wiki }
+mechanical:
+  size_mm: { x: 21, y: 17.8, z: 15, source: wiki }
+environment:
+  condensing_ok: false
+  condensing_source: null
+software:
+  driver: esp32-camera（Arduino-ESP32 自带）
+  driver_source: https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/
+  notes: []
+sourcing:
+  - { platform: Seeed 官方商店, url: "https://www.seeedstudio.com/XIAO-ESP32S3-Sense-p-5639.html", variant: "USD 18.90（不是人民币，国内价格待人核对）", price_cny: null, price_type: quoted, date: "2026-12-08", checked_by: ai }
+known_issues:
+  - issue: 连续拍视频 1 小时，不带散热片背面到 63.6°C，带散热片 53.5°C。本项目 10 分钟拍一张，其余时间睡眠，发热小得多——第 10 步实测
+    source: wiki
+  - issue: 摄像头型号有过渡期（OV5640 / OV3660），到货看清楚，驱动设置不同
+    source: wiki
+alternatives:
+  - id: esp32-cam-ai-thinker
+    differences: [更便宜, OV2640 200 万像素, 板子更大, 供电不足容易反复重启]
+used_in: [aiplant]
+sources:
+  wiki: https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/
+  shop: https://www.seeedstudio.com/XIAO-ESP32S3-Sense-p-5639.html

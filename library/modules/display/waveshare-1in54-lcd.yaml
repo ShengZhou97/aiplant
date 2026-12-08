@@ -1,0 +1,34 @@
+id: waveshare-1in54-lcd
+name: 微雪 1.54inch LCD Module（ST7789VW，240×240 方屏）
+category: display
+function: 备选屏幕：1:1 方屏
+summary: 1.54 寸 240×240，ST7789VW，SPI，3.3/5V；外形 50×35mm，显示区 27.72mm 见方
+verify_level: L1
+electrical:
+  supply_voltage: { min: 3.3, max: 5, unit: V, source: wiki }
+interface:
+  protocols: [SPI]
+  notes: [引脚名以微雪 wiki 和到货丝印为准]
+performance:
+  resolution: { value: "240×240", unit: px, source: wiki }
+  active_area_mm: { value: "27.72×27.72", unit: mm, source: wiki }
+mechanical:
+  size_mm: { x: 50, y: 35, z: null, source: wiki }
+environment:
+  condensing_ok: false
+  condensing_source: null
+software:
+  driver: TFT_eSPI 或 LovyanGFX（ST7789）
+  driver_source: null
+  notes: []
+sourcing: []
+known_issues:
+  - issue: 显示区只有约 2.8cm 见方，站在一米外看时间和表情可能偏小
+    source: wiki
+alternatives:
+  - id: waveshare-2in4-lcd
+    differences: [2.4 寸 240×320 竖屏, 显示区 36.7×49mm, ILI9341]
+used_in: [aiplant]
+sources:
+  wiki: https://www.waveshare.com/wiki/1.54inch_LCD_Module
+  dfrobot_dfr0649: https://www.dfrobot.com/product-2072.html

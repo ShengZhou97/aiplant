@@ -1,0 +1,50 @@
+id: esp32-cam-ai-thinker
+name: 安信可 ESP32-CAM（OV2640）
+category: camera
+function: 备选摄像头：定时拍照，Wi-Fi 上传
+summary: OV2640，27×40.5×4.5mm；PSRAM 资料说法不一（4MB / 8MB）；需要稳定 5V，供电弱会反复重启
+verify_level: L0
+electrical:
+  supply_voltage: { value: 5, unit: V, note: 推荐 5V ≥2A 电源（二手资料）, source: jlc_blog }
+  current_no_flash: { value: 180, unit: mA, note: 闪光灯关，5V；二手资料引用安信可规格书，未看到原文, source: jlc_blog }
+  current_flash_max: { value: 310, unit: mA, note: 闪光灯最大，5V；同上, source: jlc_blog }
+interface:
+  protocols: [WiFi]
+  notes: [没有 USB 口，烧录要另外的 USB 转串口板（或买带底板的套装）]
+performance:
+  sensor: { value: OV2640, note: 24 针 FPC 排线, source: zephyr }
+  psram: { min: 4, max: 8, unit: MB, note: 立创商城写 4MB，Zephyr 写 8MB——资料冲突，待核实, source: lcsc }
+mechanical:
+  size_mm: { x: 27, y: 40.5, z: 4.5, source: lcsc }
+environment:
+  condensing_ok: false
+  condensing_source: null
+software:
+  driver: esp32-camera
+  driver_source: null
+  notes: []
+sourcing: []
+known_issues:
+  - issue: 常见问题“Brownout detector was triggered”反复重启，是供电不足（USB 口或线太弱），通常要单独 5V 电源
+    source: rnt_troubleshooting
+  - issue: 板载 AMS1117 压降大、输入电容只有 10µF，Wi-Fi 发射时 3.3V 可能掉压
+    source: jlc_blog
+  - issue: PSRAM 容量两处资料不一致（4MB / 8MB）
+    source: lcsc
+eda:
+  lcsc: C277946
+  library_name: null
+  footprint: null
+  jlc_class: null
+  how_used: not_on_board
+  checked: "2026-12-08"
+  note: 立创商城有商品页（研究 agent 读到），没有在嘉立创EDA 里搜索它；摄像头不装在控制板上，只拉 5V 线过去
+alternatives:
+  - id: xiao-esp32s3-sense
+    differences: [OV5640 500 万像素, 8MB PSRAM, USB-C 直接烧录, 更小, 更贵]
+used_in: [aiplant]
+sources:
+  lcsc: https://www.lcsc.com/product-detail/C277946.html
+  zephyr: https://docs.zephyrproject.org/latest/boards/aithinker/esp32_cam/doc/index.html
+  jlc_blog: https://jlcpcb.com/blog/esp32-cam-guide
+  rnt_troubleshooting: https://randomnerdtutorials.com/esp32-cam-troubleshooting-guide/

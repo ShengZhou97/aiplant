@@ -1,0 +1,52 @@
+id: scd41
+name: Sensirion SCD41 光声 CO₂ 传感器
+category: sensor
+function: 测量空气中的 CO₂ 浓度（光声原理，真测量），同时给出温湿度
+summary: I²C 0x62，2.4–5.5V，400–5000ppm ±(40ppm+5%)，10.1×10.1×6.5mm
+verify_level: L1
+electrical:
+  supply_voltage: { min: 2.4, max: 5.5, unit: V, source: datasheet }
+  current_avg_periodic_3v3: { value: 15, max: 18, unit: mA, source: datasheet }
+  current_peak_3v3: { value: 175, max: 205, unit: mA, source: datasheet }
+interface:
+  protocols: [I2C]
+  i2c_address: { value: "0x62", note: 固定, source: datasheet }
+  pins:
+    - { name: VDD, type: power }
+    - { name: GND, type: ground }
+    - { name: SDA, type: i2c_sda }
+    - { name: SCL, type: i2c_scl }
+mechanical:
+  size_mm: { x: 10.1, y: 10.1, z: 6.5, source: datasheet }
+performance:
+  range: { min: 400, max: 5000, unit: ppm, note: 规定精度的范围；输出到 40000, source: datasheet }
+  accuracy: { value: "±(40ppm + 读数的 5%)", source: datasheet }
+  response_tau63_s: { value: 60, unit: s, source: datasheet }
+  update_interval_s: { value: 5, unit: s, source: datasheet }
+environment:
+  operating_temp_c: { min: -10, max: 60, source: datasheet }
+  operating_rh: { min: 0, max: 95, unit: "%RH", note: 不凝露, source: datasheet }
+  condensing_ok: false
+  condensing_source: datasheet
+software:
+  driver: Sensirion arduino-i2c-scd4x
+  driver_source: https://github.com/Sensirion/arduino-i2c-scd4x
+  notes:
+    - 必须关闭自动校准（ASC）：命令 0x2416，写 0x0000
+sourcing: []
+known_issues:
+  - issue: ASC 默认开，假设每周至少见到一次 400ppm；箱内低于 400ppm 会降低精度，要关闭
+    source: datasheet
+  - issue: 3.3V 供电时峰值电流 205mA，3.3V 稳压要留余量
+    source: datasheet
+eda:
+  lcsc: C3659362
+  library_name: SCD41-D-R1
+  footprint: SENSOR-SMD_SCD41-D-R1
+  jlc_class: null
+  how_used: module_header
+  checked: "2026-12-08"
+  note: 库里有芯片（10×10mm LGA，焊接难度高）。买模块的话控制板上只放插座
+used_in: [aiplant]
+sources:
+  datasheet: https://cdn.sparkfun.com/assets/d/4/9/a/d/Sensirion_CO2_Sensors_SCD4x_Datasheet.pdf

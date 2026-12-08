@@ -1,0 +1,69 @@
+id: esp32-s3-devkitc-1
+name: 乐鑫 ESP32-S3-DevKitC-1 开发板（模组 N8R8 或 N16R8）
+category: mcu
+function: 主控：读传感器、控制执行器、驱动屏幕、Wi-Fi 上传
+summary: 双核 LX7，Wi-Fi 802.11b/g/n + 蓝牙 5 (LE)；IO 3.3V（最高 3.6V）；八线 PSRAM 模组环境温度上限 65°C；触摸只在 GPIO1–14
+verify_level: L1
+electrical:
+  io_voltage: { min: 3.0, max: 3.6, unit: V, note: "VDD3P3 推荐 3.0–3.3–3.6V；IO 不能直接接 5V 信号", source: datasheet }
+  io_abs_max: { value: 3.6, unit: V, note: 电源引脚绝对最大值, source: datasheet }
+  supply_current_min: { value: 0.5, unit: A, note: 单电源供电时推荐 ≥500mA, source: datasheet }
+  gpio_source_current: { value: 40, unit: mA, note: "典型值，VOH≥2.64V、驱动强度 3；只能驱动 MOSFET 栅极 / LED，不能直接带负载", source: datasheet }
+  gpio_sink_current: { value: 28, unit: mA, note: 典型值，VOL=0.495V, source: datasheet }
+  io_total_current_max: { value: 1500, unit: mA, note: 所有 IO 累计输出电流绝对最大值, source: datasheet }
+  internal_pull: { value: 45, unit: kΩ, note: 内部弱上拉 / 下拉典型值；浮球、按键建议外加 10kΩ, source: datasheet }
+interface:
+  protocols: [I2C, SPI, UART, WiFi, BLE]
+  pins:
+    - { name: 5V, type: power }
+    - { name: 3V3, type: power }
+    - { name: GND, type: ground }
+  notes:
+    - "启动配置引脚 GPIO0（弱上拉）、GPIO3（悬空）、GPIO45 / GPIO46（弱下拉）：上电时电平决定启动方式，不要接外设"
+    - "GPIO19 / 20 默认是芯片自带 USB（D−/D+）；改成普通 IO 后 USB-JTAG 就不能用了。本项目只作输入，用 USB-to-UART 那个口烧录"
+    - "GPIO20 复位时带 USB 上拉；上电时 GPIO19/20 各有约 60µs 的两次高电平毛刺——只能接输入（浮球、拨动开关），不能驱动泵或加热"
+    - "GPIO43 / 44 是串口 0（调试输出），不用"
+    - "八线 PSRAM 模组（R8）：GPIO33–37 被 PSRAM 占用，不能用；GPIO26–32 接 Flash / PSRAM，不能用"
+    - "GPIO39–42 是 JTAG 引脚：不用 JTAG 调试时可以当普通 IO（本项目给屏幕用）"
+    - "电容触摸只有 14 路：GPIO1–14（TOUCH1–14）；模拟量建议只用 ADC1（GPIO1–10）——“ADC2 与 Wi-Fi 冲突”来自 AI 记忆，未在本数据手册中核对"
+    - "I²C 可以用 GPIO 矩阵分配到任意空闲 IO，两条总线（I2C0 / I2C1）"
+    - "板载 RGB 灯引脚：v1.1 是 GPIO38，v1.0 是 GPIO48；两个版本都还在卖（官方用户指南）"
+    - "供电三选一：USB 口、5V+G 引脚、3V3+G 引脚，不能同时接（官方用户指南）"
+performance:
+  wifi: { value: "802.11b/g/n 2.4GHz", source: datasheet }
+  bluetooth: { value: "Bluetooth 5 (LE)", source: datasheet }
+  touch_channels: { value: 14, note: GPIO1–14, source: datasheet }
+mechanical:
+  size_mm: { x: 62.74, y: 25.40, z: null, source: dxf_v11 }
+environment:
+  operating_temp_c: { min: -40, max: 65, note: "八线 PSRAM 芯片（R8）的环境温度；开 PSRAM ECC 可到 85°C。控制盒内预计 <45°C", source: datasheet }
+  condensing_ok: false
+  condensing_source: null
+software:
+  driver: ESP-IDF / Arduino-ESP32
+  driver_source: https://github.com/espressif/arduino-esp32
+  notes:
+    - Arduino 里选 ESP32S3 Dev Module，PSRAM 选 OPI PSRAM
+sourcing: []
+known_issues:
+  - issue: "数据手册注明：ESP32-S3 触摸传感器还没通过传导抗扰度（CS）测试，应用场景有限。箱内有 12V 泵和风扇，‘摸摸授粉’的触摸要做软件滤波，并在第 10 步实测误触发"
+    source: datasheet
+  - issue: 开发板 v1.1 的板载 RGB 灯接 GPIO38，本项目 GPIO38 给了低水位浮球。浮球拉低时会往灯的数据脚送电平，可能让灯乱亮，功能不受影响——第 5 步考虑换引脚，或者买 v1.0
+    source: user_guide_v11
+  - issue: "选型注意：v1.1 有 N16R8，v1.0 有 N8R8；两种都是八线 PSRAM，GPIO33–37 都不能用"
+    source: user_guide_v11
+used_in: [aiplant]
+eda:
+  lcsc: C20541519
+  library_name: ESP32-S3-DEVKITC-1-N8R8
+  footprint: CONN-TH_ESP32-S3-DEVKITC-1U-N8
+  jlc_class: Extended Part
+  how_used: module_header
+  checked: "2026-12-08"
+  note: 嘉立创EDA 系统库里有开发板整体的符号和封装（排母插座位置），控制板直接用它；库里只找到 N8R8 和 N8，没找到 N16R8 的开发板条目，两者引脚相同
+sources:
+  datasheet: "https://www.espressif.com/sites/default/files/documentation/esp32-s3_datasheet_en.pdf（v2.2，人 2026-12-08 下载核对）"
+  user_guide_v11: https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html
+  user_guide_v10: https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.0.html
+  hw_checklist: https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32s3/schematic-checklist.html
+  dxf_v11: https://dl.espressif.com/dl/schematics/esp_idf/DXF_ESP32-S3-DevKitC-1_V1.1_20220429.dxf

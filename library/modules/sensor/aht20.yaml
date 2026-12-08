@@ -1,0 +1,45 @@
+id: aht20
+name: Aosong AHT20 温湿度传感器（模块）
+category: sensor
+function: 测量温度和相对湿度
+summary: I²C 0x38（不能改），2.2–5.5V，±2%RH、±0.3°C；长期 >80%RH 会漂移
+verify_level: L1
+electrical:
+  supply_voltage: { min: 2.2, max: 5.5, unit: V, note: Adafruit 模块写 2.7–5.5V, source: datasheet }
+interface:
+  protocols: [I2C]
+  i2c_address: { value: "0x38", note: 固定，不能改——两个 AHT20 必须放在两条 I²C 总线上, source: adafruit_pinouts }
+  pins:
+    - { name: VIN, type: power }
+    - { name: GND, type: ground }
+    - { name: SDA, type: i2c_sda }
+    - { name: SCL, type: i2c_scl }
+  notes: [Adafruit 模块 SDA/SCL 带 10kΩ 上拉（国产模块以到货为准）]
+performance:
+  rh_accuracy: { value: 2, unit: "%RH", note: 典型, source: datasheet }
+  t_accuracy: { value: 0.3, unit: °C, note: 典型, source: datasheet }
+environment:
+  operating_temp_c: { min: -40, max: 85, source: datasheet }
+  operating_rh: { min: 0, max: 100, unit: "%RH", note: 正常工作区 0–80%RH, source: datasheet }
+  condensing_ok: false
+  condensing_source: datasheet
+software:
+  driver: Adafruit_AHTX0
+  driver_source: https://github.com/adafruit/Adafruit_AHTX0
+  notes: []
+sourcing: []
+known_issues:
+  - issue: 长期在 80%RH 以上会漂移（60 小时约 +3%RH，恢复慢）；不能凝露。恢复方法：60–85°C、<5%RH 烘 2–10 小时。箱内设计上限 70%，在正常区内
+    source: datasheet
+eda:
+  lcsc: C2757850
+  library_name: AHT20
+  footprint: SENSOR-SMD_L3.0-W3.0-P1.00-BR
+  jlc_class: null
+  how_used: module_header
+  checked: "2026-12-08"
+  note: 库里只有芯片（3×3mm 贴片）。本项目买现成模块（箱内外各一个，线接出去），控制板上只放 4 针插座；如果以后自己画传感器小板，可以用这颗芯片
+used_in: [aiplant]
+sources:
+  datasheet: https://asairsensors.com/wp-content/uploads/2021/09/Data-Sheet-AHT20-Humidity-and-Temperature-Sensor-ASAIR-V1.0.03.pdf
+  adafruit_pinouts: https://learn.adafruit.com/adafruit-aht20/pinouts

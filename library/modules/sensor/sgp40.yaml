@@ -1,0 +1,51 @@
+id: sgp40
+name: Sensirion SGP40 VOC 传感器（模块）
+category: sensor
+function: 反映空气中挥发性有机物（TVOC）的变化趋势，只作参考
+summary: I²C 0x59，芯片 1.7–3.6V（模块 3–5V），输出原始值，VOC 指数 0–500 由主机算法计算
+verify_level: L1
+electrical:
+  supply_voltage_chip: { min: 1.7, max: 3.6, unit: V, source: datasheet }
+  supply_voltage_adafruit_module: { min: 3, max: 5, unit: V, note: 板载稳压, source: adafruit_pinouts }
+  current_measuring: { value: 2.6, max: 3.0, unit: mA, note: 3.3V, source: datasheet }
+interface:
+  protocols: [I2C]
+  i2c_address: { value: "0x59", note: 固定，和 AHT20（0x38）不冲突, source: datasheet }
+  pins:
+    - { name: VIN, type: power }
+    - { name: GND, type: ground }
+    - { name: SDA, type: i2c_sda }
+    - { name: SCL, type: i2c_scl }
+performance:
+  voc_index: { min: 0, max: 500, note: 100 = 过去 24 小时平均水平；主机每秒读一次原始值算出, source: datasheet }
+  warmup_events_s: { max: 60, unit: s, note: 能可靠发现变化, source: datasheet }
+  warmup_spec_h: { max: 1, unit: h, note: 达到规格, source: datasheet }
+environment:
+  operating_temp_c: { min: -10, max: 50, source: datasheet }
+  operating_rh: { min: 0, max: 90, unit: "%RH", source: datasheet }
+  condensing_ok: false
+  condensing_source: datasheet
+software:
+  driver: Adafruit_SGP40（measureVocIndex(t, rh)）
+  driver_source: https://github.com/adafruit/Adafruit_SGP40
+  notes:
+    - 每次测量要传入当前温湿度做补偿：用同一条总线上的箱外 AHT20 读数
+    - 显示时必须标“仅供参考”
+sourcing: []
+known_issues:
+  - issue: 读到的是预发布版数据手册（2020），新版本待核对
+    source: datasheet
+  - issue: VOC 指数是相对值（和过去 24 小时比），不是浓度；不能判断“空气是否安全”
+    source: datasheet
+eda:
+  lcsc: C2874215
+  library_name: SGP40-D-R4
+  footprint: DFN-6_L2.4-W2.4-P0.80-TL-EP
+  jlc_class: null
+  how_used: module_header
+  checked: "2026-12-08"
+  note: 库里只有芯片（DFN-6）。本项目买模块，控制板上只放插座；搜“SGP40”时前几条是无关的 IGBT，要认准 SGP40-D-R4
+used_in: [aiplant]
+sources:
+  datasheet: https://cdn.sparkfun.com/assets/8/3/0/e/9/SGP40_Datasheet.pdf
+  adafruit_pinouts: https://learn.adafruit.com/adafruit-sgp40/pinouts

@@ -1,0 +1,34 @@
+id: noctua-nf-a4x10-flx
+name: Noctua NF-A4x10 FLX 40mm 12V 风扇
+category: actuator
+function: 小风扇：箱内循环或排气
+summary: 40×40×10mm，12V 0.05A，8.2m³/h，17.9dB(A)，3 线带转速信号（资料摘要，待通读）
+verify_level: L0
+electrical:
+  supply_voltage: { value: 12, unit: V, source: spec }
+  current: { value: 0.05, unit: A, source: spec }
+interface:
+  protocols: [直流风扇, 转速信号]
+  pins:
+    - { name: +12V, type: power }
+    - { name: GND, type: ground }
+    - { name: TACH, type: gpio, note: 转速信号，可用来检测风扇停转（PTC 联锁）——但引脚已用完，需要 I/O 扩展 }
+  notes:
+    - 2/3 线风扇可以用电源侧低频 PWM（约几十 Hz）调速，开环
+performance:
+  airflow: { value: 8.2, unit: m³/h, source: spec }
+  noise: { value: 17.9, unit: dB(A), source: spec }
+  speed: { value: 4500, unit: rpm, source: spec }
+mechanical:
+  size_mm: { x: 40, y: 40, z: 10, source: spec }
+sourcing: []
+alternatives:
+  - id: noctua-nf-a4x10-pwm
+    differences: [4 线 PWM 调速, 8.9m³/h, 19.6dB(A)]
+known_issues:
+  - issue: 价格高；国内常见 4010 风扇便宜很多，但噪音、寿命资料少，第 4 步请人比较
+    source: null
+used_in: [aiplant]
+sources:
+  spec: https://noctua.at/en/nf-a4x10-flx/specification
+  fan_pwm_note: https://www.analog.com/en/resources/analog-dialogue/articles/how-to-control-fan-speed.html

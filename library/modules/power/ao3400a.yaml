@@ -1,0 +1,41 @@
+id: ao3400a
+name: AO3400A 逻辑电平 N-MOS（SOT-23）
+category: power
+function: 3.3V 单片机引脚直接控制 12V 负载的低边开关
+summary: 30V，5.7A，Vgs=2.5V 时导通电阻 <48mΩ，3.3V 栅极可用（资料摘要，待通读）
+verify_level: L0
+electrical:
+  vds_max: { value: 30, unit: V, source: datasheet }
+  id_continuous: { value: 5.7, unit: A, note: 25°C, source: datasheet }
+  rds_on_4v5: { max: 32, unit: mΩ, note: "Vgs=4.5V, 5A", source: datasheet }
+  rds_on_2v5: { max: 48, unit: mΩ, note: "Vgs=2.5V, 3A", source: datasheet }
+interface:
+  protocols: [开关]
+  pins:
+    - { name: G, type: gpio }
+    - { name: D, type: other }
+    - { name: S, type: ground }
+known_issues:
+  - issue: SOT-23 封装散热有限。PTC 通道（约 4A，启动约 8A）不要用它，改用更大封装的 MOS
+    source: null
+  - issue: 不带 A 的 AO3400 稍差（<33 / <52 mΩ）
+    source: datasheet
+sourcing: []
+alternatives:
+  - id: aod4184a
+    differences: [40V/50A, Vgs=4.5V 时 <9.5mΩ, 没有给出 2.5V 的参数——3.3V 直接驱动不保证，需要栅极驱动或 5V 栅压]
+  - id: irlz44n
+    differences: [Vgs(th) 最高 2V, 导通电阻只规定到 Vgs=4V，3.3V 直接驱动不保证]
+eda:
+  lcsc: C700953
+  library_name: AO3400A
+  footprint: SOT-23-3_L2.9-W1.3-P1.90-LS2.4-BR
+  jlc_class: null
+  how_used: on_board
+  checked: "2026-12-08"
+  note: 直接焊在控制板上。库里还有 C54930235（AO3400A-5.8A，另一家厂）和若干 C99 开头的社区条目，不用社区条目
+used_in: [aiplant]
+sources:
+  datasheet: https://www.aosmd.com/res/datasheets/AO3400A.pdf
+  aod4184a: https://www.aosmd.com/res/datasheets/AOD4184A.pdf
+  irlz44n: https://www.infineon.com/assets/row/public/documents/24/49/infineon-irlz44npbf-datasheet-en.pdf
