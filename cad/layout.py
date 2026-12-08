@@ -1,6 +1,6 @@
 """参数化布局：现成有机玻璃展示盒（内径 25×25×60cm，前开门，上下密度板）+ 贴在右侧的窄高控制盒（一体）。
 
-只用 Python 标准库。运行：
+只用 Python 标准库（装配动画数据需要 pyyaml，没有就跳过）。运行：
     python cad/layout.py
 
 输出：
@@ -45,14 +45,15 @@ CBX = W + CB["gap"]          # 控制盒左边 x
 parts: list[dict] = []
 
 
-def box(name, group, x, y, z, w, d, h, color, why, opacity=1.0, hole_in=None):
+def box(name, group, x, y, z, w, d, h, color, why, opacity=1.0, hole_in=None, hole=None):
+    """hole_in：这个零件穿过哪块板（要在那块板上开孔）；hole：开孔大小说明，不写就按零件外形；"board" 表示它就是被开孔的板。"""
     parts.append(dict(name=name, group=group, shape="box", x=x, y=y, z=z, w=w, d=d, h=h,
-                      color=color, opacity=opacity, why=why, hole_in=hole_in))
+                      color=color, opacity=opacity, why=why, hole_in=hole_in, hole=hole))
 
 
-def cyl(name, group, cx, cy, z, dia, h, color, why, opacity=1.0, axis="z", hole_in=None):
+def cyl(name, group, cx, cy, z, dia, h, color, why, opacity=1.0, axis="z", hole_in=None, hole=None):
     parts.append(dict(name=name, group=group, shape="cyl", cx=cx, cy=cy, z=z, dia=dia, h=h,
-                      axis=axis, color=color, opacity=opacity, why=why, hole_in=hole_in))
+                      axis=axis, color=color, opacity=opacity, why=why, hole_in=hole_in, hole=hole))
 
 
 # ================= 控制盒（窄高，贴在展示盒右侧板外，和展示盒一体） =================
@@ -77,6 +78,10 @@ box("气泵（控制盒内后部，垫减震泡棉）", "根区", CBX + 10, 140,
 box("12V 电源线入口（控制盒背面下部）", "控制盒", CBX + CB["w"] / 2 - 8, CB["d"], 15, 16, 8, 16, "#333333",
     "电源适配器的线不用圆口插头：从线缆固定头穿进控制盒，接到控制板的螺丝端子（KF301-5.0，标称 17A）。"
     "原因：5.5×2.5 圆口没有资料能过 5A 以上，而 PTC 启动时总电流可能到 8A。")
+box("控制板（竖贴控制盒左壁，嘉立创打样 + 贴片）", "控制盒", CBX + 3, 20, 60, 18, 150, 100, "#2e7d32",
+    "插 ESP32 开发板，焊 MOSFET、IO 扩展、螺丝端子、保险丝、蜂鸣器、降压模块。竖着贴在左壁（靠展示盒一侧），在两个泵的上方，离水管接口最远。")
+box("硬件温控器（控制盒内后上部，尺寸占位）", "安全", CBX + 28, 140, 60, 38, 50, 30, "#ff4d4d",
+    "独立于 ESP32：探头贴在加热垫上，超过 35°C 直接断开加热垫电源。具体型号未定，外形是占位尺寸。")
 WP = P["water_pump"]
 box("蠕动泵 12V（控制盒内前下部，正反转）", "根区", CBX + 10, 60, 5, 45, 70, 40, "#2f8f83",
     "只挤压硅胶管，营养液只碰管子，食品安全。正转：从桌边水瓶往水箱补水；反转：把旧营养液抽回水瓶。"
@@ -95,8 +100,7 @@ box("密度板底板 12mm（展示盒自带，不打孔）", "箱体", 0, 0, 0, 
     "不打任何孔：漏水时水不会顺着孔泡坏密度板。内侧刷 2 遍防水漆（MDF 遇水会膨胀）。")
 box("密度板顶板 12mm（展示盒自带，所有开孔都在这里）", "箱体", 0, 0, H - TW, W, D, TW, "#c8a273",
     "开孔：灯板散热片、排气风扇、进气管、后右角一个穿线孔（所有线和管从这里进出，用硅胶塞密封）。"
-    "孔壁刷防水漆（顶部湿气大）。原装饰灯拆掉或留作夜灯。",
-    hole_in="wood_top")
+    "孔壁刷防水漆（顶部湿气大）。原装饰灯拆掉或留作夜灯。", hole_in="wood_top", hole="board")
 box("前门（单层亚克力 2.5mm，合页单开门）", "箱体", 0, -TA, Z_IN_BOTTOM, W, TA, Z_IN_TOP - Z_IN_BOTTOM, "#9fd3ff",
     "看植物、摄像头拍照透过它。循环风扇的暖风对着它吹，湿度 ≤70% 时冬天不起雾（sim/out/thermal_report.md）。"
     "摸植物、授粉、换水都开这扇门。下部外侧贴黑膜挡住水箱。", opacity=0.15)
@@ -121,32 +125,30 @@ box("水箱（食品级 PP，不透光）", "根区", CX - R["w"] / 2, CY - R["d
 box("营养液", "根区", CX - R["w"] / 2 + 3, CY - R["d"] / 2 + 3, Z_RES + 3, R["w"] - 6, R["d"] - 6, R["fill_h"], "#4f9bd9",
     "液面距定植杯底留空气层；幼苗期液面高、成株期液面低（根上部吸氧）。", opacity=0.45)
 box("水箱盖 = 隔板（开定植孔、育苗孔、小孔）", "根区", CX - R["w"] / 2, CY - R["d"] / 2, Z_RES + R["h"], R["w"], R["d"], R["lid_t"],
-    "#1a1a1a", "盖严：挡光防藻，也挡住营养液表面的蒸发（湿度来源之一）。PP 盖用开孔器或烙铁开孔，不会裂。",
-    hole_in="lid")
+    "#1a1a1a", "盖严：挡光防藻，也挡住营养液表面的蒸发（湿度来源之一）。PP 盖用开孔器或烙铁开孔，不会裂。", hole_in="lid", hole="board")
 cyl("气石", "根区", CX + 60, CY + 60, Z_RES + 5, 25, 15, "#cccccc",
-    "气泡给根供氧，同时带动水循环，水温、养分均匀。")
+    "气泡给根供氧，同时带动水循环，水温、养分均匀。", hole_in="lid", hole="Ø6 气管孔")
 cyl("水温探头（不锈钢防水 DS18B20）", "根区", CX - 70, CY + 60, Z_RES + 20, 6, R["h"], "#ffd24d",
-    "测根区水温，加热垫闭环控制。不锈钢外壳，食品安全。")
+    "测根区水温，加热垫闭环控制。不锈钢外壳，食品安全。", hole_in="lid", hole="Ø7 探头孔（按探头实际直径）")
 box("低水位浮球（PP）", "根区", CX - 85, CY - 85, Z_RES + 60, 20, 20, 30, "#ffd24d",
-    "缺水：报警、停止加热防干烧，提醒补水。选 PP 浮球，不选黄铜（可能含铅）。")
+    "缺水：报警、停止加热防干烧，提醒补水。选 PP 浮球，不选黄铜（可能含铅）。", hole_in="lid", hole="浮球螺纹杆孔（按到货尺寸）")
 HIGH_Z = Z_RES + 3 + R["fill_h"] - 15
 box("高水位浮球（PP，防溢出）", "安全", CX - 85, CY - 60, HIGH_Z, 20, 20, 30, "#ff4d4d",
-    "液面到满水位就断开。干簧触点只能过小电流（0.5A），所以不串泵电源，而是串在泵 MOSFET 的栅极信号里：浮球断开，泵就停，程序出错也不会溢出；ESP32 同时读这个信号知道水满了。")
+    "液面到满水位就断开。干簧触点只能过小电流（0.5A），所以不串泵电源，而是串在泵 MOSFET 的栅极信号里：浮球断开，泵就停，程序出错也不会溢出；ESP32 同时读这个信号知道水满了。", hole_in="lid", hole="浮球螺纹杆孔（按到货尺寸）")
 cyl("触摸电极（316 不锈钢丝）", "互动", CX + 20, CY - 20, Z_RES + 10, 3, R["fill_h"] + 30, "#c0c0c0",
-    "营养液和植物都导电：摸植物时电容变化，ESP32 触摸引脚检测到。用 316 不锈钢，不用铜（铜离子对植物有毒）。")
+    "营养液和植物都导电：摸植物时电容变化，ESP32 触摸引脚检测到。用 316 不锈钢，不用铜（铜离子对植物有毒）。", hole_in="lid", hole="Ø2 电极孔")
 cyl("手动加水口（水箱盖前方，带盖，备用）", "根区", CX - 60, CY - 80, Z_RES + R["h"], 20, 12, "#88ccee",
-    "备用：泵坏了或第一次加液时，开前门从这里倒。")
+    "备用：泵坏了或第一次加液时，开前门从这里倒。", hole_in="lid")
 cyl("补水 / 排水管（食品级硅胶，从盖子伸到箱底）", "根区", CX + 85, CY + 85, Z_RES + 5, 8, Z_IN_TOP - Z_RES - 5, "#88ccee",
-    "一根管子两用：泵正转时往水箱补水，反转时从箱底把旧液抽干。沿后右角上到顶板穿线孔，再到控制盒。拿出水箱前先拔开快插接头。",
-    hole_in="wood_top")
+    "一根管子两用：泵正转时往水箱补水，反转时从箱底把旧液抽干。沿后右角上到顶板穿线孔，再到控制盒。拿出水箱前先拔开快插接头。", hole_in="lid", hole="Ø8 管孔")
 box("漏水检测（底板上，水箱旁）", "安全", 20, 20, Z_IN_BOTTOM, 40, 20, 2, "#ff4d4d",
     "水箱漏水时报警并切断加热。底板没有孔，漏的水留在箱底，及时擦干即可。")
 
 # ================= 植物 =================
 cyl("定植杯 2 寸（正中心）", "植物", CX, CY, Z_LID_TOP - P["net_cup"]["h"], P["net_cup"]["d"], P["net_cup"]["h"], "#555555",
-    "正对灯板中心，光照最均匀。")
+    "正对灯板中心，光照最均匀。", hole_in="lid", hole="按定植杯杯沿下方外径（到货量）")
 cyl("育苗孔（扦插 / 备用苗）", "植物", CX + 70, CY - 65, Z_LID_TOP - 30, P["nursery_hole"]["d"], 30, "#777777",
-    "放小海绵块：剪下健康侧芽插进去，泡在同一箱营养液里一两周生根；平时放一棵备用苗。")
+    "放小海绵块：剪下健康侧芽插进去，泡在同一箱营养液里一两周生根；平时放一棵备用苗。", hole_in="lid")
 pmax = P["plant"]["max_height"]
 cyl("Micro-Tom 成株包络（约 25cm 高）", "植物", CX, CY, Z_LID_TOP, P["plant"]["max_width"], pmax, "#5cb85c",
     "检查空间：最大高度、宽度不能碰到灯和侧壁。", opacity=0.25)
@@ -157,7 +159,7 @@ box("振动马达（挂钩处）", "互动", CX - 8, CY + 105, Z_LAMP_BOTTOM - 1
 
 # ================= 光、气流、加热、箱内传感器、摄像头 =================
 box("LED 植物灯板（挂在顶板下，散热片穿出顶板）", "光", CX - L["w"] / 2, CY - L["d"] / 2, Z_LAMP_BOTTOM, L["w"], L["d"], L["t"],
-    "#fff2a8", "固定高度，苗小时调暗。散热片从顶板开孔穿出，大部分热量留在箱外。", hole_in="wood_top")
+    "#fff2a8", "固定高度，苗小时调暗。散热片从顶板开孔穿出，大部分热量留在箱外。", hole_in="wood_top", hole="散热片外形每边加 5mm（灯到货后量）")
 FAN_Y = D - TA - 25
 box("循环风扇 40mm（后左低处，斜对前门吹）", "气流", 12, FAN_Y, Z_LID_TOP + 30, 40, 15, 40, "#7fd1b9",
     "常开低速：吹前门内壁防雾、温度均匀、轻摇植株让茎更壮；吹气口的 CO₂ 在它进风侧，马上混匀。"
@@ -174,8 +176,7 @@ box("穿线孔 + 硅胶塞（顶板后右角）", "箱体", W - 35, D - 25, H - 
     "所有线（加热垫、PTC、风扇、传感器）和管（气管、吹气管、排水管）从这一个孔进出，沿后右角整齐走下来，藏在植物后面。",
     hole_in="wood_top")
 box("箱内温湿度 + CO₂ 传感器（吊在顶板下，冠层高度）", "传感器", W - 55, CY - 20, Z_LID_TOP + 200, 40, 40, 50, "#ffd24d",
-    "用硬线从顶板吊下来，位于冠层高度、右前方；带孔遮光罩防灯直射；离吹气口和暖风最远，测到的是混合后的空气。",
-    hole_in="wood_top")
+    "用硬线从顶板吊下来，位于冠层高度、右前方；带孔遮光罩防灯直射；离吹气口和暖风最远，测到的是混合后的空气。", hole_in="wood_top", hole="Ø4 吊线孔")
 CAM_Z = H + 5
 CAM_W, CAM_D, CAM_H = 21, 15, 17.8   # XIAO ESP32S3 Sense 带摄像头板（library/modules/camera/xiao-esp32s3-sense.yaml）
 box("支架（顶板前沿，3D 打印）", "箱体", CX - 20, -40, H, 40, 40, 5, "#999999",
@@ -225,6 +226,11 @@ def main() -> int:
     out.mkdir(exist_ok=True)
     results = checks()
     data = {"params": P, "parts": parts, "checks": [dict(name=n, ok=o, detail=d) for n, o, d in results]}
+    try:
+        import assembly                     # 第 6 步：分步装配数据（需要 pyyaml）
+        data["assembly"] = assembly.viewer_data(parts)
+    except ImportError:
+        data["assembly"] = []
     (out / "layout.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
     template = (HERE / "viewer_template.html").read_text(encoding="utf-8")
     (out / "layout.html").write_text(template.replace("/*__LAYOUT__*/null", json.dumps(data, ensure_ascii=False)),

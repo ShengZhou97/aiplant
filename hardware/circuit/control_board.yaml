@@ -1,0 +1,53 @@
+# 控制板器件清单（第 6 步，原理图之前的“器件级清单”）
+#
+# 由 hardware/circuit/system.yaml 的连接关系推出每种器件要几个。
+# lcsc：嘉立创 / 立创商城编号，2026-12-08 在嘉立创EDA 客户端用编号逐个查过（名称、封装、基础 / 扩展库）。
+#       null = 还没查到合适的，画原理图时在嘉立创EDA 里选（不用 C99 开头的社区条目）。
+# assembly：smt = 嘉立创贴片焊；hand = 到货后手焊（插件）
+# 生成：python tools/purchase.py → docs/purchase/lcsc-bom.csv（可上传立创商城 / 嘉立创 SMT）
+
+parts:
+  # ---- 电阻 0603 ----
+  - { ref: R, value: 100Ω, package: "0603", lcsc: C22775, class: basic, qty: 9, assembly: smt,
+      why: "MOSFET 栅极串联电阻：8 路负载 + 蜂鸣器 1 路" }
+  - { ref: R, value: 10kΩ, package: "0603", lcsc: C25804, class: basic, qty: 14, assembly: smt,
+      why: "栅极下拉 9 个（AONR34332C 阈值低到 0.5V，必须下拉）；上拉 5 个：低水位、漏水、排气风扇转速、循环风扇转速、方向开关" }
+  - { ref: R, value: 4.7kΩ, package: "0603", lcsc: C23162, class: basic, qty: 5, assembly: smt,
+      why: "两条 I²C 各 2 个上拉；DS18B20 单总线上拉 1 个" }
+  - { ref: R, value: 100kΩ, package: "0603", lcsc: C25803, class: basic, qty: 1, assembly: smt,
+      why: "GPIO19 读泵栅极节点（高水位）的串联电阻" }
+  # ---- 电容 ----
+  - { ref: C, value: 100nF, package: "0603", lcsc: C14663, class: basic, qty: 4, assembly: smt,
+      why: "PCF8574、3V3 传感器插座旁 2 个、5V 旁 1 个去耦" }
+  - { ref: C, value: "470µF 25V 电解", package: "插件", lcsc: null, class: null, qty: 1, assembly: hand,
+      why: "12V 输入储能，吸收 PTC 和泵启动的冲击" }
+  # ---- 二极管 ----
+  - { ref: D, value: 1N5819W, package: SOD-123, lcsc: C2905650, class: extended, qty: 5, assembly: smt,
+      why: "续流二极管：循环风扇、排气风扇、气泵、蠕动泵、振动马达（电机都是电感负载）" }
+  - { ref: D, value: SMBJ15A, package: SMB, lcsc: C357961, class: extended, qty: 1, assembly: smt,
+      why: "12V 输入防浪涌" }
+  # ---- MOSFET ----
+  - { ref: Q, value: AO3400A, package: SOT-23, lcsc: C700953, class: extended, qty: 6, assembly: smt, bom: mos-driver,
+      why: "小电流低边开关：灯、循环风扇、排气风扇、气泵、蠕动泵、振动马达" }
+  - { ref: Q, value: AONR34332C, package: "DFN-8(3x3)", lcsc: C3288319, class: extended, qty: 2, assembly: smt, bom: mos-power,
+      why: "大电流低边开关：PTC（约 4A，启动约 8A）、加热垫（约 2.5A）" }
+  - { ref: Q, value: 2N7002, package: SOT-23, lcsc: C727149, class: extended, qty: 1, assembly: smt,
+      why: "蜂鸣器低边开关" }
+  # ---- 芯片 ----
+  - { ref: U, value: PCF8574DWR, package: SOIC-16, lcsc: C2652271, class: extended, qty: 1, assembly: smt, bom: io-expander,
+      why: "I²C IO 扩展（地址 0x20），只接输入" }
+  # ---- 接插件 ----
+  - { ref: J, value: KF301-5.0-2P, package: "插件 5mm", lcsc: C474881, class: extended, qty: 7, assembly: hand,
+      why: "螺丝端子：12V 输入、灯、加热垫、PTC、蠕动泵、气泵、硬件温控器供电" }
+  - { ref: J, value: XH-4A, package: "插件 2.5mm", lcsc: C2904944, class: extended, qty: 5, assembly: hand,
+      why: "箱内 I²C 传感器、CO₂（UART）、箱外温湿度、TVOC、泵控制线束（使能、栅极、方向、地）" }
+  - { ref: J, value: XH-3A, package: "插件 2.5mm", lcsc: C2908601, class: extended, qty: 4, assembly: hand,
+      why: "循环风扇、排气风扇（12V、低边、转速）、水温探头、漏水检测" }
+  - { ref: J, value: XH-2A, package: "插件 2.5mm", lcsc: null, class: null, qty: 4, assembly: hand,
+      why: "低水位浮球、触摸电极、振动马达、摄像头 5V" }
+  - { ref: J, value: "2.54mm 单排母座（开发板用）", package: "插件 2.54mm", lcsc: null, class: null, qty: 2, assembly: hand,
+      why: "ESP32-S3-DevKitC-1 插在上面（不直接焊，坏了能换）；每排针数按开发板封装核对" }
+  - { ref: J, value: "2.54mm 单排排针 1×8", package: "插件 2.54mm", lcsc: null, class: null, qty: 1, assembly: hand,
+      why: "屏幕排线（VCC、GND、DIN、CLK、CS、DC、RST、BL）" }
+  - { ref: F, value: "5×20 保险丝座", package: 插件, lcsc: null, class: null, qty: 1, assembly: hand,
+      why: "12V 总输入 8A 保险丝（保险丝本身在淘宝买）" }

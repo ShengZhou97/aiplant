@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>aiplant 箱体布局（第 3 步草图）</title>
+<title>aiplant 箱体布局与分步装配</title>
 <style>
   html, body { margin: 0; height: 100%; font-family: system-ui, "Microsoft YaHei", sans-serif; background: #f5f5f2; color: #222; }
   #wrap { display: flex; height: 100%; }
@@ -20,6 +20,11 @@
   .part { padding: 3px 0; border-bottom: 1px solid #f0f0f0; cursor: pointer; }
   .part:hover { background: #f7f7f7; }
   .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+  #asm { padding: 10px; background: #fff8e8; border: 1px solid #f0d9a8; border-radius: 6px; }
+  #asm button { font: inherit; padding: 4px 10px; margin: 0 4px 6px 0; cursor: pointer; }
+  #asmStep b { display: block; font-size: 14px; margin: 4px 0; }
+  #asmStep ol { margin: 4px 0 4px 18px; padding: 0; }
+  .power { color: #c62828; font-weight: bold; }
 </style>
 </head>
 <body>
@@ -27,7 +32,12 @@
   <div id="view"><div id="tip"></div></div>
   <div id="side">
     <h1>aiplant 箱体布局</h1>
-    <div class="muted">第 3 步草图：方块和圆柱表示零件，尺寸为设计值。拖动旋转，滚轮缩放，悬停或点击零件看设计理由。</div>
+    <div class="muted">方块和圆柱表示零件，尺寸为设计值或模块库数据。拖动旋转，滚轮缩放，悬停或点击零件看设计理由。</div>
+    <h2>分步装配</h2>
+    <div id="asm">
+      <button id="asmToggle">开始装配</button><button id="asmPrev" disabled>上一步</button><button id="asmNext" disabled>下一步</button><button id="asmReplay" disabled>重放</button>
+      <div id="asmStep" class="muted">点“开始装配”，一步一步看零件装到哪里。</div>
+    </div>
     <h2>检查</h2>
     <div id="checks"></div>
     <h2>显示分组</h2>
@@ -156,7 +166,61 @@ renderer.domElement.addEventListener('click', ev => { const m = pick(ev); if (m)
 
 function resize() { const w = view.clientWidth, h = view.clientHeight; renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); }
 window.addEventListener('resize', resize); resize();
-renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
+// ===== 分步装配（爆炸图动画）=====
+const STEPS = DATA.assembly || [];
+const DIRV = { up: [0, 1, 0], front: [0, 0, 1], right: [1, 0, 0], left: [-1, 0, 0], back: [0, 0, -1] };
+const FLY = 320, DUR = 1200;
+meshes.forEach(m => { m.userData.home = m.position.clone(); });
+let asmOn = false, cur = -1, anim = null;
+const stepOf = new Map();
+STEPS.forEach((s, k) => s.parts.forEach(j => stepOf.set(j, k)));
+const $ = id => document.getElementById(id);
+function showStep(k) {
+  cur = k;
+  const s = STEPS[k], d = DIRV[s.dir] || DIRV.up;
+  const moving = [];
+  meshes.forEach((m, j) => {
+    const sk = stepOf.has(j) ? stepOf.get(j) : -1;
+    m.position.copy(m.userData.home);
+    m.material.emissive?.setHex(0x000000);
+    m.visible = sk <= k;
+    if (sk === k) {
+      m.material.emissive?.setHex(0x664400);
+      m.position.set(m.userData.home.x + d[0] * FLY, m.userData.home.y + d[1] * FLY, m.userData.home.z + d[2] * FLY);
+      moving.push(m);
+    }
+  });
+  anim = moving.length ? { t0: performance.now(), moving, d } : null;
+  $('asmStep').classList.remove('muted');
+  $('asmStep').innerHTML = `<span class="muted">第 ${k + 1} / ${STEPS.length} 步</span>` +
+    `<b>${s.title}${s.power ? ' <span class="power">⚡ 通电</span>' : ''}</b>` +
+    (s.uses.length ? `<div><span class="muted">用到：</span>${s.uses.join('、')}</div>` : '') +
+    `<ol>${s.do.map(x => `<li>${x}</li>`).join('')}</ol>` +
+    `<div><span class="muted">检查：</span>${s.check}</div>` +
+    (s.parts.length ? '' : '<div class="muted">（这一步没有新的 3D 零件）</div>');
+  $('asmPrev').disabled = k <= 0; $('asmNext').disabled = k >= STEPS.length - 1; $('asmReplay').disabled = false;
+}
+function stepAnim(now) {
+  if (!anim) return;
+  const t = Math.min(1, (now - anim.t0) / DUR), e = 1 - Math.pow(1 - t, 3), r = (1 - e) * FLY;
+  anim.moving.forEach(m => m.position.set(m.userData.home.x + anim.d[0] * r, m.userData.home.y + anim.d[1] * r, m.userData.home.z + anim.d[2] * r));
+  if (t >= 1) anim = null;
+}
+$('asmToggle').onclick = () => {
+  asmOn = !asmOn;
+  $('asmToggle').textContent = asmOn ? '退出装配（显示全部）' : '开始装配';
+  if (asmOn && STEPS.length) { showStep(0); return; }
+  anim = null; cur = -1;
+  meshes.forEach(m => { m.position.copy(m.userData.home); m.visible = true; m.material.emissive?.setHex(0x000000); });
+  ['asmPrev', 'asmNext', 'asmReplay'].forEach(id => $(id).disabled = true);
+  $('asmStep').classList.add('muted'); $('asmStep').textContent = '点“开始装配”，一步一步看零件装到哪里。';
+};
+$('asmPrev').onclick = () => cur > 0 && showStep(cur - 1);
+$('asmNext').onclick = () => cur < STEPS.length - 1 && showStep(cur + 1);
+$('asmReplay').onclick = () => cur >= 0 && showStep(cur);
+if (!STEPS.length) $('asmToggle').disabled = true;
+
+renderer.setAnimationLoop(now => { stepAnim(now); controls.update(); renderer.render(scene, camera); });
 </script>
 </body>
 </html>

@@ -55,6 +55,8 @@ def main() -> int:
         if it["id"] in seen:
             errors.append(f"BOM id 重复：{it['id']}")
         seen.add(it["id"])
+        if not it.get("name"):
+            errors.append(f"{it['id']}: 缺少 name（简短中文名）")
         lid = it.get("library")
         if lid and lid not in lib:
             errors.append(f"{it['id']}: 模块库里还没有条目 {lid}")
@@ -81,7 +83,7 @@ def main() -> int:
             else:
                 link, pr = ("—" if not lid else f"{lid}（未建）"), "—"
             cmp_ = f"；对比：[{it['compare']}](../library/modules/compare/{it['compare']})" if it.get("compare") else ""
-            lines.append(f"| {it['id']} | {it['qty']} | {it['need']}{cmp_} | {link} | {pr} | {STATUS[it['status']]} |")
+            lines.append(f"| {it.get('name', '')}（`{it['id']}`） | {it['qty']} | {it['need']}{cmp_} | {link} | {pr} | {STATUS[it['status']]} |")
     text = "\n".join(lines) + "\n"
 
     if "--check" in sys.argv:

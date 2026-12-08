@@ -16,7 +16,7 @@
 | 固件 | `firmware/` | ESP32 实时控制（温度、湿度、光照、水泵、安全保护） | 规划中 |
 | 仿真 | `sim/` | 结露、加热功率、除湿、CO₂ 计算；以后加控制器仿真 | 进行中 |
 | CAD | `cad/` | 参数化箱体布局、干涉检查、3D 预览 | 进行中 |
-| 测试 | `tests/` | 可复现的测试案例 | 16 个，全部通过 |
+| 测试 | `tests/` | 可复现的测试案例 | 22 个，全部通过 |
 
 ## 系统架构
 
@@ -58,7 +58,7 @@ python -m venv .venv
 .venv\Scripts\python -m pytest -v
 ```
 
-预期结果：`16 passed`（不需要硬件、API key 或 EDA 客户端）。
+预期结果：`22 passed`（不需要硬件、API key 或 EDA 客户端）。
 
 ## 测试案例
 
@@ -68,7 +68,8 @@ python -m venv .venv
 | 2 | 热学计算：湿度 70% 不起雾、PTC 功率够、一口气能到 1000ppm | `.venv\Scripts\python -m pytest tests/test_thermal.py -v` | 4 passed |
 | 3 | 引脚和电源：不重复、不用启动 / PSRAM 引脚、GPIO20 不读泵栅极、IO 扩展只接输入、功率预算对得上 | `.venv\Scripts\python -m pytest tests/test_pins.py -v` | 8 passed |
 | 4 | 模块库和物料清单：格式、每个数字有出处、BOM 引用存在 | `.venv\Scripts\python -m pytest tests/test_library_bom.py -v` | 2 passed |
-| 5 | （需 EDA 客户端）网表导入原理图并通过 DRC | 待整理 | — |
+| 5 | 装配和采购：装配步骤用到的零件数量 = BOM、每个 3D 零件都装上、故意改错能被发现 | `.venv\Scripts\python -m pytest tests/test_assembly_purchase.py -v` | 6 passed |
+| 6 | （需 EDA 客户端）网表导入原理图并通过 DRC | 待整理 | — |
 
 所有核心测试都不需要硬件、API key 或 EDA 客户端；需要 EDA 客户端的集成测试在检测不到客户端时会自动跳过。
 
