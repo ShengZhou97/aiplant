@@ -1,6 +1,16 @@
-# 模块库规范
+# 库规范（模块库 + 供应商库）
 
-> 版本：v1（2026-12-08 确定）
+> 版本：v1.1（2026-12-08 确定）
+
+## 0. 定位与决定
+
+| 项目 | 决定 |
+|---|---|
+| 目标 | 做成**以后其他项目也能用**的库，人和任何 AI（Claude、GPT 等）都能使用 |
+| 位置 | 先放在 aiplant 仓库的 `library/` 目录；按独立仓库的方式组织（不引用 aiplant 其他文件），以后需要时拆成独立仓库并保留历史 |
+| 公开 | 以后公开。计划数据用 CC BY 4.0，代码用 MIT（公开前最终确认） |
+| 优先级 | **先把 aiplant 项目跑通**：现阶段只建数据格式和用到的条目，网页、MCP 服务器等放到后面 |
+| 包含 | 模块库（电子模块）+ 供应商库（机械加工、电子采购） |
 
 ## 1. 为什么要分两层
 
@@ -14,20 +24,27 @@
 
 分工：**AI 负责准确，人负责检查和选方向。**
 
-## 2. 目录结构
+## 2. 目录结构（规范本身就是 `library/SPEC.md`）
 
 ```
-hardware/modules/
-├─ README.md                 总结表（自动生成，不要手改）
-├─ schema.json               详细数据的格式定义，CI 用它校验
-├─ sensor/
-│  ├─ aht20-module.yaml
-│  └─ mh-z19c.yaml
-├─ actuator/
-├─ power/
-├─ mcu/
-└─ compare/                  对比报告
-   └─ co2-sensor.md
+library/
+├─ README.md                 给人看：库是什么、怎么用
+├─ AGENTS.md                 给 AI 看：使用规则（任何 AI 都可读）
+├─ modules/
+│  ├─ README.md              模块总结表（自动生成，不要手改）
+│  ├─ schema.json            模块数据格式定义，CI 用它校验
+│  ├─ sensor/
+│  │  └─ mh-z19c.yaml
+│  ├─ actuator/
+│  ├─ power/
+│  ├─ mcu/
+│  └─ compare/               对比报告
+│     └─ co2-sensor.md
+└─ suppliers/
+   ├─ README.md              供应商总结表（自动生成）
+   ├─ schema.json
+   ├─ fabrication/           机械加工：激光切割、3D 打印、CNC……
+   └─ electronics/           电子元件和模块
 ```
 
 ## 3. 详细数据格式（给 AI）
@@ -136,8 +153,64 @@ sources:                           # 资料清单，上面各字段的 source �
 - ...
 ```
 
-## 6. 程序检查（CI）
+## 6. 供应商库：把每次询价和下单变成一次数据采集
 
-- 所有 YAML 符合 `schema.json`
+每个供应商一个 YAML 文件，记录**公开的店铺信息**，不记录卖家个人联系方式：
+
+```yaml
+id: example-laser-shop            # 示例
+name: null
+platform: taobao
+url: null                         # 公开店铺页面
+services: [laser_cut]             # laser_cut / 3d_print / cnc / sheet_metal / pcb / modules
+materials:
+  - { material: acrylic, thickness_mm: [3, 5], colors: [clear, black], source: null }
+capabilities:
+  min_hole_mm: null
+  tolerance_mm: null
+  max_size_mm: null
+file_formats: [DXF]
+min_order_cny: null
+lead_time_days: null
+```
+
+每次询价、下单单独记录一条，CAD 自动算出的几何数据一起存下：
+
+```yaml
+quotes:
+  - date: 2026-12-XX
+    project: aiplant
+    part: 箱体侧板
+    material: acrylic_clear_5mm
+    size_mm: [250, 500]
+    area_mm2: null                # 由 CAD 自动计算
+    cut_length_mm: null           # 由 CAD 自动计算
+    holes: null
+    quantity: 2
+    quoted_cny: null
+    paid_cny: null
+    lead_time_days: null
+    quality_notes: null           # 收货后填：尺寸偏差、边缘质量
+```
+
+为什么记录面积和切割长度：激光切割的价格主要由材料面积和切割长度决定。数据积累后，AI 可以根据新设计的 CAD **直接估算加工费**，也能比较不同供应商的价格和质量。
+
+## 7. 人和 AI 怎么使用
+
+数据用开放的纯文本格式（YAML + JSON Schema），不绑定任何一个 AI 或软件。
+
+| 使用者 | 方式 | 阶段 |
+|---|---|---|
+| 人 | 自动生成的总结表、对比报告（GitHub 上直接看） | **现在** |
+| 任何 AI | 读 `library/AGENTS.md`（使用规则）+ `schema.json` + YAML 文件 | **现在** |
+| 程序 / CI | 格式校验、生成总结表 | **现在** |
+| 人 | 可筛选的静态网页（GitHub Pages）、CSV 导出 | 以后 |
+| 支持 MCP 的 AI（Claude、ChatGPT、Cursor 等） | MCP 服务器：搜索、读取、对比；写入只生成修改提案（PR），人审查后合并 | 以后 |
+| 网页版 AI | `llms.txt` 索引 | 以后 |
+
+## 8. 程序检查（CI）
+
+- 所有 YAML 符合各自的 `schema.json`
 - 总结表与 YAML 一致（重新生成后没有差异）
 - 被项目 BOM 引用的模块，关键字段不能是 `null`
+- 库里的文件不引用 `library/` 以外的路径（保证以后能拆成独立仓库）

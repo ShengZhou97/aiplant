@@ -10,7 +10,7 @@
 | 部分 | 目录 | 说明 | 状态 |
 |---|---|---|---|
 | 设计文档 | `docs/` | 总体设计、验收表、开发日志 | 进行中 |
-| 电路模块库 | `hardware/modules/` | 经过验证分级（L1/L2/L3）的电路块，YAML 描述接口 | 规划中 |
+| 模块库与供应商库 | `library/` | 可复用的模块参数和供应商数据，人和 AI 都能使用；以后拆成独立仓库 | 进行中 |
 | EDA 自动化 | `hardware/eda/` | 调用嘉立创EDA专业版 CLI（`lceda-pro`）生成原理图、跑 DRC、导出 BOM | 验证中 |
 | 许愿工具 | `wish2hw/` | 自然语言 → 需求规格 → 网表 → 原理图 / 引脚配置 | 规划中 |
 | 固件 | `firmware/` | ESP32 实时控制（温度、湿度、光照、水泵、安全保护） | 规划中 |
@@ -55,7 +55,7 @@ pytest -v
 
 - [人机协作硬件开发流程](docs/process.md)：十一个步骤，每步只有一个负责方
 - [项目状态](docs/status.md)
-- [模块库规范](docs/module-library.md)
+- [库规范（模块库 + 供应商库）](library/SPEC.md)
 - [总体设计](docs/design.md)
 - [目标验收表](docs/acceptance.md)
 - [开发日志](docs/devlog.md)
