@@ -16,13 +16,13 @@ items:
   # ---------------- 主控与显示 ----------------
   - { id: mcu, kind: module, qty: 1, library: esp32-s3-devkitc-1, status: candidate,
       need: "ESP32-S3，模组带 8MB PSRAM（N8R8 或 N16R8）；官方 DevKitC-1 或引脚完全兼容的板子；确认板载 RGB 灯引脚（38 或 48）" }
-  - { id: display, kind: module, qty: 1, library: waveshare-2in4-lcd, status: candidate, compare: display.md,
+  - { id: display, kind: module, qty: 1, library: waveshare-2in4-lcd, status: chosen, compare: display.md,
       need: "2.4 寸 SPI 彩屏，3.3V 逻辑；人想要方屏——先查有没有真实的 2.4 寸 1:1 方屏，没有就用 240×320；模块宽度要放进约 70mm 宽的控制盒正面" }
-  - { id: camera, kind: module, qty: 1, library: xiao-esp32s3-sense, status: candidate, compare: camera.md,
+  - { id: camera, kind: module, qty: 1, library: xiao-esp32s3-sense, status: chosen, compare: camera.md,
       need: "每 10 分钟拍一张整株照片，通过 Wi-Fi 上传；装在顶板前沿支架上，向下约 35° 拍" }
 
   # ---------------- 传感器 ----------------
-  - { id: co2, kind: module, qty: 1, library: mh-z19c, status: candidate, compare: co2-sensor.md,
+  - { id: co2, kind: module, qty: 1, library: mh-z19c, status: chosen, compare: co2-sensor.md,
       need: "NDIR（不是 eCO₂ 推算）；量程 ≥ 2000ppm；能在 15–31°C、湿度到 80% 的箱内长期工作；UART 或 I²C；串口 3.3V 兼容；已核实淘宝标价约 150 元（人，2026-12-08）" }
   - { id: th-inside, kind: module, qty: 1, library: aht20, status: candidate,
       need: "温湿度，I²C（地址 0x38，放在箱内总线）；耐长期高湿；带遮光罩" }
@@ -35,7 +35,7 @@ items:
   - { id: float-low, kind: module, qty: 1, library: rs-pp-reed-float-switch, status: candidate,
       need: "PP 浮球开关（不要黄铜），低水位报警" }
   - { id: float-high, kind: module, qty: 1, library: rs-pp-reed-float-switch, status: candidate,
-      need: "PP 浮球开关，高水位：既要让 ESP32 读到，又要串在补水方向的泵电源里。单触点浮球做不到两件事 → 浮球带一个小继电器（两组触点），或者用两个浮球。触点电流额定值要查" }
+      need: "PP 浮球开关，高水位，一个常开 / 常闭触点即可（第 5 步：串在泵 MOSFET 栅极信号里，电流几乎为零；ESP32 读栅极节点就知道水满）。液面到了要“断开”" }
   - { id: leak, kind: module, qty: 1, library: null, status: todo,
       need: "漏水检测模块，数字输出（3.3V）；放在底板上" }
   - { id: touch-electrode, kind: part, qty: 1, library: null, status: todo,
@@ -47,35 +47,39 @@ items:
   - { id: heat-pad, kind: module, qty: 1, library: rs-731-366-heat-pad, status: candidate,
       need: "12V 硅胶加热垫约 30W、约 150×150mm；配硬件温控器（35°C 断电）和温度保险丝" }
   - { id: ptc-heater, kind: module, qty: 1, library: tru-2887003-ptc-heater, status: candidate,
-      need: "12V PTC 恒温发热片约 40W（表面温度选低一档），或现成 12V PTC 暖风模块（风扇 + 发热片一体）；尺寸能装在 40mm 风扇前" }
+      need: "12V PTC 恒温发热片约 40W（表面温度选低一档），或现成 12V PTC 暖风模块（风扇 + 发热片一体）；尺寸能装在 40mm 风扇前；看清启动电流（按约 8A 设计）" }
   - { id: fan-circ, kind: module, qty: 1, library: noctua-nf-a4x10-flx, status: candidate,
-      need: "40mm 12V 风扇，常开低速，安静；低边 PWM 调速" }
+      need: "40mm 12V 风扇，常开低速，安静；低边 PWM 调速；必须 3 线带转速信号（PTC 联锁用）" }
   - { id: fan-exh, kind: module, qty: 1, library: noctua-nf-a4x10-flx, status: candidate,
       need: "40mm 12V 风扇，装在顶板后右，间歇排气" }
   - { id: air-pump, kind: module, qty: 1, library: null, status: research,
       need: "小型鱼缸气泵 5V 或 12V，适合 4–5L 水箱；安静；配气石、止回阀、食品级硅胶气管" }
   - { id: peristaltic-pump, kind: module, qty: 1, library: adafruit-1150-peristaltic-pump, status: candidate,
-      need: "12V 蠕动泵，可正反转；食品级硅胶管；能把液体抬过约 65cm（桌面水瓶 → 顶板 → 水箱）；流量最好 ≥ 50mL/min" }
+      need: "12V 蠕动泵，可正反转；能把液体抬过约 65cm（桌面水瓶 → 顶板 → 水箱）；流量最好 ≥ 50mL/min。第 5 步：自带管子如果不是食品级，换食品级硅胶管或 PharMed 管；排水前先正转把管子灌满（自吸只有约 0.5m）" }
   - { id: vibrator, kind: module, qty: 1, library: null, status: todo,
       need: "小振动马达 3–5V（授粉），挂在吊绳挂钩处" }
   - { id: buzzer, kind: module, qty: 1, library: null, status: todo,
       need: "有源蜂鸣器 3.3–5V（报警）" }
 
   # ---------------- 驱动与电源 ----------------
-  - { id: mos-driver, kind: module, qty: 8, library: ao3400a, status: candidate,
-      need: "低边 N-MOS，3.3V 栅极能完全导通（看 Vgs=2.5V 的导通电阻）；PTC 通道约 4A。通道：灯、加热垫、PTC、循环风扇、排气风扇、气泵、蠕动泵、振动马达" }
+  - { id: mos-driver, kind: part, qty: 6, library: ao3400a, status: candidate,
+      need: "低边 N-MOS，3.3V 栅极能完全导通（看 Vgs=2.5V 的导通电阻），2A 以下的小负载：灯、循环风扇、排气风扇、气泵、蠕动泵、振动马达" }
+  - { id: mos-power, kind: part, qty: 2, library: aonr34332c, status: chosen,
+      need: "大电流通道：PTC（约 4A，启动约 8A）和加热垫（约 2.5A）。3.3V 直接驱动；DFN 封装由嘉立创贴片焊接；栅极 10kΩ 下拉" }
   - { id: buck-5v, kind: module, qty: 1, library: pololu-d24v22f5, status: candidate,
       need: "12V → 5V 降压，≥ 2A（ESP32、CO₂ 传感器、振动马达、摄像头峰值约 0.35A、可能的 5V 气泵）" }
+  - { id: control-pcb, kind: part, qty: 1, library: null, status: todo,
+      need: "控制板（嘉立创打样）：插 ESP32 开发板、PCF8574、MOSFET、螺丝端子 KF301（C474881）、传感器插座 XH（C2904944）、防浪涌 SMBJ15A（C357961）、续流二极管 1N5819W（C2905650）、电阻电容。第 6 步出原理图和板子" }
   - { id: io-expander, kind: part, qty: 1, library: pcf8574, status: candidate,
       need: "ESP32 引脚已用完：扩展风扇转速检测（PTC 联锁要用）、按键等输入。上电 IO 全为高，只做输入，不控制负载" }
   - { id: psu-12v, kind: module, qty: 1, library: null, status: research,
-      need: "12V 8A（96W）桌面电源适配器，有 3C 认证；接口能承受 8A" }
+      need: "12V 8A（96W）桌面电源适配器，有 3C 认证。第 5 步：不用圆口插头，输出线直接接控制板螺丝端子（剪掉插头，或买裸线 / 端子输出的）" }
   - { id: fuse, kind: part, qty: 1, library: null, status: todo, need: "8A 保险丝 + 保险丝座，串在 12V 总输入" }
   - { id: thermostat-hw, kind: module, qty: 1, library: null, status: todo,
       need: "独立硬件温控器（加热垫超过 35°C 断电），12V 供电，探头贴加热垫" }
   - { id: thermal-fuse, kind: part, qty: 2, library: null, status: todo, need: "温度保险丝，加热垫和 PTC 各一个；动作温度第 5 步按真实部件定" }
   - { id: dir-switch, kind: part, qty: 1, library: null, status: todo,
-      need: "双刀双掷（DPDT）拨动开关：一组给蠕动泵换向，一组给 ESP32 读档位（GPIO19）；电流 ≥ 泵电流" }
+      need: "第 5 步改为四刀双掷（4PDT）拨动开关：两组给泵换向，一组让高水位浮球只在补水档起作用，一组给 ESP32 读档位（GPIO20）；触点电流 ≥ 0.5A" }
 
   # ---------------- 箱体与结构 ----------------
   - { id: display-box, kind: part, qty: 1, library: null, status: chosen,
@@ -86,7 +90,7 @@ items:
       need: "食品级 PP（底标 5）或 HDPE（底标 2）收纳盒，深色或黑色不透光，带盖；外形约 200×200×150mm，宽和深都不超过 225mm；底要平" }
   - { id: net-cup, kind: part, qty: 1, library: null, status: todo, need: "2 寸（约 Ø52mm）PP 定植杯 + 水培海绵 / 岩棉块" }
   - { id: silicone-strip, kind: part, qty: 1, library: null, status: todo, need: "硅胶条：水箱限位、风扇支架固定" }
-  - { id: tubing, kind: part, qty: 1, library: null, status: todo, need: "食品级硅胶管：气管、吹气管、补水 / 排水管（内径按泵和气泵接口），约 5m；快插接头若干" }
+  - { id: tubing, kind: part, qty: 1, library: null, status: todo, need: "食品级硅胶管：气管、吹气管、补水 / 排水管（内径按泵和气泵接口），约 5m；快插接头若干；蠕动泵管按泵的规格（食品级）" }
   - { id: breath-kit, kind: part, qty: 1, library: null, status: todo, need: "吹气口：吹嘴、单向阀、小冷凝瓶、过滤棉" }
   - { id: brackets, kind: part, qty: 1, library: null, status: todo, need: "风扇 + PTC 支架、摄像头支架、箱内传感器遮光罩（3D 打印或现成件，第 5 步出图）" }
   - { id: grommet, kind: part, qty: 1, library: null, status: todo, need: "顶板穿线孔硅胶塞 / 过线护套" }

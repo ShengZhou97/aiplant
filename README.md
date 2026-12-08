@@ -16,7 +16,7 @@
 | 固件 | `firmware/` | ESP32 实时控制（温度、湿度、光照、水泵、安全保护） | 规划中 |
 | 仿真 | `sim/` | 结露、加热功率、除湿、CO₂ 计算；以后加控制器仿真 | 进行中 |
 | CAD | `cad/` | 参数化箱体布局、干涉检查、3D 预览 | 进行中 |
-| 测试 | `tests/` | 可复现的测试案例 | 12 个，全部通过 |
+| 测试 | `tests/` | 可复现的测试案例 | 16 个，全部通过 |
 
 ## 系统架构
 
@@ -58,15 +58,15 @@ python -m venv .venv
 .venv\Scripts\python -m pytest -v
 ```
 
-预期结果：`12 passed`（不需要硬件、API key 或 EDA 客户端）。
+预期结果：`16 passed`（不需要硬件、API key 或 EDA 客户端）。
 
 ## 测试案例
 
 | # | 案例 | 运行命令 | 预期结果 |
 |---|---|---|---|
-| 1 | 箱体布局检查：灯距、水位、开孔只在顶板等 11 项 | `.venv\Scripts\python -m pytest tests/test_layout.py -v` | 2 passed |
+| 1 | 箱体布局检查：灯距、水位、屏幕放得下、开孔只在顶板等 12 项 | `.venv\Scripts\python -m pytest tests/test_layout.py -v` | 2 passed |
 | 2 | 热学计算：湿度 70% 不起雾、PTC 功率够、一口气能到 1000ppm | `.venv\Scripts\python -m pytest tests/test_thermal.py -v` | 4 passed |
-| 3 | 引脚分配：不重复、不用启动 / PSRAM 引脚、触摸脚能触摸 | `.venv\Scripts\python -m pytest tests/test_pins.py -v` | 4 passed |
+| 3 | 引脚和电源：不重复、不用启动 / PSRAM 引脚、GPIO20 不读泵栅极、IO 扩展只接输入、功率预算对得上 | `.venv\Scripts\python -m pytest tests/test_pins.py -v` | 8 passed |
 | 4 | 模块库和物料清单：格式、每个数字有出处、BOM 引用存在 | `.venv\Scripts\python -m pytest tests/test_library_bom.py -v` | 2 passed |
 | 5 | （需 EDA 客户端）网表导入原理图并通过 DRC | 待整理 | — |
 

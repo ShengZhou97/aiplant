@@ -15,6 +15,7 @@
 | [TI PCF8574 I²C 8 位 IO 扩展（芯片或模块）](io/pcf8574.yaml) | 引脚用完后扩展 8 个 IO：风扇转速检测、按键、指示灯等低速信号 | I²C 100kHz，7 位地址 0x20–0x27；上电所有 IO 为高（弱上拉）；每脚最多灌 25mA，拉出只有约 30–310µA | I2C | C2652271 | 待核实 | L1 | aiplant |
 | [乐鑫 ESP32-S3-DevKitC-1 开发板（模组 N8R8 或 N16R8）](mcu/esp32-s3-devkitc-1.yaml) | 主控：读传感器、控制执行器、驱动屏幕、Wi-Fi 上传 | 双核 LX7，Wi-Fi 802.11b/g/n + 蓝牙 5 (LE)；IO 3.3V（最高 3.6V）；八线 PSRAM 模组环境温度上限 65°C；触摸只在 GPIO1–14 | I2C、SPI、UART、WiFi、BLE | C20541519 | 待核实 | L1 | aiplant |
 | [AO3400A 逻辑电平 N-MOS（SOT-23）](power/ao3400a.yaml) | 3.3V 单片机引脚直接控制 12V 负载的低边开关 | 30V，5.7A，Vgs=2.5V 时导通电阻 <48mΩ，3.3V 栅极可用（资料摘要，待通读） | 开关 | C700953 | 待核实 | L0 | aiplant |
+| [AOS AONR34332C 逻辑电平 N-MOS（DFN 3.3×3.3）](power/aonr34332c.yaml) | 大电流低边开关：3.3V 引脚直接驱动 PTC 暖风（约 4A，启动约 8A）和加热垫（约 2.5A） | 30V；Vgs=2.5V 时导通电阻 ≤2.9mΩ；4A 时损耗约 0.05W；Vgs 最大 ±12V；DFN 封装要回流焊（嘉立创贴片） | 开关 | C3288319 | 待核实 | L1 | aiplant |
 | [Pololu D24V22F5 5V 2.5A 降压模块](power/pololu-d24v22f5.yaml) | 把 12V 降成 5V | 输入 5.3–36V，输出 5V ±4%，约 2.5A，效率 85–95% | 电源 | 未查 | 待核实 | L1 | aiplant |
 | [Aosong AHT20 温湿度传感器（模块）](sensor/aht20.yaml) | 测量温度和相对湿度 | I²C 0x38（不能改），2.2–5.5V，±2%RH、±0.3°C；长期 >80%RH 会漂移 | I2C | C2757850 | 待核实 | L1 | aiplant |
 | [DS18B20 不锈钢防水温度探头](sensor/ds18b20-waterproof.yaml) | 测营养液水温（单总线） | 3.0–5.5V，±0.5°C（-10–85°C），4.7kΩ 上拉；市售探头大多是仿制芯片 | 1-Wire | C5451632 | 待核实 | L1 | aiplant |

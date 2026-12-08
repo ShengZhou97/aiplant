@@ -1,0 +1,54 @@
+id: aonr34332c
+name: AOS AONR34332C 逻辑电平 N-MOS（DFN 3.3×3.3）
+category: power
+function: 大电流低边开关：3.3V 引脚直接驱动 PTC 暖风（约 4A，启动约 8A）和加热垫（约 2.5A）
+summary: 30V；Vgs=2.5V 时导通电阻 ≤2.9mΩ；4A 时损耗约 0.05W；Vgs 最大 ±12V；DFN 封装要回流焊（嘉立创贴片）
+verify_level: L1
+electrical:
+  vds_max: { value: 30, unit: V, source: datasheet }
+  vgs_max: { value: 12, unit: V, note: ±12V, source: datasheet }
+  id_continuous_ta25: { value: 40, unit: A, note: TA=25°C；TC=25°C 时 100A（封装限制）, source: datasheet }
+  id_pulsed: { value: 400, unit: A, source: datasheet }
+  rds_on_2v5: { max: 2.9, unit: mΩ, note: Vgs=2.5V，25°C, source: datasheet }
+  rds_on_4v5: { max: 1.9, unit: mΩ, note: Vgs=4.5V，25°C, source: datasheet }
+  rds_on_10v_125c: { max: 2.4, unit: mΩ, note: Vgs=10V，结温 125°C（10V 时 25°C 为 1.6mΩ，约 1.5 倍）, source: datasheet }
+  vgs_th: { min: 0.5, value: 0.85, max: 1.2, unit: V, source: datasheet }
+  qg_4v5: { value: 36, max: 50, unit: nC, source: datasheet }
+  rth_ja: { value: 50, max: 60, unit: °C/W, note: 1 平方英寸 2oz 铜皮，静止空气, source: datasheet }
+interface:
+  protocols: [开关]
+  pins:
+    - { name: G, type: gpio, note: 串 100Ω，并 10kΩ 下拉到地（阈值低到 0.5V，栅极悬空会误导通） }
+    - { name: D, type: other }
+    - { name: S, type: ground }
+  notes:
+    - "计算（不是实测）：4A × 4A × 2.9mΩ ≈ 0.05W，8A 时约 0.19W；按高温 1.5 倍算，温升也小于约 17°C"
+    - 控制板上给漏极留约 1 平方英寸铜皮
+mechanical:
+  size_mm: { x: 3.3, y: 3.3, z: null, source: datasheet }
+environment:
+  condensing_ok: false
+  condensing_source: null
+sourcing: []
+known_issues:
+  - issue: 阈值最低 0.5V：ESP32 复位时引脚悬空，栅极必须有 10kΩ 下拉，否则加热可能自己打开
+    source: datasheet
+  - issue: DFN 底部有散热焊盘，电烙铁焊不了——交给嘉立创贴片（SMT），或用热风枪
+    source: datasheet
+  - issue: 导通电阻只给了 25°C 的最大值（2.5V 时）；高温值按 10V 曲线估约 1.5 倍
+    source: datasheet
+eda:
+  lcsc: C3288319
+  library_name: AONR34332C
+  footprint: DFN-8(3x3)
+  jlc_class: Extended Part
+  how_used: on_board
+  checked: "2026-12-08"
+  note: 嘉立创EDA 系统库已核对：有符号、封装和 3D 模型；库里写 2.9mΩ@2.5V，和数据手册一致。扩展库器件，贴片要多付换料费；库存没查
+alternatives:
+  - id: ao3400a
+    differences: [SOT-23 能手焊, 2.5V 时 48mΩ，只适合 2A 以下的小负载]
+used_in: [aiplant]
+sources:
+  datasheet: https://www.aosmd.com/sites/default/files/res/datasheets/AONR34332C.pdf
+  lcsc: https://www.lcsc.com/product-detail/C3288319.html
