@@ -14,7 +14,8 @@
 | EDA 自动化 | `hardware/eda/` | 调用嘉立创EDA专业版 CLI（`lceda-pro`）生成原理图、跑 DRC、导出 BOM | 验证中 |
 | 许愿工具 | `wish2hw/` | 自然语言 → 需求规格 → 网表 → 原理图 / 引脚配置 | 规划中 |
 | 固件 | `firmware/` | ESP32 实时控制（温度、湿度、光照、水泵、安全保护） | 规划中 |
-| 仿真 | `sim/` | 温室热模型与控制器仿真，无需硬件即可测试 | 规划中 |
+| 仿真 | `sim/` | 结露、加热功率、除湿、CO₂ 计算；以后加控制器仿真 | 进行中 |
+| CAD | `cad/` | 参数化箱体布局、干涉检查、3D 预览 | 进行中 |
 | 测试 | `tests/` | 可复现的测试案例 | 规划中 |
 
 ## 系统架构
@@ -32,11 +33,29 @@
 - Python 3.12+
 - （可选，仅集成测试需要）嘉立创EDA专业版桌面客户端 ≥ 4.1.126，命令 `lceda-pro` 可用
 
-## 安装与运行（规划中）
+## 安装与运行
+
+第一次使用时，在项目文件夹里建立 Python 虚拟环境（不影响电脑上的其他 Python 程序）：
 
 ```powershell
-pip install -e .
-pytest -v
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+```
+
+### 查看第 3 步设计
+
+```powershell
+.venv\Scripts\python sim\thermal.py --write
+.venv\Scripts\python cad\layout.py
+.venv\Scripts\python -m http.server 8765 --directory cad\out
+```
+
+然后在浏览器打开 http://localhost:8765/layout.html （3D 预览需要联网加载 three.js）。
+
+测试命令（规划中）：
+
+```powershell
+.venv\Scripts\python -m pytest -v
 ```
 
 ## 测试案例（规划中）

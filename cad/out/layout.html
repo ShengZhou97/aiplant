@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>aiplant 箱体布局（第 3 步草图）</title>
+<style>
+  html, body { margin: 0; height: 100%; font-family: system-ui, "Microsoft YaHei", sans-serif; background: #f5f5f2; color: #222; }
+  #wrap { display: flex; height: 100%; }
+  #view { flex: 1; position: relative; }
+  #side { width: 360px; overflow-y: auto; padding: 14px 16px; background: #fff; border-left: 1px solid #ddd; box-sizing: border-box; font-size: 13px; line-height: 1.5; }
+  h1 { font-size: 16px; margin: 0 0 4px; }
+  h2 { font-size: 14px; margin: 16px 0 6px; }
+  .muted { color: #777; }
+  .chk { display: flex; gap: 6px; }
+  .ok { color: #1a7f37; } .bad { color: #c62828; }
+  label.g { display: inline-flex; align-items: center; gap: 4px; margin: 2px 10px 2px 0; cursor: pointer; }
+  #tip { position: absolute; pointer-events: none; background: rgba(20,20,20,.88); color: #fff; padding: 8px 10px; border-radius: 6px; max-width: 320px; font-size: 13px; display: none; }
+  #tip b { display: block; margin-bottom: 3px; }
+  #info { padding: 8px 10px; background: #f3f6fa; border-radius: 6px; min-height: 60px; }
+  .part { padding: 3px 0; border-bottom: 1px solid #f0f0f0; cursor: pointer; }
+  .part:hover { background: #f7f7f7; }
+  .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="view"><div id="tip"></div></div>
+  <div id="side">
+    <h1>aiplant 箱体布局</h1>
+    <div class="muted">第 3 步草图：方块和圆柱表示零件，尺寸为设计值。拖动旋转，滚轮缩放，悬停或点击零件看设计理由。</div>
+    <h2>检查</h2>
+    <div id="checks"></div>
+    <h2>显示分组</h2>
+    <div id="groups"></div>
+    <h2>选中的零件</h2>
+    <div id="info" class="muted">点击模型或下方列表中的零件</div>
+    <h2>零件清单</h2>
+    <div id="list"></div>
+  </div>
+</div>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const DATA = {"params": {"_说明": "箱体主要参数（单位 mm）。改这里，layout.py 会重新生成布局并检查干涉。坐标：x 向右，y 向后，z 向上，原点在箱体前左下角外侧。", "box": {"w": 260, "d": 260, "h": 570}, "wall": {"double_acrylic": 16, "xps": 20}, "zones": {"root_top_z": 150, "deck_thickness": 5, "lamp_z": 510}, "reservoir": {"w": 210, "d": 210, "h": 120, "z0": 22, "fill_h": 100}, "net_cup": {"d": 52, "h": 50}, "plant": {"max_height": 250, "max_width": 200}, "lamp": {"w": 200, "d": 200, "t": 4, "min_clearance": 100}, "door": {"hand_port_d": 90}}, "parts": [{"name": "底板（XPS 保温板 20mm）", "group": "箱体", "shape": "box", "x": 0, "y": 0, "z": 0, "w": 260, "d": 260, "h": 20, "color": "#d9d4c7", "opacity": 1.0, "why": "底部不需要透明；XPS 保温好，减少向桌面散热。"}, {"name": "根区围板（黑色，不透光）", "group": "箱体", "shape": "box", "x": 0, "y": 0, "z": 20, "w": 260, "d": 260, "h": 130, "color": "#2b2b2b", "opacity": 0.35, "why": "水箱所在的下层四周全部不透光，防止营养液长藻。"}, {"name": "定植板（黑色亚克力 5mm）", "group": "箱体", "shape": "box", "x": 0, "y": 0, "z": 150, "w": 260, "d": 260, "h": 5, "color": "#1a1a1a", "opacity": 1.0, "why": "把根区和生长区隔开：挡住光线照到水面，也隔开水汽。中间开定植杯孔，边上开线缆和管路孔。"}, {"name": "前门（双层亚克力，可开）", "group": "箱体", "shape": "box", "x": 0, "y": -0.1, "z": 155, "w": 260, "d": 16, "h": 355, "color": "#9fd3ff", "opacity": 0.18, "why": "双层亚克力中间 10mm 空气层：计算表明配合箱内风扇、湿度 ≤80% 时不起雾（sim/out/thermal_report.md）。整块前门可打开，方便大操作。"}, {"name": "左侧板（双层亚克力）", "group": "箱体", "shape": "box", "x": 0, "y": 0, "z": 155, "w": 16, "d": 260, "h": 355, "color": "#9fd3ff", "opacity": 0.18, "why": "侧面透明便于观察；双层防雾。"}, {"name": "右侧板（双层亚克力）", "group": "箱体", "shape": "box", "x": 244, "y": 0, "z": 155, "w": 16, "d": 260, "h": 355, "color": "#9fd3ff", "opacity": 0.18, "why": "同左侧板。"}, {"name": "后板（XPS + 白色刻度网格）", "group": "箱体", "shape": "box", "x": 0, "y": 240, "z": 155, "w": 260, "d": 20, "h": 355, "color": "#f4f4f4", "opacity": 1.0, "why": "后面不需要透明，用保温板减少一半以上散热；内侧贴白色 1cm 网格纸：反光补光，同时作为摄像头测株高的标尺。"}, {"name": "灯舱 / 顶板（XPS）", "group": "箱体", "shape": "box", "x": 0, "y": 0, "z": 510, "w": 260, "d": 260, "h": 60, "color": "#d9d4c7", "opacity": 0.6, "why": "顶部保温。灯板固定在顶板下方，散热片穿出顶板到箱外，灯的热量大部分留在箱外。"}, {"name": "水箱（不透光，约 4.8L）", "group": "根区", "shape": "box", "x": 25.0, "y": 25.0, "z": 22, "w": 210, "d": 210, "h": 120, "color": "#3a3a3a", "opacity": 0.55, "why": "不透光防藻。单株 Micro-Tom 结果期用水量可控，4–5L 换一次水能用 1–2 周。"}, {"name": "营养液", "group": "根区", "shape": "box", "x": 28.0, "y": 28.0, "z": 25, "w": 204, "d": 204, "h": 100, "color": "#4f9bd9", "opacity": 0.45, "why": "液面距定植杯底留 1–2cm 空气层，幼苗期液面高、成株期液面低（根上部吸氧）。"}, {"name": "12V 加热垫（水箱下方）", "group": "根区", "shape": "box", "x": 55.0, "y": 55.0, "z": 20, "w": 150, "d": 150, "h": 2, "color": "#e0603a", "opacity": 1.0, "why": "从底部加热营养液：根温最重要，水的热容大、温度稳；热量再向上加热整个箱子。只用 12V，箱内不走 220V。"}, {"name": "气石", "group": "根区", "shape": "cyl", "cx": 190.0, "cy": 190.0, "z": 27, "dia": 25, "h": 15, "axis": "z", "color": "#cccccc", "opacity": 1.0, "why": "气泡提供根部氧气，同时带动水循环（气升流），让水温、营养均匀。气泵放在箱外（噪音和热量都在外面）。"}, {"name": "水温探头 DS18B20", "group": "根区", "shape": "cyl", "cx": 60.0, "cy": 190.0, "z": 42, "dia": 6, "h": 60, "axis": "z", "color": "#ffd24d", "opacity": 1.0, "why": "测根区水温，用于加热垫闭环控制。远离加热垫中心，测到的是水的平均温度。"}, {"name": "浮球水位开关", "group": "根区", "shape": "box", "x": 50.0, "y": 50.0, "z": 82, "w": 20, "d": 20, "h": 30, "color": "#ffd24d", "opacity": 1.0, "why": "低水位报警；水位过低时停止加热（防干烧）。"}, {"name": "加水管（通到箱外）", "group": "根区", "shape": "cyl", "cx": 215.0, "cy": 45.0, "z": 62, "dia": 8, "h": 93, "axis": "z", "color": "#88ccee", "opacity": 1.0, "why": "从箱外加水，不用开门，箱内温湿度不受干扰。"}, {"name": "触摸电极（不锈钢丝）", "group": "互动", "shape": "cyl", "cx": 150.0, "cy": 110.0, "z": 32, "dia": 3, "h": 130, "axis": "z", "color": "#c0c0c0", "opacity": 1.0, "why": "营养液和植物都导电：手摸植物时，电极对地电容变化，ESP32 的电容触摸引脚就能检测到。"}, {"name": "漏水检测（底板上）", "group": "安全", "shape": "box", "x": 20, "y": 20, "z": 20, "w": 40, "d": 20, "h": 2, "color": "#ff4d4d", "opacity": 1.0, "why": "水箱漏水时报警并切断加热。"}, {"name": "定植杯 2 寸", "group": "植物", "shape": "cyl", "cx": 130.0, "cy": 130.0, "z": 105, "dia": 52, "h": 50, "axis": "z", "color": "#555555", "opacity": 1.0, "why": "放在正中心，正对灯板中心，光照最均匀。"}, {"name": "Micro-Tom 成株包络（约 25cm 高）", "group": "植物", "shape": "cyl", "cx": 130.0, "cy": 130.0, "z": 155, "dia": 200, "h": 250, "axis": "z", "color": "#5cb85c", "opacity": 0.25, "why": "用于检查空间：植株最大高度、宽度不能碰到灯和侧壁。"}, {"name": "引导线（吊绳）", "group": "植物", "shape": "cyl", "cx": 130.0, "cy": 130.0, "z": 155, "dia": 2, "h": 355, "axis": "z", "color": "#ffffff", "opacity": 1.0, "why": "从灯舱底的挂钩垂到定植杯，主茎绕着向上长；挂果后不倒伏，也不遮挡摄像头。"}, {"name": "振动马达（挂钩处）", "group": "互动", "shape": "box", "x": 122.0, "y": 150.0, "z": 498, "w": 16, "d": 16, "h": 10, "color": "#b36bff", "opacity": 1.0, "why": "装在吊绳的挂钩上，振动顺着绳子传到整株：人不在时自动授粉。"}, {"name": "LED 灯板 + 散热片（散热片在箱外）", "group": "光", "shape": "box", "x": 30.0, "y": 30.0, "z": 506, "w": 200, "d": 200, "h": 4, "color": "#fff2a8", "opacity": 1.0, "why": "固定高度，不做升降：苗小时用 PWM 调暗而不是降低灯，结构简单、散热片可以留在箱外。"}, {"name": "温湿度 AHT20 + CO₂ 传感器（防辐射罩内）", "group": "传感器", "shape": "box", "x": 199, "y": 110.0, "z": 305, "w": 40, "d": 40, "h": 50, "color": "#ffd24d", "opacity": 1.0, "why": "装在右侧壁、冠层高度：测植物实际所处的空气。放在带孔的遮光罩里，避免灯直射导致读数偏高；离左侧吹气口最远，测到的是混合后的 CO₂。"}, {"name": "循环风扇 40mm（左侧壁）", "group": "气流", "shape": "box", "x": 16, "y": 110.0, "z": 195, "w": 15, "d": 40, "h": 40, "color": "#7fd1b9", "opacity": 1.0, "why": "一直低速运转：吹拂壁面提高内表面温度（防雾的关键）、让温度均匀、轻微摇动植株使茎更壮。"}, {"name": "吹气口（单向阀 + 冷凝瓶 + 过滤棉）", "group": "互动", "shape": "cyl", "cx": 30, "cy": -40, "z": 185, "dia": 12, "h": 60, "axis": "y", "color": "#ff9f43", "opacity": 1.0, "why": "在左前方低处、循环风扇进风口旁：呼出的 CO₂ 立刻被风扇吹散混匀。单向阀防止箱内空气倒流到嘴边。"}, {"name": "排气风扇 40mm（顶部后方）", "group": "气流", "shape": "box", "x": 190, "y": 195, "z": 510, "w": 40, "d": 40, "h": 15, "color": "#7fd1b9", "opacity": 1.0, "why": "湿度或 CO₂ 过高时运行，把箱内空气排到外面。"}, {"name": "进气口 + 过滤棉（后板低处）", "group": "气流", "shape": "box", "x": 40, "y": 240, "z": 175, "w": 40, "d": 20, "h": 30, "color": "#7fd1b9", "opacity": 1.0, "why": "排气时房间空气从低处进入：冷空气含水少，加热后就是干燥空气，这就是除湿原理。平时有挡板关闭，保持密封。"}, {"name": "手孔 Ø90（前门右下，带硅胶盖）", "group": "互动", "shape": "cyl", "cx": 190, "cy": -0.1, "z": 225, "dia": 90, "h": 16, "axis": "y", "color": "#ff9f43", "opacity": 0.6, "why": "不开整扇门就能伸手摸植物、授粉，箱内热量和湿气损失小。"}, {"name": "摄像头（箱外，前上方，带遮光罩）", "group": "传感器", "shape": "box", "x": 110.0, "y": -60, "z": 450, "w": 40, "d": 40, "h": 40, "color": "#ffd24d", "opacity": 1.0, "why": "放在箱外：避开箱内高湿；镜头贴着亚克力并加遮光罩，避免灯光反光。斜向下拍整株和后板刻度网格。"}, {"name": "控制盒 ESP32 + MOS 驱动（箱外后方）", "group": "电子", "shape": "box", "x": 70.0, "y": 265, "z": 200, "w": 120, "d": 40, "h": 90, "color": "#6c757d", "opacity": 1.0, "why": "电子器件全部在箱外：远离水和高湿，也方便维修。只有传感器和执行器的低压线穿过后板。"}, {"name": "室外温湿度传感器（控制盒上）", "group": "传感器", "shape": "box", "x": 200.0, "y": 270, "z": 300, "w": 25, "d": 25, "h": 15, "color": "#ffd24d", "opacity": 1.0, "why": "测房间温湿度：用来估算壁面温度、提前防雾，也用来判断换气能除多少湿。"}, {"name": "气泵（箱外）", "group": "根区", "shape": "box", "x": 200.0, "y": 265, "z": 30, "w": 60, "d": 40, "h": 40, "color": "#6c757d", "opacity": 1.0, "why": "噪音和发热都留在箱外，软管穿过后板接气石。"}], "checks": [{"name": "植株顶到灯的距离", "ok": true, "detail": "101 mm（要求 ≥ 100 mm）"}, {"name": "水箱放得进根区", "ok": true, "detail": "水箱顶 142 mm ≤ 定植板 150 mm"}, {"name": "植株不碰侧壁", "ok": true, "detail": "单侧余量 14 mm"}, {"name": "液面低于定植杯底", "ok": true, "detail": "液面 122 mm，杯底 105 mm（允许浸入 20mm）"}, {"name": "营养液体积 4–5 L", "ok": true, "detail": "4.2 L"}, {"name": "生长区空气体积（供热计算核对）", "ok": true, "detail": "约 18 L"}]};
+const P = DATA.params;
+
+const view = document.getElementById('view');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(window.devicePixelRatio);
+view.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#f5f5f2');
+const camera = new THREE.PerspectiveCamera(40, 1, 1, 5000);
+camera.position.set(720, 640, 1000);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(P.box.w / 2, P.box.h / 2, -P.box.d / 2);
+controls.update();
+scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+const dl = new THREE.DirectionalLight(0xffffff, 0.9); dl.position.set(400, 900, 600); scene.add(dl);
+const grid = new THREE.GridHelper(800, 16, 0xcccccc, 0xe3e3e3); grid.position.set(P.box.w / 2, 0, -P.box.d / 2); scene.add(grid);
+
+// 坐标换算：设计坐标 (x 右, y 后, z 上) -> three (x, y 上, z 前)
+const meshes = [];
+const byGroup = {};
+for (const p of DATA.parts) {
+  let geo, pos, rot = null;
+  if (p.shape === 'box') {
+    geo = new THREE.BoxGeometry(p.w, p.h, p.d);
+    pos = [p.x + p.w / 2, p.z + p.h / 2, -(p.y + p.d / 2)];
+  } else {
+    geo = new THREE.CylinderGeometry(p.dia / 2, p.dia / 2, p.h, 32);
+    if (p.axis === 'y') { pos = [p.cx, p.z, -(p.cy + p.h / 2)]; rot = Math.PI / 2; }
+    else { pos = [p.cx, p.z + p.h / 2, -p.cy]; }
+  }
+  const mat = new THREE.MeshStandardMaterial({ color: p.color, transparent: p.opacity < 1, opacity: p.opacity, depthWrite: p.opacity >= 1 });
+  const m = new THREE.Mesh(geo, mat);
+  m.position.set(...pos);
+  if (rot) m.rotation.x = rot;
+  m.userData = p;
+  if (p.opacity >= 0.5) { const e = new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: 0x555555, transparent: true, opacity: 0.35 })); m.add(e); }
+  scene.add(m); meshes.push(m);
+  (byGroup[p.group] ||= []).push(m);
+}
+
+// 检查结果
+document.getElementById('checks').innerHTML = DATA.checks.map(c =>
+  `<div class="chk"><span class="${c.ok ? 'ok' : 'bad'}">${c.ok ? '✅' : '❌'}</span><span>${c.name}：${c.detail}</span></div>`).join('');
+
+// 分组开关
+const gdiv = document.getElementById('groups');
+for (const g of Object.keys(byGroup)) {
+  const l = document.createElement('label'); l.className = 'g';
+  l.innerHTML = `<input type="checkbox" checked> ${g}`;
+  l.querySelector('input').onchange = e => byGroup[g].forEach(m => m.visible = e.target.checked);
+  gdiv.appendChild(l);
+}
+
+// 零件清单
+const info = document.getElementById('info');
+let selected = null;
+function select(m) {
+  if (selected) selected.material.emissive?.setHex(0x000000);
+  selected = m;
+  m.material.emissive?.setHex(0x553300);
+  info.classList.remove('muted');
+  info.innerHTML = `<b>${m.userData.name}</b><br><span class="muted">分组：${m.userData.group}</span><br>${m.userData.why}`;
+}
+const list = document.getElementById('list');
+meshes.forEach(m => {
+  const d = document.createElement('div'); d.className = 'part';
+  d.innerHTML = `<span class="sw" style="background:${m.userData.color}"></span>${m.userData.name}`;
+  d.onclick = () => select(m);
+  list.appendChild(d);
+});
+
+// 悬停与点击
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2(), tip = document.getElementById('tip');
+function pick(ev) {
+  const r = renderer.domElement.getBoundingClientRect();
+  mouse.x = ((ev.clientX - r.left) / r.width) * 2 - 1;
+  mouse.y = -((ev.clientY - r.top) / r.height) * 2 + 1;
+  ray.setFromCamera(mouse, camera);
+  const hit = ray.intersectObjects(meshes.filter(m => m.visible), false)
+    .find(h => h.object.userData.opacity >= 0.3 || h.object.userData.group !== '箱体');
+  return hit ? hit.object : null;
+}
+renderer.domElement.addEventListener('pointermove', ev => {
+  const m = pick(ev);
+  if (!m) { tip.style.display = 'none'; return; }
+  tip.style.display = 'block';
+  tip.style.left = (ev.offsetX + 14) + 'px'; tip.style.top = (ev.offsetY + 14) + 'px';
+  tip.innerHTML = `<b>${m.userData.name}</b>${m.userData.why}`;
+});
+renderer.domElement.addEventListener('click', ev => { const m = pick(ev); if (m) select(m); });
+
+function resize() { const w = view.clientWidth, h = view.clientHeight; renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+window.addEventListener('resize', resize); resize();
+renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
+</script>
+</body>
+</html>

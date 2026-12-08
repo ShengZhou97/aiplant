@@ -1,0 +1,41 @@
+{
+  "_说明": "箱体主要参数（单位 mm）。改这里，layout.py 会重新生成布局并检查干涉。坐标：x 向右，y 向后，z 向上，原点在箱体前左下角外侧。",
+  "box": {
+    "w": 260,
+    "d": 260,
+    "h": 570
+  },
+  "wall": {
+    "double_acrylic": 16,
+    "xps": 20
+  },
+  "zones": {
+    "root_top_z": 150,
+    "deck_thickness": 5,
+    "lamp_z": 510
+  },
+  "reservoir": {
+    "w": 210,
+    "d": 210,
+    "h": 120,
+    "z0": 22,
+    "fill_h": 100
+  },
+  "net_cup": {
+    "d": 52,
+    "h": 50
+  },
+  "plant": {
+    "max_height": 250,
+    "max_width": 200
+  },
+  "lamp": {
+    "w": 200,
+    "d": 200,
+    "t": 4,
+    "min_clearance": 100
+  },
+  "door": {
+    "hand_port_d": 90
+  }
+}

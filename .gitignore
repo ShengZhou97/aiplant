@@ -9,8 +9,7 @@ __pycache__/
 .pytest_cache/
 *.egg-info/
 
-# 生成物
-out/
+# 生成物（sim/out、cad/out 是设计证据，需要提交）
 *.log
 
 # 编辑器 / 系统

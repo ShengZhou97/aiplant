@@ -1,0 +1,68 @@
+# 控制板系统设计（第 3 步草案，模块级）
+#
+# 这是“连接表”的上一层：以模块为单位描述连接关系。
+# 第 4 步确定真实模块后，把 module 字段替换成 library/modules/ 中的条目 id，
+# 再由程序生成嘉立创EDA 的器件级连接表（流程已在 hardware/eda/poc/ 验证）。
+#
+# status: draft = 草案（型号待第 4 步确认）；check = 参数需要查证
+
+board:
+  mcu: { module: esp32-s3-devkitc-1, status: draft, note: "开发板直接插在控制板上，不自己画 ESP32 电路，降低风险" }
+  supply:
+    input: { voltage: 12V, source: "外置 12V 电源适配器（箱外）", fuse: 5A }
+    rails:
+      - { name: 12V, used_by: [LED 灯板, 加热垫, 循环风扇, 排气风扇, 气泵] }
+      - { name: 5V,  from: "12V→5V 降压模块", used_by: [ESP32 开发板 5V 输入, CO₂ 传感器, 振动马达] }
+      - { name: 3V3, from: "ESP32 开发板板载稳压", used_by: [温湿度传感器 ×2, 水温探头, 浮球开关上拉, 漏水检测] }
+
+# 引脚分配原则（ESP32-S3）：
+# - 避开启动配置引脚 GPIO0、3、45、46
+# - 避开 USB（GPIO19、20）、串口 0（GPIO43、44）
+# - 避开 N16R8 / N8R8 模组八线 PSRAM 占用的 GPIO35、36、37
+# - 电容触摸只能用 GPIO1–14
+pins:
+  # ---- 传感器 ----
+  - { gpio: 8,  net: I2C0_SDA,   to: "箱内温湿度传感器 SDA", note: "箱内 I²C 总线" }
+  - { gpio: 9,  net: I2C0_SCL,   to: "箱内温湿度传感器 SCL" }
+  - { gpio: 10, net: I2C1_SDA,   to: "室外温湿度传感器 SDA", note: "单独一条 I²C 总线：两个 AHT20 地址都是 0x38，放同一总线会冲突" }
+  - { gpio: 11, net: I2C1_SCL,   to: "室外温湿度传感器 SCL" }
+  - { gpio: 17, net: CO2_RX,     to: "CO₂ 传感器 RX", note: "UART1 发送；传感器串口电平是否兼容 3.3V 待查证", status: check }
+  - { gpio: 18, net: CO2_TX,     to: "CO₂ 传感器 TX", note: "UART1 接收" }
+  - { gpio: 21, net: WATER_TEMP, to: "DS18B20 数据线", note: "单总线，4.7kΩ 上拉到 3V3" }
+  - { gpio: 38, net: WATER_LOW,  to: "浮球水位开关", note: "内部上拉，开关闭合 = 低水位" }
+  - { gpio: 39, net: LEAK,       to: "漏水检测模块数字输出" }
+  - { gpio: 4,  net: TOUCH,      to: "营养液中的触摸电极", note: "电容触摸引脚；导线尽量短，并与其他线分开走" }
+  # ---- 执行器（均经 MOS 驱动，低边开关）----
+  - { gpio: 5,  net: LED_PWM,    to: "LED 灯板 MOS 驱动", note: "PWM 调光；灯板是否支持 PWM 调光取决于第 4 步选型", status: check }
+  - { gpio: 6,  net: HEATER_EN,  to: "加热垫 MOS 驱动", note: "PWM 比例加热（低频）" }
+  - { gpio: 7,  net: FAN_CIRC,   to: "循环风扇 MOS 驱动", note: "PWM 调速" }
+  - { gpio: 15, net: FAN_EXH,    to: "排气风扇 MOS 驱动" }
+  - { gpio: 16, net: AIR_PUMP,   to: "气泵 MOS 驱动", note: "气泵的电压（5V / 12V）待第 4 步确定", status: check }
+  - { gpio: 12, net: VIBRATE,    to: "振动马达驱动（5V）" }
+  - { gpio: 13, net: BUZZER,     to: "蜂鸣器", note: "漏水、缺水、超温报警" }
+
+# 功率预算（12V）。数值为设计目标，第 4 步按真实模块更新
+power_budget_w:
+  led: 20
+  heater: 30
+  fan_circ: 1
+  fan_exh: 1
+  air_pump: 2
+  logic_and_sensors: 2       # ESP32 + CO₂ 传感器等，经降压后折算
+  worst_case_total: 56       # 白天又冷时，灯和加热同时全开
+  supply_choice: "12V 6A（72W），留约 20% 余量；或 12V 5A + 固件限制“灯 + 加热”总功率"
+
+# 安全（硬件层，不依赖程序）
+safety:
+  - "12V 总输入串保险丝 5A"
+  - "加热垫串联独立硬件温控器（如 XH-W3001 一类，具体型号第 4 步确定），超过 35°C 断电"
+  - "加热垫贴温度保险丝"
+  - "220V 只出现在箱外的电源适配器里，箱内全部 12V 以下"
+  - "控制板放在箱外，线缆从后板穿线孔进入，穿线孔用硅胶塞密封"
+# 安全（固件层）
+firmware_safety:
+  - "任一温度传感器读数失败或超出合理范围 → 关闭加热"
+  - "低水位 → 关闭加热和气泵，报警"
+  - "漏水 → 关闭所有水相关设备，报警"
+  - "CO₂ > 1500ppm → 开排气风扇，提示停止吹气"
+  - "看门狗：程序卡死自动重启，重启后先关闭全部执行器"

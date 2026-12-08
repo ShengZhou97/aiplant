@@ -1,0 +1,7 @@
+# 核心依赖（仿真、画图、测试、库校验）
+numpy
+matplotlib
+pyyaml
+pytest
+ezdxf
+jsonschema
