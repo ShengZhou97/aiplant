@@ -1,0 +1,14 @@
+{"projectId":"7b0dfd7872455fbc807f0237131f497741f409cd9dae7e522f327445d7a661f4","schematicName":"Schematic1","pageName":"P1","pageUuid":"60b479b892643254",
+"connections":[
+{"primitiveId":"26b48d949dd5103d","pin":"1","net":"GND"},
+{"primitiveId":"26b48d949dd5103d","pin":"2","net":"3V3"},
+{"primitiveId":"26b48d949dd5103d","pin":"12","net":"I2C_SDA"},
+{"primitiveId":"26b48d949dd5103d","pin":"17","net":"I2C_SCL"},
+{"primitiveId":"26b48d949dd5103d","pin":"4","net":"HEATER_EN"},
+{"primitiveId":"4d042296099d966f","pin":"2","net":"3V3"},
+{"primitiveId":"4d042296099d966f","pin":"3","net":"I2C_SCL"},
+{"primitiveId":"4d042296099d966f","pin":"4","net":"I2C_SDA"},
+{"primitiveId":"4d042296099d966f","pin":"5","net":"GND"},
+{"primitiveId":"4c5ad285ccbb289b","pin":"1","net":"HEATER_EN"},
+{"primitiveId":"4c5ad285ccbb289b","pin":"2","net":"GND"},
+{"primitiveId":"4c5ad285ccbb289b","pin":"3","net":"HEATER_SW"}]}

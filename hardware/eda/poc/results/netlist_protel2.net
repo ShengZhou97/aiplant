@@ -1,0 +1,265 @@
+PROTEL NETLIST 2.0
+[
+DESIGNATOR
+U1
+FOOTPRINT
+WIRELM-SMD_ESP32-S3-WROOM-1
+PARTTYPE
+ESP32-S3-WROOM-1-N16R8
+DESCRIPTION
+核心芯片:ESP32-S3R8;频率:2.4GHz;天线形式:板载PCB天线;发射功率:20.5dBm;接收灵敏度:-103.5dBm;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+ESP32-S3-WROOM-1-N16R8
+PCB Layer
+Default
+Symbol
+ESP32-S3-WROOM-1(N16R8)
+Designator
+U1
+Unique ID
+gge1
+LCSC Part Name
+不带固件 通用型Wi-Fi+低功耗蓝牙MCU模组
+Supplier Part
+C2913202
+Manufacturer
+ESPRESSIF(乐鑫)
+Manufacturer Part
+ESP32-S3-WROOM-1-N16R8
+Supplier Footprint
+SMD,25.5x18mm
+JLCPCB Part Class
+Extended Part
+Datasheet
+https://item.szlcsc.com/datasheet/ESP32-S3-WROOM-1-N16R8/3198300.html
+Supplier
+LCSC
+3D Model Title
+WIRELM-SMD_ESP32-S3-WROOM-1
+Utilized IC / Part
+ESP32-S3R8
+Interface Type
+I2C；GPIO；UART；SPI；USB；I2S
+Value
+2.4GHz
+Antenna Type
+板载PCB天线
+Output Power
+20.5dBm
+Voltage - Supply
+3V~3.6V
+Receive  Current
+95mA
+Send  Current
+355mA
+Sensitivity
+-103.5dBm
+Operating Temperature
+-40℃~+65℃
+Name
+2.4GHz
+Description
+核心芯片:ESP32-S3R8;频率:2.4GHz;天线形式:板载PCB天线;发射功率:20.5dBm;接收灵敏度:-103.5dBm;
+Reuse Block
+
+Group ID
+
+Channel ID
+
+
+*
+]
+[
+DESIGNATOR
+U2
+FOOTPRINT
+SENSOR-SMD_L3.0-W3.0-P1.00-BR
+PARTTYPE
+AHT20
+DESCRIPTION
+温度范围:-40℃~+120℃;湿度范围:0%RH~100%RH;接口类型:I2C;湿度精度:±2%RH;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+AHT20
+PCB Layer
+Default
+Symbol
+AHT20_C2757850
+Designator
+U2
+Unique ID
+gge2
+LCSC Part Name
+温湿度传感器，完全标定，数字输出，IC接口
+Supplier Part
+C2757850
+Manufacturer
+广州奥松
+Manufacturer Part
+AHT20
+Supplier Footprint
+SMD
+JLCPCB Part Class
+Extended Part
+Datasheet
+https://item.szlcsc.com/datasheet/AHT20/2874650.html
+Supplier
+LCSC
+3D Model Title
+SENSOR-SMD_L3.0-W3.0-P1.00-BL
+Temperature Range
+-40℃~+120℃
+Humidity
+0%RH~100%RH
+Interface
+I2C
+Voltage - Supply
+2.2V~5.5V
+Current - Supply
+570uA
+Humidity Tolerance
+±2%RH
+Temperature Tolerance
+±0.3℃
+Resolution
+20bit
+Features
+工厂校准
+Name
+AHT20
+Description
+温度范围:-40℃~+120℃;湿度范围:0%RH~100%RH;接口类型:I2C;湿度精度:±2%RH;
+Reuse Block
+
+Group ID
+
+Channel ID
+
+
+*
+]
+[
+DESIGNATOR
+Q1
+FOOTPRINT
+SOT-23-3_L2.9-W1.3-P1.90-LS2.4-BR
+PARTTYPE
+AO3400A_C20917
+DESCRIPTION
+数量:1个N沟道;漏源电压(Vdss):30V;连续漏极电流(Id):5.7A;导通电阻(RDS(on)):48mΩ@2.5V;耗散功率(Pd):1.4W;阈值电压(Vgs(th)):1.45V;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+AO3400A_C20917
+PCB Layer
+Default
+Symbol
+AO3400A
+Designator
+Q1
+Unique ID
+gge3
+LCSC Part Name
+N沟道 耐压:30V
+Supplier Part
+C20917
+Manufacturer
+AOS
+Manufacturer Part
+AO3400A
+Supplier Footprint
+SOT-23
+JLCPCB Part Class
+Basic Part
+Datasheet
+https://item.szlcsc.com/datasheet/AO3400A/21629.html
+Supplier
+LCSC
+3D Model Title
+SOT-23-3P_L2.9-W1.3-H1.0-LS2.4-P0.95
+Number
+1个N沟道
+Drain to Source Voltage
+30V
+Current - Continuous Drain(Id)
+5.7A
+RDS(on)
+48mΩ@2.5V
+Pd - Power Dissipation
+1.4W
+Gate Threshold Voltage (Vgs(th))
+1.45V
+Gate Charge(Qg)
+7nC@10V
+Input Capacitance(Ciss)
+630pF
+Reverse Transfer Capacitance (Crss@Vds)
+50pF
+Operating Temperature
+-55℃~+150℃
+Configuration
+-
+Type
+N沟道
+Output Capacitance(Coss)
+75pF
+Vgs
+±12V
+Name
+AO3400A
+Description
+数量:1个N沟道;漏源电压(Vdss):30V;连续漏极电流(Id):5.7A;导通电阻(RDS(on)):48mΩ@2.5V;耗散功率(Pd):1.4W;阈值电压(Vgs(th)):1.45V;
+Reuse Block
+
+Group ID
+
+Channel ID
+
+
+*
+]
+(
+GND 
+U1-1 ESP32-S3-WROOM-1-N16R8-GND Passive 
+U2-5 AHT20-GND Passive 
+Q1-2 AO3400A_C20917-S Passive 
+)
+(
+3V3 
+U1-2 ESP32-S3-WROOM-1-N16R8-3V3 Passive 
+U2-2 AHT20-VDD Passive 
+)
+(
+HEATER_EN 
+U1-4 ESP32-S3-WROOM-1-N16R8-IO4 Passive 
+Q1-1 AO3400A_C20917-G Passive 
+)
+(
+I2C_SDA 
+U1-12 ESP32-S3-WROOM-1-N16R8-IO8 Passive 
+U2-4 AHT20-SDA Passive 
+)
+(
+I2C_SCL 
+U1-17 ESP32-S3-WROOM-1-N16R8-IO9 Passive 
+U2-3 AHT20-SCL Passive 
+)
+(
+HEATER_SW 
+Q1-3 AO3400A_C20917-D Passive 
+)

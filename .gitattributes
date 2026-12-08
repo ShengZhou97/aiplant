@@ -1,0 +1,2 @@
+# 统一使用 LF 换行，避免 EDA 工程文件和脚本在 Windows 上被改写成 CRLF
+* text=auto eol=lf

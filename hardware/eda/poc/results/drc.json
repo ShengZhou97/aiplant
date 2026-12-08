@@ -1,0 +1,418 @@
+[
+ {
+  "type": "warn",
+  "rule": "SHOWDANDLING",
+  "primitives": [
+   {
+    "primitiveId": "d6efa31fba862a91",
+    "sheet": "60b479b892643254",
+    "name": "$1N12"
+   }
+  ]
+ },
+ {
+  "type": "warn",
+  "rule": "OBJECTOUTSIDESHEET",
+  "primitives": [
+   {
+    "primitiveId": "26b48d949dd5103d",
+    "sheet": "60b479b892643254",
+    "name": "U1"
+   }
+  ]
+ },
+ {
+  "type": "warn",
+  "rule": "OBJECTOUTSIDESHEET",
+  "primitives": [
+   {
+    "primitiveId": "4d042296099d966f",
+    "sheet": "60b479b892643254",
+    "name": "U2"
+   }
+  ]
+ },
+ {
+  "type": "warn",
+  "rule": "OBJECTOUTSIDESHEET",
+  "primitives": [
+   {
+    "primitiveId": "4c5ad285ccbb289b",
+    "sheet": "60b479b892643254",
+    "name": "Q1"
+   }
+  ]
+ },
+ {
+  "type": "warn",
+  "rule": "OBJECTOUTSIDESHEET",
+  "primitives": [
+   {
+    "primitiveId": "48e1b7dbe4442f08",
+    "sheet": "60b479b892643254",
+    "name": "GND"
+   }
+  ]
+ },
+ {
+  "type": "warn",
+  "rule": "OBJECTOUTSIDESHEET",
+  "primitives": [
+   {
+    "primitiveId": "c8a7c2085e4c4112",
+    "sheet": "60b479b892643254",
+    "name": "3V3"
+   }
+  ]
+ },
+ {
+  "type": "warn",
+  "rule": "OBJECTOUTSIDESHEET",
+  "primitives": [
+   {
+    "primitiveId": "924c634e6f41004d",
+    "sheet": "60b479b892643254",
+    "name": "I2C_SDA"
+   }
+  ]
+ },
+ {
+  "type": "warn",
+  "rule": "OBJECTOUTSIDESHEET",
+  "primitives": [
+   {
+    "primitiveId": "a36119b581dc5bca",
+    "sheet": "60b479b892643254",
+    "name": "I2C_SCL"
+   }
+  ]
+ },
+ {
+  "type": "warn",
+  "rule": "OBJECTOUTSIDESHEET",
+  "primitives": [
+   {
+    "primitiveId": "d3b8a8740b946cb7",
+    "sheet": "60b479b892643254",
+    "name": "HEATER_EN"
+   }
+  ]
+ },
+ {
+  "type": "warn",
+  "rule": "OBJECTOUTSIDESHEET",
+  "primitives": [
+   {
+    "primitiveId": "ae72ab6601f4a889",
+    "sheet": "60b479b892643254",
+    "name": "3V3"
+   }
+  ]
+ },
+ {
+  "type": "warn",
+  "rule": "OBJECTOUTSIDESHEET",
+  "primitives": [
+   {
+    "primitiveId": "42dfaefa46d391c3",
+    "sheet": "60b479b892643254",
+    "name": "I2C_SCL"
+   }
+  ]
+ },
+ {
+  "type": "warn",
+  "rule": "OBJECTOUTSIDESHEET",
+  "primitives": [
+   {
+    "primitiveId": "610c487ec7eb65eb",
+    "sheet": "60b479b892643254",
+    "name": "I2C_SDA"
+   }
+  ]
+ },
+ {
+  "type": "warn",
+  "rule": "OBJECTOUTSIDESHEET",
+  "primitives": [
+   {
+    "primitiveId": "8e873dcec5512f41",
+    "sheet": "60b479b892643254",
+    "name": "GND"
+   }
+  ]
+ },
+ {
+  "type": "warn",
+  "rule": "OBJECTOUTSIDESHEET",
+  "primitives": [
+   {
+    "primitiveId": "a96c00db382f5dd5",
+    "sheet": "60b479b892643254",
+    "name": "HEATER_EN"
+   }
+  ]
+ },
+ {
+  "type": "warn",
+  "rule": "OBJECTOUTSIDESHEET",
+  "primitives": [
+   {
+    "primitiveId": "9dc63a1cf4e5ee6a",
+    "sheet": "60b479b892643254",
+    "name": "GND"
+   }
+  ]
+ },
+ {
+  "type": "warn",
+  "rule": "OBJECTOUTSIDESHEET",
+  "primitives": [
+   {
+    "primitiveId": "d6efa31fba862a91",
+    "sheet": "60b479b892643254",
+    "name": "HEATER_SW"
+   }
+  ]
+ },
+ {
+  "type": "warn",
+  "rule": "CHECKFLOATPIN",
+  "primitives": [
+   {
+    "primitiveId": "26b48d949dd5103d-e13",
+    "sheet": "60b479b892643254",
+    "designator": "U1",
+    "name": "3"
+   },
+   {
+    "primitiveId": "26b48d949dd5103d-e21",
+    "sheet": "60b479b892643254",
+    "designator": "U1",
+    "name": "5"
+   },
+   {
+    "primitiveId": "26b48d949dd5103d-e25",
+    "sheet": "60b479b892643254",
+    "designator": "U1",
+    "name": "6"
+   },
+   {
+    "primitiveId": "26b48d949dd5103d-e29",
+    "sheet": "60b479b892643254",
+    "designator": "U1",
+    "name": "7"
+   },
+   {
+    "primitiveId": "26b48d949dd5103d-e33",
+    "sheet": "60b479b892643254",
+    "designator": "U1",
+    "name": "8"
+   },
+   {
+    "primitiveId": "26b48d949dd5103d-e37",
+    "sheet": "60b479b892643254",
+    "designator": "U1",
+    "name": "9"
+   },
+   {
+    "primitiveId": "26b48d949dd5103d-e41",
+    "sheet": "60b479b892643254",
+    "designator": "U1",
+    "name": "10"
+   },
+   {
+    "primitiveId": "26b48d949dd5103d-e45",
+    "sheet": "60b479b892643254",
+    "designator": "U1",
+    "name": "11"
+   },
+   {
+    "primitiveId": "26b48d949dd5103d-e53",
+    "sheet": "60b479b892643254",
+    "designator": "U1",
+    "name": "13"
+   },
+   {
+    "primitiveId": "26b48d949dd5103d-e57",
+    "sheet": "60b479b892643254",
+    "designator": "U1",
+    "name": "14"
+   },
+   {
+    "primitiveId": "26b48d949dd5103d-e61",
+    "sheet": "60b479b892643254",
+    "designator": "U1",
+    "name": "15"
+   },
+   {
+    "primitiveId": "26b48d949dd5103d-e65",
+    "sheet": "60b479b892643254",
+    "designator": "U1",
+    "name": "16"
+   },
+   {
+    "primitiveId": "26b48d949dd5103d-e73",
+    "sheet": "60b479b892643254",
+    "designator": "U1",
+    "name": "18"
+   },
+   {
+    "primitiveId": "26b48d949dd5103d-e77",
+    "sheet": "60b479b892643254",
+    "designator": "U1",
+    "name": "19"
+   },
+   {
+    "primitiveId": "26b48d949dd5103d-e81",
+    "sheet": "60b479b892643254",
+    "designator": "U1",
+    "name": "20"
+   },
+   {
+    "primitiveId": "26b48d949dd5103d-e85",
+    "sheet": "60b479b892643254",
+    "designator": "U1",
+    "name": "21"
+   },
+   {
+    "primitiveId": "26b48d949dd5103d-e89",
+    "sheet": "60b479b892643254",
+    "designator": "U1",
+    "name": "22"
+   },
+   {
+    "primitiveId": "26b48d949dd5103d-e93",
+    "sheet": "60b479b892643254",
+    "designator": "U1",
+    "name": "23"
+   },
+   {
+    "primitiveId": "26b48d949dd5103d-e97",
+    "sheet": "60b479b892643254",
+    "designator": "U1",
+    "name": "24"
+   },
+   {
+    "primitiveId": "26b48d949dd5103d-e101",
+    "sheet": "60b479b892643254",
+    "designator": "U1",
+    "name": "25"
+   },
+   {
+    "primitiveId": "26b48d949dd5103d-e105",
+    "sheet": "60b479b892643254",
+    "designator": "U1",
+    "name": "26"
+   },
+   {
+    "primitiveId": "26b48d949dd5103d-e109",
+    "sheet": "60b479b892643254",
+    "designator": "U1",
+    "name": "27"
+   },
+   {
+    "primitiveId": "26b48d949dd5103d-e113",
+    "sheet": "60b479b892643254",
+    "designator": "U1",
+    "name": "28"
+   },
+   {
+    "primitiveId": "26b48d949dd5103d-e117",
+    "sheet": "60b479b892643254",
+    "designator": "U1",
+    "name": "29"
+   },
+   {
+    "primitiveId": "26b48d949dd5103d-e121",
+    "sheet": "60b479b892643254",
+    "designator": "U1",
+    "name": "30"
+   },
+   {
+    "primitiveId": "26b48d949dd5103d-e125",
+    "sheet": "60b479b892643254",
+    "designator": "U1",
+    "name": "31"
+   },
+   {
+    "primitiveId": "26b48d949dd5103d-e129",
+    "sheet": "60b479b892643254",
+    "designator": "U1",
+    "name": "32"
+   },
+   {
+    "primitiveId": "26b48d949dd5103d-e133",
+    "sheet": "60b479b892643254",
+    "designator": "U1",
+    "name": "33"
+   },
+   {
+    "primitiveId": "26b48d949dd5103d-e137",
+    "sheet": "60b479b892643254",
+    "designator": "U1",
+    "name": "34"
+   },
+   {
+    "primitiveId": "26b48d949dd5103d-e141",
+    "sheet": "60b479b892643254",
+    "designator": "U1",
+    "name": "35"
+   }
+  ]
+ },
+ {
+  "type": "warn",
+  "rule": "CHECKFLOATPIN",
+  "primitives": [
+   {
+    "primitiveId": "26b48d949dd5103d-e145",
+    "sheet": "60b479b892643254",
+    "designator": "U1",
+    "name": "36"
+   },
+   {
+    "primitiveId": "26b48d949dd5103d-e149",
+    "sheet": "60b479b892643254",
+    "designator": "U1",
+    "name": "37"
+   },
+   {
+    "primitiveId": "26b48d949dd5103d-e153",
+    "sheet": "60b479b892643254",
+    "designator": "U1",
+    "name": "38"
+   },
+   {
+    "primitiveId": "26b48d949dd5103d-e157",
+    "sheet": "60b479b892643254",
+    "designator": "U1",
+    "name": "39"
+   },
+   {
+    "primitiveId": "26b48d949dd5103d-e161",
+    "sheet": "60b479b892643254",
+    "designator": "U1",
+    "name": "40"
+   },
+   {
+    "primitiveId": "26b48d949dd5103d-e165",
+    "sheet": "60b479b892643254",
+    "designator": "U1",
+    "name": "41"
+   },
+   {
+    "primitiveId": "4d042296099d966f-e5",
+    "sheet": "60b479b892643254",
+    "designator": "U2",
+    "name": "1"
+   },
+   {
+    "primitiveId": "4d042296099d966f-e25",
+    "sheet": "60b479b892643254",
+    "designator": "U2",
+    "name": "6"
+   }
+  ]
+ }
+]
