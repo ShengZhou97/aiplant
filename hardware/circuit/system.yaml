@@ -24,8 +24,8 @@ pins:
   # ---- 传感器 ----
   - { gpio: 8,  net: I2C0_SDA,   to: "箱内温湿度传感器 SDA", note: "箱内 I²C 总线" }
   - { gpio: 9,  net: I2C0_SCL,   to: "箱内温湿度传感器 SCL" }
-  - { gpio: 10, net: I2C1_SDA,   to: "室外温湿度传感器 SDA", note: "单独一条 I²C 总线：两个 AHT20 地址都是 0x38，放同一总线会冲突" }
-  - { gpio: 11, net: I2C1_SCL,   to: "室外温湿度传感器 SCL" }
+  - { gpio: 10, net: I2C1_SDA,   to: "箱外温湿度传感器 SDA + TVOC 传感器 SDA", note: "箱外 I²C 总线：两个 AHT20 地址都是 0x38，放同一总线会冲突；TVOC（SGP40 一类）地址 0x59，与 AHT20 不冲突，待查证", status: check }
+  - { gpio: 11, net: I2C1_SCL,   to: "箱外温湿度传感器 SCL + TVOC 传感器 SCL" }
   - { gpio: 17, net: CO2_RX,     to: "CO₂ 传感器 RX", note: "UART1 发送；传感器串口电平是否兼容 3.3V 待查证", status: check }
   - { gpio: 18, net: CO2_TX,     to: "CO₂ 传感器 TX", note: "UART1 接收" }
   - { gpio: 21, net: WATER_TEMP, to: "DS18B20 数据线", note: "单总线，4.7kΩ 上拉到 3V3" }
@@ -40,6 +40,16 @@ pins:
   - { gpio: 16, net: AIR_PUMP,   to: "气泵 MOS 驱动", note: "气泵的电压（5V / 12V）待第 4 步确定", status: check }
   - { gpio: 12, net: VIBRATE,    to: "振动马达驱动（5V）" }
   - { gpio: 13, net: BUZZER,     to: "蜂鸣器", note: "漏水、缺水、超温报警" }
+  # ---- 2.4 寸 SPI 彩屏（v1.1 新增，驱动芯片如 ILI9341，第 4 步确认）----
+  - { gpio: 40, net: DISP_SCK,   to: "屏幕 SCK" }
+  - { gpio: 41, net: DISP_MOSI,  to: "屏幕 MOSI / SDA" }
+  - { gpio: 42, net: DISP_CS,    to: "屏幕 CS" }
+  - { gpio: 47, net: DISP_DC,    to: "屏幕 DC" }
+  - { gpio: 48, net: DISP_RST,   to: "屏幕 RST", note: "部分 ESP32-S3-DevKitC-1 版本的板载 RGB 灯接在 GPIO48（另一些版本在 GPIO38），选定开发板后核对；若冲突改用 GPIO1 或 2", status: check }
+  - { gpio: 14, net: DISP_BL,    to: "屏幕背光（经三极管或 MOS）", note: "PWM 调亮度；晚上自动调暗" }
+
+# 剩余可用引脚（留给以后扩展）：GPIO1、GPIO2
+# 室外 PM2.5 不用传感器：由电脑端从网上获取本地数据，通过 MQTT 发给 ESP32
 
 # 功率预算（12V）。数值为设计目标，第 4 步按真实模块更新
 power_budget_w:
@@ -49,7 +59,8 @@ power_budget_w:
   fan_exh: 1
   air_pump: 2
   logic_and_sensors: 2       # ESP32 + CO₂ 传感器等，经降压后折算
-  worst_case_total: 56       # 白天又冷时，灯和加热同时全开
+  display: 1                 # 2.4 寸屏含背光，估算
+  worst_case_total: 57       # 白天又冷时，灯和加热同时全开
   supply_choice: "12V 6A（72W），留约 20% 余量；或 12V 5A + 固件限制“灯 + 加热”总功率"
 
 # 安全（硬件层，不依赖程序）
