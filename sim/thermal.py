@@ -30,6 +30,12 @@ RHO_AIR = 1.2          # kg/m³
 CP_AIR = 1005.0        # J/(kg·K)
 DEW_MARGIN_C = 1.0     # 判定余量
 RH_LIMIT = 70          # 设计湿度上限（%）
+DAY_SET_C = 22         # 白天箱内目标温度
+NIGHT_SET_C = 15       # 夜间箱内目标温度（番茄夜温 15°C 可以接受，省一大半夜间加热）
+ROOT_SET_C = 21        # 营养液目标温度
+LAMP_HEAT_IN_W = 10    # 开灯时留在箱内的热量（估计：散热片在箱外，光照到植物和箱壁后变成热；第 4 步按灯板功率更新）
+PAD_W = 30             # 水箱下加热垫功率（设计值，只管根温）
+PTC_W = 40             # 循环风扇前的暖风 PTC 发热片功率（设计值，管空气温度）
 
 # ---------- 几何与材料：读 cad/params.json ----------
 P = json.loads((Path(__file__).resolve().parent.parent / "cad" / "params.json").read_text(encoding="utf-8"))
@@ -80,8 +86,8 @@ WOOD = Wall(f"密度板 {P['wood_t']}mm", T_WOOD / K_WOOD)
 
 FACE_AREA = {"前门": W * H, "左": D * H, "右": D * H, "后": W * H, "顶": W * D, "底": W * D}
 SCHEMES = {
-    "A 不贴保温（四面亚克力）": {"前门": ACRYLIC, "左": ACRYLIC, "右": ACRYLIC, "后": ACRYLIC, "顶": WOOD, "底": WOOD},
-    "B 推荐：左、右、后外贴可拆 XPS，只留前门透明": {
+    "A 采用：不加任何板子，四面透明": {"前门": ACRYLIC, "左": ACRYLIC, "右": ACRYLIC, "后": ACRYLIC, "顶": WOOD, "底": WOOD},
+    "B 备选：左、右、后外贴 XPS（以后想省电再加）": {
         "前门": ACRYLIC, "左": ACRYLIC_XPS, "右": ACRYLIC_XPS, "后": ACRYLIC_XPS, "顶": WOOD, "底": WOOD},
 }
 
@@ -101,7 +107,9 @@ def max_rh_no_fog(t_in: float, t_surface: float) -> float:
     return lo
 
 
-CASES = [("白天", 22.0, 10.0), ("夜间", 18.0, 10.0), ("寒冷夜间", 18.0, 5.0)]
+CASES = [("白天", DAY_SET_C, 10.0), ("夜间", NIGHT_SET_C, 10.0), ("寒冷夜间", NIGHT_SET_C, 5.0)]
+# 水箱露在空气中的面积（四个侧面 + 盖子），用来估算营养液能给空气多少热
+RES_AIR_AREA_M2 = (2 * (R["w"] + R["d"]) * R["h"] + R["w"] * R["d"]) / 1e6
 FANS = [("无风扇", H_IN_STILL), ("普通循环风扇", H_IN_FAN), ("风扇正对前门", H_IN_FAN_ON_DOOR)]
 
 
@@ -112,8 +120,9 @@ def report() -> str:
     w(f"由 `sim/thermal.py` 生成。一维稳态模型，用于判断趋势和量级。箱体：{P['box']['source']}。\n")
     w(f"冬天按室温 10°C（最冷 5°C）、无空调设计；夏天有空调。箱内空气约 {AIR_VOLUME_M3 * 1000:.0f} L。\n")
 
-    w(f"## 1. 前门（{ACRYLIC.name}）不起雾的湿度上限\n")
-    w(f"表中数字：湿度不超过这个值，前门内壁就不会起雾（已留 {DEW_MARGIN_C}°C 余量）。\n")
+    w(f"## 1. {ACRYLIC.name}：不起雾的湿度上限\n")
+    w("四面都是单层亚克力：前门有风扇正对着吹，其余三面按“普通循环风扇”看。\n")
+    w(f"表中数字：湿度不超过这个值，亚克力内壁就不会起雾（已留 {DEW_MARGIN_C}°C 余量）。\n")
     w("| 工况 | 箱内 | 室外 | " + " | ".join(n for n, _ in FANS) + " |")
     w("|---|---|---|" + "---|" * len(FANS))
     worst = {n: 100.0 for n, _ in FANS}
@@ -127,17 +136,35 @@ def report() -> str:
         w(f"| {label} | {t_in:.0f}°C | {t_out:.0f}°C | " + " | ".join(cells) + " |")
     ok = worst["普通循环风扇"] >= RH_LIMIT
     w(f"\n**结论**：设计湿度上限 {RH_LIMIT}%。有循环风扇时，最不利工况的上限是 {worst['普通循环风扇']:.0f}%，"
-      + ("所有冬天工况都不起雾。" if ok else "仍有起雾风险，需要风扇正对前门或其他措施。")
+      + ("四面亚克力在所有冬天工况都不起雾。" if ok else "仍有起雾风险，需要风扇正对前门或其他措施。")
       + f"风扇正对前门时上限可达 {worst['风扇正对前门']:.0f}%（该换热系数是估计值，需实测）。\n")
 
     w("## 2. 需要多大加热功率\n")
-    w("| 构造 | UA（W/K） | 白天 22/10°C | 夜间 18/10°C | 寒冷夜间 18/5°C |")
+    w(f"白天箱内 {DAY_SET_C}°C，夜间 {NIGHT_SET_C}°C（夜温调低能省一大半加热）。\n")
+    w(f"| 构造 | UA（W/K） | 白天 {DAY_SET_C}/10°C | 夜间 {NIGHT_SET_C}/10°C | 寒冷夜间 {NIGHT_SET_C}/5°C |")
     w("|---|---|---|---|---|")
     for name, scheme in SCHEMES.items():
         u = ua(scheme, H_IN_FAN)
-        w(f"| {name} | {u:.2f} | {u * 12:.0f} W | {u * 8:.0f} W | {u * 13:.0f} W |")
-    w("\n白天灯的发热会抵消一部分散热；夜间关灯全靠加热器。加热器按“寒冷夜间”乘 1.5 倍余量选取。"
-      "外贴保温板的三面不再起雾，散热也明显减少。\n")
+        w(f"| {name} | {u:.2f} | {u * (DAY_SET_C - 10):.0f} W | {u * (NIGHT_SET_C - 10):.0f} W "
+          f"| {u * (NIGHT_SET_C - 5):.0f} W |")
+
+    w("\n### 2.1 只加热营养液，能不能把空气也暖起来？不能\n")
+    k_wa = RES_AIR_AREA_M2 * H_IN_FAN
+    w(f"水箱露在空气中的面积约 {RES_AIR_AREA_M2:.2f} m²，营养液传给空气的能力约 {k_wa:.1f} W/K。"
+      f"营养液保持 {ROOT_SET_C}°C 时（方案 A）：\n")
+    u = ua(SCHEMES["A 采用：不加任何板子，四面透明"], H_IN_FAN)
+    w("| 工况 | 空气需要 | 营养液给空气 | 灯在箱内的热 | 暖风 PTC 要补 | 结论 |")
+    w("|---|---|---|---|---|---|")
+    for label, t_in, t_out, lamp in [("白天（开灯）", DAY_SET_C, 10, LAMP_HEAT_IN_W),
+                                     ("夜间", NIGHT_SET_C, 10, 0), ("寒冷夜间", NIGHT_SET_C, 5, 0)]:
+        need = u * (t_in - t_out)
+        from_water = max(0.0, k_wa * (ROOT_SET_C - t_in))
+        ptc = max(0.0, need - from_water - lamp)
+        ok = f"✅ {PTC_W} W 够用" if ptc <= PTC_W else f"❌ {PTC_W} W 不够"
+        w(f"| {label} | {need:.0f} W | {from_water:.0f} W | {lamp} W | **{ptc:.0f} W** | {ok} |")
+    w(f"\n结论：加热垫（{PAD_W} W）只负责根温；空气靠**循环风扇前的暖风 PTC 发热片（{PTC_W} W）**。"
+      "想靠营养液暖空气，就得把营养液烧到 30°C 以上，会伤根。"
+      "白天营养液比空气凉，反而从空气吸热（表中记 0）。灯在箱内的热量是估计值。\n")
 
     w("## 3. 换气能不能除湿\n")
     w("换气能除湿的前提：房间空气每立方米的**含水量**比箱内低（不是看湿度百分比）。\n")

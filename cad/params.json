@@ -1,5 +1,5 @@
 {
-  "_说明": "主要参数（单位 mm）。改这里，cad/layout.py 和 sim/thermal.py 都会跟着更新。坐标：x 向右，y 向后，z 向上；原点在展示盒前左下角（底座顶面）。box 给的是内径，外形由程序加上板厚算出。",
+  "_说明": "主要参数（单位 mm）。改这里，cad/layout.py 和 sim/thermal.py 都会跟着更新。坐标：x 向右，y 向后，z 向上；原点在展示盒前左下角（桌面）。box 给的是内径，外形由程序加上板厚算出。",
   "box": {
     "inner_w": 250, "inner_d": 250, "inner_h": 600,
     "source": "淘宝有机玻璃展示盒，人选定（第二家）：25×25×60cm 为内径，上下板为环保密度板（MDF）。透明板 2.5mm、上下板 12mm（商家已确认）"
@@ -7,10 +7,20 @@
   "acrylic_t": 2.5,
   "acrylic_t_note": "有机玻璃（PMMA，即亚克力）2.5mm，商家已确认",
   "wood_t": 12,
-  "wood_note": "上下板为环保密度板（MDF）1.2cm，商家已确认；MDF 遇水膨胀，内侧必须做防水",
-  "ext_insulation": { "xps_t": 20, "on": ["back", "left", "right"], "removable": true },
-  "base": { "h": 70, "note": "展示盒下方的底座：放控制板、屏幕、箱外传感器、气泵" },
-  "heat_stack": { "xps_under": 10, "pad": 2 },
+  "wood_note": "上下板为环保密度板（MDF）1.2cm，商家已确认；MDF 遇水膨胀，底板内侧刷防水漆",
+  "ext_insulation": {
+    "xps_t": 20, "on": [], "removable": true,
+    "note": "v0.4 起不贴（人：额外的板子太麻烦）。只留作备选：以后想省电，可在左、右、后外贴"
+  },
+  "control_box": {
+    "w": 120, "d": 200, "h": 75, "gap": 10,
+    "source": "占位尺寸：现成 ABS 塑料接线盒 / 仪表壳（200×120×75 是常见规格），放在展示盒右侧。第 4 步按选定商品更新"
+  },
+  "heat_stack": { "pad": 2, "note": "加热垫直接贴在密度板底板上，不再垫 XPS" },
+  "heaters": {
+    "pad_w": 30, "ptc_w": 40,
+    "note": "加热垫只管根温；空气靠循环风扇前的 12V PTC 恒温发热片（暖风）。功率为设计值，见 sim/out/thermal_report.md"
+  },
   "reservoir": {
     "w": 200, "d": 200, "h": 150, "fill_h": 120, "lid_t": 3,
     "source": "占位尺寸：食品级 PP 不透光收纳盒，第 4 步按选定商品更新"

@@ -9,9 +9,9 @@
 board:
   mcu: { module: esp32-s3-devkitc-1, status: draft, note: "开发板直接插在控制板上，不自己画 ESP32 电路，降低风险" }
   supply:
-    input: { voltage: 12V, source: "外置 12V 电源适配器（箱外）", fuse: 5A }
+    input: { voltage: 12V, source: "外置 12V 8A 电源适配器（箱外）", fuse: 8A }
     rails:
-      - { name: 12V, used_by: [LED 灯板, 加热垫, 循环风扇, 排气风扇, 气泵] }
+      - { name: 12V, used_by: [LED 灯板, 加热垫, 暖风 PTC, 循环风扇, 排气风扇, 气泵] }
       - { name: 5V,  from: "12V→5V 降压模块", used_by: [ESP32 开发板 5V 输入, CO₂ 传感器, 振动马达] }
       - { name: 3V3, from: "ESP32 开发板板载稳压", used_by: [温湿度传感器 ×2, 水温探头, 浮球开关上拉, 漏水检测] }
 
@@ -34,7 +34,8 @@ pins:
   - { gpio: 4,  net: TOUCH,      to: "营养液中的触摸电极", note: "电容触摸引脚；导线尽量短，并与其他线分开走" }
   # ---- 执行器（均经 MOS 驱动，低边开关）----
   - { gpio: 5,  net: LED_PWM,    to: "LED 灯板 MOS 驱动", note: "PWM 调光；灯板是否支持 PWM 调光取决于第 4 步选型", status: check }
-  - { gpio: 6,  net: HEATER_EN,  to: "加热垫 MOS 驱动", note: "PWM 比例加热（低频）" }
+  - { gpio: 6,  net: HEATER_EN,  to: "加热垫 MOS 驱动", note: "只管根温（营养液）；PWM 比例加热（低频）" }
+  - { gpio: 1,  net: PTC_EN,     to: "暖风 PTC 发热片 MOS 驱动", note: "v0.4 新增：管空气温度。固件联锁：PTC 开时循环风扇必须开；MOS 选能承受约 4A 的型号" }
   - { gpio: 7,  net: FAN_CIRC,   to: "循环风扇 MOS 驱动", note: "PWM 调速" }
   - { gpio: 15, net: FAN_EXH,    to: "排气风扇 MOS 驱动" }
   - { gpio: 16, net: AIR_PUMP,   to: "气泵 MOS 驱动", note: "气泵的电压（5V / 12V）待第 4 步确定", status: check }
@@ -48,31 +49,35 @@ pins:
   - { gpio: 48, net: DISP_RST,   to: "屏幕 RST", note: "部分 ESP32-S3-DevKitC-1 版本的板载 RGB 灯接在 GPIO48（另一些版本在 GPIO38），选定开发板后核对；若冲突改用 GPIO1 或 2", status: check }
   - { gpio: 14, net: DISP_BL,    to: "屏幕背光（经三极管或 MOS）", note: "PWM 调亮度；晚上自动调暗" }
 
-# 剩余可用引脚（留给以后扩展）：GPIO1、GPIO2
+# 剩余可用引脚（留给以后扩展）：GPIO2
 # 室外 PM2.5 不用传感器：由电脑端从网上获取本地数据，通过 MQTT 发给 ESP32
 
 # 功率预算（12V）。数值为设计目标，第 4 步按真实模块更新
 power_budget_w:
   led: 20
-  heater: 30
+  heater: 30                 # 水箱下加热垫（根温）
+  ptc_heater: 40             # 风扇前的暖风 PTC（空气温度），v0.4 新增
   fan_circ: 1
   fan_exh: 1
   air_pump: 2
   logic_and_sensors: 2       # ESP32 + CO₂ 传感器等，经降压后折算
   display: 1                 # 2.4 寸屏含背光，估算
-  worst_case_total: 57       # 白天又冷时，灯和加热同时全开
-  supply_choice: "12V 6A（72W），留约 20% 余量；或 12V 5A + 固件限制“灯 + 加热”总功率"
+  worst_case_total: 97       # 所有负载同时全开（实际不会发生）
+  realistic_peak: 77         # 冬夜关灯：加热垫 + PTC + 风扇气泵等全开
+  supply_choice: "12V 8A（96W）；固件限制总功率 ≤ 85W（开灯时加热垫和 PTC 降功率），保证留余量"
 
 # 安全（硬件层，不依赖程序）
 safety:
-  - "12V 总输入串保险丝 5A"
+  - "12V 总输入串保险丝 8A"
   - "加热垫串联独立硬件温控器（如 XH-W3001 一类，具体型号第 4 步确定），超过 35°C 断电"
   - "加热垫贴温度保险丝"
+  - "PTC 发热片自身恒温（到温度自动限流），另串温度保险丝"
   - "220V 只出现在箱外的电源适配器里，箱内全部 12V 以下"
-  - "控制板放在箱外，线缆从后板穿线孔进入，穿线孔用硅胶塞密封"
+  - "控制盒放在展示盒右侧，线缆从顶板后右角穿线孔进入，用硅胶塞密封；展示盒底板不打孔"
 # 安全（固件层）
 firmware_safety:
-  - "任一温度传感器读数失败或超出合理范围 → 关闭加热"
+  - "任一温度传感器读数失败或超出合理范围 → 关闭加热垫和 PTC"
+  - "循环风扇停转或关闭 → 立即关闭 PTC"
   - "低水位 → 关闭加热和气泵，报警"
   - "漏水 → 关闭所有水相关设备，报警"
   - "CO₂ > 1500ppm → 开排气风扇，提示停止吹气"
