@@ -65,19 +65,21 @@ items:
       need: "有源蜂鸣器 3.3–5V（报警）" }
 
   # ---------------- 驱动与电源 ----------------
-  - { id: mos-driver, name: "小电流 MOSFET", buy: jlc, search: "AO3400A（C700953，控制板贴片）", kind: part, qty: 6, library: ao3400a, status: candidate,
+  - { id: mos-driver, name: "小电流 MOSFET", buy: jlc, search: "AO3400A（C700953）", kind: part, qty: 6, library: ao3400a, status: candidate,
       need: "低边 N-MOS，3.3V 栅极能完全导通（看 Vgs=2.5V 的导通电阻），2A 以下的小负载：灯、循环风扇、排气风扇、气泵、蠕动泵、振动马达" }
-  - { id: mos-power, name: "大电流 MOSFET", buy: jlc, search: "AONR34332C（C3288319，控制板贴片）", kind: part, qty: 2, library: aonr34332c, status: chosen,
-      need: "大电流通道：PTC（约 4A，启动约 8A）和加热垫（约 2.5A）。3.3V 直接驱动；DFN 封装由嘉立创贴片焊接；栅极 10kΩ 下拉" }
+  - { id: mos-power, name: "大电流 MOSFET", buy: jlc, search: "AOD4184A（C99124，认准 AOS）", kind: part, qty: 2, library: aod4184a, status: chosen,
+      need: "大电流通道：PTC（约 4A，启动约 8A）和加热垫（约 2.5A）。人自己用电烙铁焊，所以用 TO-252 的 AOD4184A + 12V 栅极驱动（AONR34332C 是 DFN，要热风枪）" }
+  - { id: gate-driver, name: "栅极驱动芯片", buy: jlc, search: "UCC27517ADBVR（C2653784）", kind: part, qty: 2, library: ucc27517a, status: chosen,
+      need: "把 3.3V 信号变成 12V 栅极驱动，推 AOD4184A；输入阈值 ≤ 2.4V；SOT-23-5 能手焊" }
   - { id: buck-5v, name: "5V 降压模块", buy: taobao, search: "12V 转 5V 3A 降压模块", kind: module, qty: 1, library: pololu-d24v22f5, status: candidate,
       need: "12V → 5V 降压，≥ 2A（ESP32、CO₂ 传感器、振动马达、摄像头峰值约 0.35A、可能的 5V 气泵）" }
-  - { id: control-pcb, name: "控制板", buy: jlc, search: "嘉立创 PCB 打样 + SMT 贴片", kind: part, qty: 1, library: null, status: todo,
+  - { id: control-pcb, name: "控制板", buy: jlc, search: "嘉立创 PCB 打样（不贴片，元件自己焊）", kind: part, qty: 1, library: null, status: todo,
       need: "控制板（嘉立创打样）：插 ESP32 开发板、PCF8574、MOSFET、螺丝端子 KF301（C474881）、传感器插座 XH（C2904944）、防浪涌 SMBJ15A（C357961）、续流二极管 1N5819W（C2905650）、电阻电容。第 6 步出原理图和板子" }
-  - { id: io-expander, name: "IO 扩展芯片", buy: jlc, search: "PCF8574DWR（C2652271，控制板贴片）", kind: part, qty: 1, library: pcf8574, status: candidate,
+  - { id: io-expander, name: "IO 扩展芯片", buy: jlc, search: "PCF8574DWR（C2652271）", kind: part, qty: 1, library: pcf8574, status: candidate,
       need: "ESP32 引脚已用完：扩展风扇转速检测（PTC 联锁要用）、按键等输入。上电 IO 全为高，只做输入，不控制负载" }
   - { id: psu-12v, name: "12V 8A 电源适配器", buy: taobao, search: "12V 8A 电源适配器 3C", kind: module, qty: 1, library: null, status: research,
       need: "12V 8A（96W）桌面电源适配器，有 3C 认证。第 5 步：不用圆口插头，输出线直接接控制板螺丝端子（剪掉插头，或买裸线 / 端子输出的）" }
-  - { id: fuse, name: "保险丝 + 保险丝座", buy: taobao, search: "5×20 保险丝 8A", kind: part, qty: 1, library: null, status: todo, need: "8A 保险丝 + 保险丝座，串在 12V 总输入" }
+  - { id: fuse, name: "保险丝 + 保险丝座", buy: taobao, search: "5×20 保险丝 8A（保险丝座人已有）", kind: part, qty: 1, library: null, status: todo, need: "8A 保险丝 + 保险丝座，串在 12V 总输入" }
   - { id: thermostat-hw, name: "硬件温控器", buy: taobao, search: "XH-W3001 数显温控器 12V", kind: module, qty: 1, library: null, status: todo,
       need: "独立硬件温控器（加热垫超过 35°C 断电），12V 供电，探头贴加热垫" }
   - { id: thermal-fuse, name: "温度保险丝", buy: taobao, search: "温度保险丝 10A（动作温度按加热垫 / PTC 选）", kind: part, qty: 2, library: null, status: todo, need: "温度保险丝，加热垫和 PTC 各一个；动作温度第 5 步按真实部件定" }
@@ -95,7 +97,7 @@ items:
   - { id: silicone-strip, name: "硅胶条", buy: taobao, search: "硅胶条 自粘", kind: part, qty: 1, library: null, status: todo, need: "硅胶条：水箱限位、风扇支架固定" }
   - { id: tubing, name: "食品级硅胶管 + 快插接头", buy: taobao, search: "食品级硅胶管 4×6 快插接头", kind: part, qty: 1, library: null, status: todo, need: "食品级硅胶管：气管、吹气管、补水 / 排水管（内径按泵和气泵接口），约 5m；快插接头若干；蠕动泵管按泵的规格（食品级）" }
   - { id: breath-kit, name: "吹气口套件", buy: taobao, search: "气管 单向阀 吹嘴", kind: part, qty: 1, library: null, status: todo, need: "吹气口：吹嘴、单向阀、小冷凝瓶、过滤棉" }
-  - { id: brackets, name: "支架（3D 打印）", buy: print, search: "3D 打印（自己打印或淘宝代打）", kind: part, qty: 1, library: null, status: todo, need: "风扇 + PTC 支架、摄像头支架、箱内传感器遮光罩（3D 打印或现成件，第 5 步出图）" }
+  - { id: brackets, name: "支架（3D 打印）", buy: print, search: "人自己 3D 打印（有打印机）", kind: part, qty: 1, library: null, status: todo, need: "风扇 + PTC 支架、摄像头支架、箱内传感器遮光罩（3D 打印或现成件，第 5 步出图）" }
   - { id: grommet, name: "穿线孔硅胶塞", buy: taobao, search: "过线孔 硅胶塞", kind: part, qty: 1, library: null, status: todo, need: "顶板穿线孔硅胶塞 / 过线护套" }
   - { id: mdf-sealer, name: "防水漆", buy: taobao, search: "木器 防水漆 水性", kind: consumable, qty: 1, library: null, status: todo, need: "防水漆（刷密度板底板内侧和顶板孔壁）" }
   - { id: aquarium-silicone, name: "鱼缸硅胶", buy: taobao, search: "鱼缸专用 玻璃胶 无防霉", kind: consumable, qty: 1, library: null, status: todo, need: "鱼缸专用硅胶（不含防霉剂）" }

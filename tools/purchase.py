@@ -28,7 +28,7 @@ from bom_report import BOM, ROOT, load_library, price  # noqa: E402
 BOARD = ROOT / "hardware" / "circuit" / "control_board.yaml"
 DOC = ROOT / "docs" / "purchase.md"
 CSV = ROOT / "docs" / "purchase" / "lcsc-bom.csv"
-WHERE = {"taobao": "淘宝", "jlc": "嘉立创（控制板贴片）", "print": "3D 打印", "have": "已有"}
+WHERE = {"taobao": "淘宝", "jlc": "立创商城（控制板元件，自己焊）", "print": "3D 打印", "have": "已有"}
 
 
 def load():
@@ -57,7 +57,7 @@ def check(items, board) -> list[str]:
             errors.append(f"{i['id']}: 缺少 search")
     for p in board:
         lc = p.get("lcsc")
-        if lc and (not re.fullmatch(r"C\d+", lc) or lc.startswith("C99")):
+        if lc and (not re.fullmatch(r"C\d+", lc) or re.fullmatch(r"C99\d{7,}", lc)):   # 社区条目是 C99 + 7 位以上
             errors.append(f"控制板 {p['value']}: 嘉立创编号 {lc} 不对（不用 C99 社区条目）")
         if p.get("bom"):
             if p["bom"] not in bom:
@@ -70,10 +70,10 @@ def check(items, board) -> list[str]:
 def render_csv(board) -> str:
     buf = io.StringIO()
     w = csv.writer(buf, lineterminator="\n")
-    w.writerow(["Comment", "Designator", "Footprint", "LCSC Part #", "Quantity", "Assembly"])
+    w.writerow(["Comment", "Designator", "Footprint", "LCSC Part #", "Quantity"])
     for p, d in zip(board, designators(board)):
         if p.get("lcsc"):
-            w.writerow([p["value"], d, p["package"], p["lcsc"], p["qty"], "SMT" if p["assembly"] == "smt" else "手焊"])
+            w.writerow([p["value"], d, p["package"], p["lcsc"], p["qty"]])
     return buf.getvalue()
 
 
@@ -82,15 +82,15 @@ def render_md(items, board, lib) -> str:
          "> 由 `tools/purchase.py` 从 `hardware/bom.yaml`、`hardware/circuit/control_board.yaml` 和模块库生成，**不要手改**。",
          "> **付款、下单只由人操作**（第 8 步）。价格只写人核对过的；“待人核对”的请把商品页发给 AI，记到模块库。", ""]
     # 1. 嘉立创
-    L += ["## 1. 嘉立创：控制板打样 + 贴片", "",
-          "原理图和 PCB 画好后下单（第 6 步后半）。可上传的器件表：[purchase/lcsc-bom.csv](purchase/lcsc-bom.csv)。", "",
-          "| 位号 | 器件 | 封装 | 嘉立创编号 | 数量 | 焊接 | 用途 |", "|---|---|---|---|---|---|---|"]
+    L += ["## 1. 控制板：嘉立创打样 PCB + 立创商城买元件（自己焊）", "",
+          "PCB 画好后在嘉立创打样（不贴片）；元件用 [purchase/lcsc-bom.csv](purchase/lcsc-bom.csv) 上传立创商城下单。"
+          "全部是电烙铁能焊的封装（电阻电容 0805）。", "",
+          "| 位号 | 器件 | 封装 | 立创编号 | 数量 | 用途 |", "|---|---|---|---|---|---|"]
     for p, d in zip(board, designators(board)):
-        lc = p["lcsc"] or "**待选**"
+        lc = p["lcsc"] or ("人已有" if p.get("have") else "**待选**")
         cls = {"basic": "（基础库）", "extended": "（扩展库）"}.get(p.get("class"), "")
-        L.append(f"| {d} | {p['value']} | {p['package']} | {lc}{cls} | {p['qty']} | "
-                 f"{'贴片' if p['assembly'] == 'smt' else '手焊'} | {p['why']} |")
-    todo = [p["value"] for p in board if not p["lcsc"]]
+        L.append(f"| {d} | {p['value']} | {p['package']} | {lc}{cls} | {p['qty']} | {p['why']} |")
+    todo = [p["value"] for p in board if not p["lcsc"] and not p.get("have")]
     if todo:
         L += ["", f"还没选定编号的：{'、'.join(todo)}——画原理图时在嘉立创EDA 库里选。"]
     # 2. 淘宝

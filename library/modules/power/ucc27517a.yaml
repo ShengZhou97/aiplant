@@ -1,0 +1,37 @@
+id: ucc27517a
+name: TI UCC27517A 低边栅极驱动（SOT-23-5）
+category: power
+function: 把 ESP32 的 3.3V 信号变成 12V 栅极驱动，推动 AOD4184A
+summary: 供电 4.5–18V（接 12V）；输入高电平阈值最高 2.4V，3.3V 能直接驱动；峰值 4A 拉 / 灌；SOT-23-5 电烙铁能焊
+verify_level: L1
+electrical:
+  vdd: { min: 4.5, max: 18, unit: V, source: datasheet }
+  vin_h: { value: 2.2, max: 2.4, unit: V, note: 输入高电平阈值，与 VDD 无关；3.3V 输入余量约 0.9V, source: datasheet }
+  peak_current: { value: 4, unit: A, note: VDD=12V 时拉 / 灌峰值, source: datasheet }
+interface:
+  protocols: [开关]
+  pins:
+    - { name: VDD, type: power, note: 12V，旁边放 10µF + 100nF }
+    - { name: GND, type: ground }
+    - { name: IN+, type: gpio, note: 接 ESP32，10kΩ 下拉 }
+    - { name: IN-, type: gpio, note: 接地（同相使用） }
+    - { name: OUT, type: other, note: 经 100Ω 到 MOSFET 栅极 }
+  notes: [引脚编号以嘉立创EDA 符号为准]
+mechanical:
+  size_mm: { x: null, y: null, z: null, source: null }
+environment:
+  condensing_ok: false
+  condensing_source: null
+sourcing: []
+known_issues: []
+eda:
+  lcsc: C2653784
+  library_name: UCC27517ADBVR
+  footprint: SOT-23-5
+  jlc_class: Extended Part
+  how_used: on_board
+  checked: "2026-12-08"
+  note: 嘉立创EDA 客户端按编号核对
+used_in: [aiplant]
+sources:
+  datasheet: https://www.ti.com/lit/ds/symlink/ucc27517a.pdf

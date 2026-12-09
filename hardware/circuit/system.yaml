@@ -38,7 +38,7 @@ pins:
   - { gpio: 4,  net: TOUCH,      to: "营养液中的触摸电极", note: "电容触摸引脚；导线尽量短，并与其他线分开走" }
   # ---- 执行器（均经 MOS 驱动，低边开关）----
   - { gpio: 5,  net: LED_PWM,    to: "LED 灯板 MOS 驱动", note: "PWM 调光；灯板是否支持 PWM 调光取决于第 4 步选型", status: check }
-  - { gpio: 6,  net: HEATER_EN,  to: "加热垫 MOSFET（AONR34332C）", note: "只管根温（营养液）；PWM 比例加热（低频）" }
+  - { gpio: 6,  net: HEATER_EN,  to: "加热垫驱动（UCC27517A + AOD4184A）", note: "只管根温（营养液）；PWM 比例加热（低频）" }
   - { gpio: 2,  net: PUMP_EN,    to: "蠕动泵 MOSFET 栅极（经方向开关第 3 组触点和高水位浮球）", note: "见下面 pump_interlock" }
   - { gpio: 1,  net: PTC_EN,     to: "暖风 PTC 驱动", note: "PTC 启动冲击约 8A：驱动方案见 ptc_driver；固件软启动（PWM 占空比 2 秒内从 0 升到 100%）。固件联锁：循环风扇不转就关 PTC" }
   - { gpio: 7,  net: FAN_CIRC,   to: "循环风扇 MOS 驱动", note: "PWM 调速" }
@@ -68,20 +68,21 @@ expander_pins:
 # 蠕动泵防溢出（硬件联锁，第 5 步）
 # 浮球干簧触点只有 10W / 0.5A，不能串在泵电源里，所以串在 MOSFET 栅极信号里（电流几乎为零）
 pump_interlock:
-  path: "GPIO2 → 100Ω → 方向开关第 3 组（补水档：经高水位浮球；排水档：直接通）→ 泵 MOSFET 栅极；栅极 47kΩ 下拉到地"
+  path: "GPIO2 → 100Ω → 方向开关第 3 组（补水档：经高水位浮球；排水档：直接通）→ 泵 MOSFET 栅极；栅极 10kΩ 下拉到地（和其他通道一样）"
   reverse: "方向开关第 1、2 组给泵电机换向（双刀双掷接法）"
   sense: "GPIO19 经 100kΩ 读栅极节点"
   why: "浮球断开时栅极被下拉，泵一定停，不依赖程序；排水档跳过浮球，水满时也能抽"
   switch: "四刀双掷（4PDT）拨动开关，第 4 组给 ESP32 读档位（GPIO20）"
 
-# 大电流通道驱动（第 5 步）：PTC 和加热垫用 AONR34332C，3.3V 直接驱动，不加驱动芯片
+# 大电流通道驱动（第 6 步改）：人自己用电烙铁焊 → UCC27517A 栅极驱动 + AOD4184A（TO-252）
+# （第 5 步选的 AONR34332C 是 DFN，底部散热焊盘要热风枪或加热台，人没有）
 ptc_driver:
-  module: aonr34332c
+  module: aod4184a
+  driver: ucc27517a
   channels: [PTC_EN, HEATER_EN]
-  gate: "GPIO → 100Ω → 栅极；栅极 10kΩ 下拉到地（阈值最低 0.5V，复位时引脚悬空必须下拉）"
-  loss: "计算：4A 时约 0.05W，8A 启动约 0.19W（2.5V 时最大 2.9mΩ）"
-  why: "零件最少；同类直接驱动的小封装（CSD17318Q2、DMN3020UTS）4A 时要 0.4–0.5W，在 45°C 控制盒里偏热"
-  backup: "UCC27517A 栅极驱动（12V 供电，3.3V 输入可用）+ AOD4184A（TO-252，能手焊）"
+  gate: "GPIO → UCC27517A IN+（10kΩ 下拉），IN- 接地；VDD 接 12V（10µF + 100nF）；OUT → 100Ω → AOD4184A 栅极，栅极 10kΩ 下拉"
+  loss: "计算：按 10V 最大 7mΩ，4A 约 0.11W，8A 启动约 0.45W"
+  backup: "AONR34332C（3.3V 直接驱动，零件更少，但 DFN 要热风枪）"
   other_channels: "灯、风扇、气泵、蠕动泵、振动马达都在 2A 以下，用 AO3400A"
 # 室外 PM2.5 不用传感器：由电脑端从网上获取本地数据，通过 MQTT 发给 ESP32
 

@@ -140,13 +140,13 @@ steps:
     from: front
     check: 开关前门时碰不到支架
 
-  - title: 检查控制板
+  - title: 焊控制板
     do:
-      - 控制板由嘉立创打样并贴片（MOSFET、IO 扩展都是贴片件），到货后先目测有无虚焊、短路
-      - 手焊插件：螺丝端子、保险丝座、蜂鸣器、传感器插座
+      - 控制板在嘉立创打样（不贴片），元件自己焊：先焊贴片件（0805 电阻电容、SOT-23、SOIC-16、TO-252），再焊插件（螺丝端子、保险丝座、蜂鸣器、传感器插座）
+      - 两个 AOD4184A 的散热片（漏极）要焊满，烙铁温度调高一点
       - 降压模块焊或插到板上；先不插 ESP32
-      - 万用表量 12V 和地之间不短路
-    uses: { control-pcb: 1, mos-driver: 6, mos-power: 2, io-expander: 1, buck-5v: 1, fuse: 1, buzzer: 1 }
+      - 万用表量 12V 和地之间不短路；每个 MOSFET 的栅极和地之间约 10kΩ
+    uses: { control-pcb: 1, mos-driver: 6, mos-power: 2, gate-driver: 2, io-expander: 1, buck-5v: 1, fuse: 1, buzzer: 1 }
     show: []
     check: 12V–地、5V–地、3V3–地都不短路
 
@@ -202,8 +202,9 @@ steps:
 
   - title: 接线（不通电）
     do:
-      - 按接线表接好所有负载和传感器（第 6 步控制板原理图出来后补接线表）
-      - 12V 电源适配器的输出线接控制板螺丝端子（不用圆口插头）；先不插 220V
+      - 按《控制板接线表》（docs/wiring.md）接好所有负载和传感器：每个插座的 1 脚在丝印方块焊盘一侧
+      - 保险丝座串在 12V 电源线的正极上（板外），再进 J1 螺丝端子
+      - 12V 电源适配器的输出线接控制板 J1 螺丝端子（不用圆口插头）；先不插 220V
     uses: { psu-12v: 1 }
     show: []
     check: 逐项完成《通电前安全检查表》（docs/safety-checklist.md）

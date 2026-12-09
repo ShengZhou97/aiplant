@@ -1,0 +1,51 @@
+id: aod4184a
+name: AOS AOD4184A N-MOS（TO-252）
+category: power
+function: 大电流低边开关（配 12V 栅极驱动芯片）：PTC 暖风、加热垫
+summary: 40V；Vgs=10V 时导通电阻 ≤7mΩ；阈值最高 2.6V，3.3V 不能直接驱动，要配 UCC27517A；TO-252 电烙铁能焊
+verify_level: L1
+electrical:
+  vds_max: { value: 40, unit: V, source: datasheet }
+  vgs_max: { value: 20, unit: V, note: ±20V, source: datasheet }
+  id_continuous_ta25: { value: 13, unit: A, note: TA=25°C；TC=25°C 时 50A, source: datasheet }
+  id_pulsed: { value: 120, unit: A, source: datasheet }
+  rds_on_10v: { max: 7, unit: mΩ, note: Vgs=10V，25°C；125°C 时 12mΩ, source: datasheet }
+  rds_on_4v5: { max: 9.5, unit: mΩ, source: datasheet }
+  vgs_th: { min: 1.7, value: 2.1, max: 2.6, unit: V, source: datasheet }
+  qg_10v: { value: 27, max: 33, unit: nC, source: datasheet }
+  rth_ja: { max: 55, unit: °C/W, note: 1 平方英寸 2oz 铜皮, source: datasheet }
+interface:
+  protocols: [开关]
+  pins:
+    - { name: G, type: gpio, note: 由 UCC27517A 输出经 100Ω 驱动，10kΩ 下拉 }
+    - { name: D, type: other, note: 散热片（tab）就是漏极 }
+    - { name: S, type: ground }
+  notes:
+    - "计算（不是实测）：没有 12V 的导通电阻数据，按 10V 最大 7mΩ 算：4A 约 0.11W，8A 约 0.45W"
+    - 控制板给漏极留约 1 平方英寸铜皮
+mechanical:
+  size_mm: { x: null, y: null, z: null, source: null }
+environment:
+  condensing_ok: false
+  condensing_source: null
+sourcing: []
+known_issues:
+  - issue: 阈值最高 2.6V，3.3V 驱动时数据手册没给导通电阻——不能直接接 ESP32 引脚，必须用 12V 栅极驱动
+    source: datasheet
+  - issue: 立创商城上有几个同名的仿制料，认准厂家 AOS（C99124）
+    source: lcsc
+eda:
+  lcsc: C99124
+  library_name: AOD4184A
+  footprint: TO-252
+  jlc_class: Extended Part
+  how_used: on_board
+  checked: "2026-12-08"
+  note: 嘉立创EDA 客户端按编号核对：厂家 AOS，TO-252
+alternatives:
+  - id: aonr34332c
+    differences: [3.3V 直接驱动，不用驱动芯片, DFN 封装要热风枪或加热台]
+used_in: [aiplant]
+sources:
+  datasheet: https://www.aosmd.com/res/datasheets/AOD4184A.pdf
+  lcsc: https://www.lcsc.com/product-detail/C99124.html
