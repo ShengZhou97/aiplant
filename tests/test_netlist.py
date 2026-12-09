@@ -126,3 +126,33 @@ def test_block_layout_catches_a_wrong_wire():
     P["flags"].append({"type": "Ground", "net": "GND", "x": q[0], "y": q[1] - 20, "rot": 0})
     errors, _ = schematic.check(d, comps)
     assert any("LED_G" in e for e in errors)
+
+
+pcb = _load(ROOT / "hardware/circuit/pcb.py", "pcb")
+
+
+def test_pcb_layout_places_everything_without_collisions():
+    """PCB 布局：84 个器件都摆了、不重叠、不出板边、离安装孔够远；大电流铜只碰自己网络的焊盘"""
+    comps, placed, errors = pcb.build()
+    assert errors == [] and len(placed) == len(comps)
+    e2, _ = pcb.check(placed)
+    assert e2 == []
+    assert pcb.check_copper(placed, pcb.power_copper(pcb.layout())) == []
+
+
+def test_pcb_power_copper_check_catches_a_short():
+    """故意把 12V 母线挪到端子 2 脚（负载负端）上，检查要能发现"""
+    _, placed, _ = pcb.build()
+    cu = pcb.power_copper(pcb.layout())
+    bus = cu["tracks"][0]
+    bus["pts"] = [(x, y + 3.5) for x, y in bus["pts"]]
+    assert any("12V" in e for e in pcb.check_copper(placed, cu))
+
+
+def test_pcb_exported_netlist_matches():
+    """嘉立创EDA PCB 导出的网表和连接表一致，DRC 没有错误，没有没布通的飞线"""
+    res = ROOT / "hardware/eda/control/results/pcb_check.json"
+    if not res.exists():
+        pytest.skip("还没在嘉立创EDA 里布过线（python hardware/eda/control/pcb_run.py --session …）")
+    s = json.loads(res.read_text(encoding="utf-8"))["summary"]
+    assert s["netlistDiff"] == [] and s["drc"] == 0 and s["ratlines"] == 0

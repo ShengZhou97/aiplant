@@ -1,0 +1,12 @@
+{
+ "summary": {
+  "drc": 0,
+  "drcByType": {},
+  "ratlines": 0,
+  "unroutedNets": [],
+  "tracks": 828,
+  "vias": 110,
+  "netlistDiff": []
+ },
+ "drc": []
+}
