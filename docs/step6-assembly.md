@@ -40,7 +40,8 @@
 ## 5. 控制板原理图（嘉立创EDA，已画）
 
 流程：`system.yaml`（引脚）+ `control_board.yaml`（器件）→ `hardware/circuit/netlist.py` 生成器件级连接表
-`netlist.json` 和接线表 [wiring.md](wiring.md) → `hardware/eda/control/draw.py` 用嘉立创EDA 命令行画进工程
+`netlist.json` 和接线表 [wiring.md](wiring.md) → `hardware/circuit/schematic.py` 按功能块摆版面（`schematic.json`），
+先按坐标重算连通关系、和连接表比对 → `hardware/eda/control/draw.py` 用嘉立创EDA 命令行画进工程
 `aiplant-control` → 导出网表和 netlist.json 逐个网络对比 → 跑 DRC。
 
 | 图页 | 内容 |
@@ -51,7 +52,10 @@
 | P4 | 蠕动泵（栅极经方向开关和高水位浮球的联锁）、PTC 和加热垫（UCC27517A + AOD4184A）、温控器供电 |
 
 - 84 个器件、54 个网络；引脚号都是把器件放到图上后从嘉立创EDA 读出来的，不是凭记忆
-- 连线方式：每个引脚一段短导线 + 网络标签，同名即相连；没用的引脚标“不连接”
+- 版面按功能分块（2026-12-09 重画，人觉得第一版“太像 AI”）：每个功能一个框、框上写用途；块内器件用真实导线连，
+  电源和地用电源符号，只有离开这个块的信号（GPIO 名、I²C 总线）才用网络标签；没用的引脚标“不连接”
+- 器件引脚坐标来自嘉立创EDA 实测（`hardware/eda/control/symbols.json`，每个器件 4 个角度），放上图后再核对一遍，不一致就停
+- 嘉立创EDA 的源数据接口按网络名连导线（不按端点重合），所以每段导线都带网络名；画完再把导线上显示的名字隐藏，只留标签
 - 电解电容 C3339 的符号 1 脚是正极（读了符号源文件：1 脚连直线极板）
 - 降压模块用 XH-4A 插座接线，不在板上画封装（淘宝模块引脚排列不统一）
 - 开发板符号在库里叫 ESP32-S3-DEVKITC-1-N8R8，和要买的 N16R8 引脚完全相同，只差存储容量

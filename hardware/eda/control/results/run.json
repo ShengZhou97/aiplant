@@ -1,81 +1,99 @@
 {
  "create": {
   "projectId": "30637ee09dad9e697bd6a472716a3bc413f565254adc5afc19d6c1d99eab518c",
-  "schematicName": "Schematic6",
-  "schematicUuid": "3893561e33d48d6a",
+  "schematicName": "Schematic11",
+  "schematicUuid": "9c52cb87ae4f6061",
   "schematics": [
-   "Schematic6"
+   "Schematic11"
   ],
   "pages": [
    {
     "name": "P1",
-    "uuid": "6799eaace32c31d2"
+    "uuid": "cb018d3b8bcaab5c"
    },
    {
     "name": "P2",
-    "uuid": "3b78e03016deb257"
+    "uuid": "f4861d98505d7f70"
    },
    {
     "name": "P3",
-    "uuid": "56c7b56b55ea97b6"
+    "uuid": "b010e1a2fcd95dfd"
    },
    {
     "name": "P4",
-    "uuid": "f0bd6c30b34f7098"
+    "uuid": "595369276f492681"
    }
   ],
   "extra": []
  },
  "place_P1": {
   "page": "P1",
-  "placed": 10,
+  "parts": 10,
+  "wires": 63,
+  "flags": 10,
+  "labels": 41,
   "persisted": {
    "ok": true,
    "value": {
-    "waitedMs": 1063,
+    "waitedMs": 518,
     "pendingDocs": []
    }
   }
  },
  "place_P2": {
   "page": "P2",
-  "placed": 19,
+  "parts": 19,
+  "wires": 62,
+  "flags": 14,
+  "labels": 31,
   "persisted": {
    "ok": true,
    "value": {
-    "waitedMs": 1007,
+    "waitedMs": 1094,
     "pendingDocs": []
    }
   }
  },
  "place_P3": {
   "page": "P3",
-  "placed": 30,
+  "parts": 30,
+  "wires": 70,
+  "flags": 24,
+  "labels": 8,
   "persisted": {
    "ok": true,
    "value": {
-    "waitedMs": 1110,
+    "waitedMs": 1107,
     "pendingDocs": []
    }
   }
  },
  "place_P4": {
   "page": "P4",
-  "placed": 25,
+  "parts": 25,
+  "wires": 66,
+  "flags": 26,
+  "labels": 5,
   "persisted": {
    "ok": true,
    "value": {
-    "waitedMs": 1113,
+    "waitedMs": 1094,
     "pendingDocs": []
    }
   }
  },
  "check": {
+  "hidden": {
+   "P1": 22,
+   "P2": 31,
+   "P3": 62,
+   "P4": 61
+  },
   "consistent": {
    "ok": true,
    "timeout": false,
-   "startTime": 1796776779412,
-   "endTime": 1796776779595
+   "startTime": 1796778194051,
+   "endTime": 1796778194582
   },
   "bomError": "Error: TypeError: Cannot read properties of undefined (reading 'uuid')",
   "saved": true,

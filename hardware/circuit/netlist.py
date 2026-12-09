@@ -63,20 +63,12 @@ class Board:
         self.comps: list[dict] = []
         self.count = Counter()
         self.page = "P1"
-        self.row = 0
-        self.col = 0
-
-    # 放置：每个图页按“行”排，一行是一组（一个通道 / 一个插座和它的电阻）
-    def new_row(self):
-        if self.col:
-            self.row += 1
-        self.col = 0
 
     def set_page(self, page: str):
-        self.page, self.row, self.col = page, 0, 0
+        self.page = page
 
     def add(self, prefix: str, value: str, pins: dict, *, lcsc: str | None = None,
-            nc: tuple = (), role: str = "", x: float | None = None, y: float | None = None) -> dict:
+            nc: tuple = (), role: str = "", key: str) -> dict:
         part = self.by_value.get(value)
         if lcsc is None:
             if part is None:
@@ -84,25 +76,21 @@ class Board:
             lcsc = part["lcsc"]
         self.count[prefix] += 1
         ref = f"{prefix}{self.count[prefix]}"
-        if x is None:
-            x = 110 + self.col * 185
-            y = 765 - self.row * 90
-            self.col += 1
-        comp = {"ref": ref, "value": value, "lcsc": lcsc, "page": self.page, "x": x, "y": y,
+        comp = {"ref": ref, "key": key, "value": value, "lcsc": lcsc, "page": self.page,
                 "pins": {str(k): v for k, v in pins.items()}, "nc": [str(n) for n in nc], "role": role}
         self.comps.append(comp)
         return comp
 
     # ---- 常用小块 ----
-    def res(self, value, a, b, role=""):
-        return self.add("R", value, {1: a, 2: b}, role=role)
+    def res(self, value, a, b, role="", *, key):
+        return self.add("R", value, {1: a, 2: b}, role=role, key=key)
 
-    def cap(self, value, a, b, role=""):
-        return self.add("C", value, {1: a, 2: b}, role=role)
+    def cap(self, value, a, b, role="", *, key):
+        return self.add("C", value, {1: a, 2: b}, role=role, key=key)
 
-    def conn(self, value, nets: list, role: str, nc=()):
+    def conn(self, value, nets: list, role: str, nc=(), *, key):
         pins = {i + 1: n for i, n in enumerate(nets) if n is not None}
-        return self.add("J", value, pins, nc=nc, role=role)
+        return self.add("J", value, pins, nc=nc, role=role, key=key)
 
 
 def gpio_nets(system: dict) -> dict[int, str]:
@@ -117,21 +105,19 @@ def build() -> tuple[list[dict], dict]:
     g = gpio_nets(system)
     exp = {e["port"]: e["net"] for e in system["expander_pins"]}
     b = Board(board_yaml["parts"])
+    # 每个器件有一个 key（功能块.角色），原理图版面（schematic.py）按 key 摆放和连线
 
     # ================= P1 电源、主控、屏幕 =================
     b.set_page("P1")
-    b.conn("KF301-5.0-2P", ["12V", "GND"], "12V 电源输入（保险丝在板外电源线上）")
-    b.add("D", "SMBJ15A", {DIODE["K"]: "12V", DIODE["A"]: "GND"}, role="12V 输入防浪涌")
-    b.add("C", "100µF 35V 电解", {ECAP["+"]: "12V", ECAP["-"]: "GND"}, role="12V 储能")
-    b.add("C", "100µF 35V 电解", {ECAP["+"]: "12V", ECAP["-"]: "GND"}, role="12V 储能")
-    b.conn("XH-4A", ["12V", "GND", "5V", "GND"], "5V 降压模块（1 输入 12V、2 地、3 输出 5V、4 地）")
-    b.cap("100nF", "5V", "GND", "5V 去耦")
-    b.new_row()
-    b.conn("XH-2A", ["5V", "GND"], "摄像头 XIAO ESP32S3 Sense 供电")
-    b.conn("XH-4A", ["3V3", "GND", g[40], g[41]], "屏幕 A：VCC、GND、SCK(CLK)、MOSI(DIN)")
-    b.conn("XH-4A", [g[42], g[47], g[48], g[14]], "屏幕 B：CS、DC、RST、BL")
-    b.new_row()
-    # 开发板：大符号单独放在右边
+    b.conn("KF301-5.0-2P", ["12V", "GND"], "12V 电源输入（保险丝在板外电源线上）", key="in.J")
+    b.add("D", "SMBJ15A", {DIODE["K"]: "12V", DIODE["A"]: "GND"}, role="12V 输入防浪涌", key="in.D")
+    b.add("C", "100µF 35V 电解", {ECAP["+"]: "12V", ECAP["-"]: "GND"}, role="12V 储能", key="in.C1")
+    b.add("C", "100µF 35V 电解", {ECAP["+"]: "12V", ECAP["-"]: "GND"}, role="12V 储能", key="in.C2")
+    b.conn("XH-4A", ["12V", "GND", "5V", "GND"], "5V 降压模块（1 输入 12V、2 地、3 输出 5V、4 地）", key="buck.J")
+    b.cap("100nF", "5V", "GND", "5V 去耦", key="buck.C")
+    b.conn("XH-2A", ["5V", "GND"], "摄像头 XIAO ESP32S3 Sense 供电", key="cam.J")
+    b.conn("XH-4A", ["3V3", "GND", g[40], g[41]], "屏幕 A：VCC、GND、SCK(CLK)、MOSI(DIN)", key="disp.JA")
+    b.conn("XH-4A", [g[42], g[47], g[48], g[14]], "屏幕 B：CS、DC、RST、BL", key="disp.JB")
     used = {f"GPIO{k}": v for k, v in g.items() if k != 38}   # GPIO38 是板载 RGB 灯，不外接
     pins, nc = {}, []
     for num, name in DEVKIT_PINS.items():
@@ -146,40 +132,35 @@ def build() -> tuple[list[dict], dict]:
         else:
             nc.append(num)
     b.add("U", "ESP32-S3-DevKitC-1", pins, lcsc=devkit_lcsc, nc=tuple(nc),
-          role="开发板（插在两条 1×22 母座上）", x=585, y=430)
+          role="开发板（插在两条 1×22 母座上）", key="mcu.U")
 
     # ================= P2 传感器和输入 =================
     b.set_page("P2")
-    b.conn("XH-4A", ["3V3", "GND", "I2C0_SDA", "I2C0_SCL"], "箱内温湿度 AHT20（I2C0）")
-    b.res("4.7kΩ", "I2C0_SDA", "3V3", "I2C0 SDA 上拉")
-    b.res("4.7kΩ", "I2C0_SCL", "3V3", "I2C0 SCL 上拉")
-    b.cap("100nF", "3V3", "GND", "3V3 去耦（传感器插座旁）")
-    b.new_row()
-    b.conn("XH-4A", ["3V3", "GND", "I2C1_SDA", "I2C1_SCL"], "箱外温湿度 AHT20（I2C1）")
-    b.conn("XH-4A", ["3V3", "GND", "I2C1_SDA", "I2C1_SCL"], "TVOC SGP40（I2C1）")
-    b.res("4.7kΩ", "I2C1_SDA", "3V3", "I2C1 SDA 上拉")
-    b.res("4.7kΩ", "I2C1_SCL", "3V3", "I2C1 SCL 上拉")
-    b.cap("100nF", "3V3", "GND", "3V3 去耦（传感器插座旁）")
-    b.new_row()
+    b.conn("XH-4A", ["3V3", "GND", "I2C0_SDA", "I2C0_SCL"], "箱内温湿度 AHT20（I2C0）", key="i2c0.J")
+    b.res("4.7kΩ", "I2C0_SDA", "3V3", "I2C0 SDA 上拉", key="i2c0.Rsda")
+    b.res("4.7kΩ", "I2C0_SCL", "3V3", "I2C0 SCL 上拉", key="i2c0.Rscl")
+    b.cap("100nF", "3V3", "GND", "3V3 去耦（传感器插座旁）", key="i2c0.C")
+    b.conn("XH-4A", ["3V3", "GND", "I2C1_SDA", "I2C1_SCL"], "箱外温湿度 AHT20（I2C1）", key="i2c1.J1")
+    b.conn("XH-4A", ["3V3", "GND", "I2C1_SDA", "I2C1_SCL"], "TVOC SGP40（I2C1）", key="i2c1.J2")
+    b.res("4.7kΩ", "I2C1_SDA", "3V3", "I2C1 SDA 上拉", key="i2c1.Rsda")
+    b.res("4.7kΩ", "I2C1_SCL", "3V3", "I2C1 SCL 上拉", key="i2c1.Rscl")
+    b.cap("100nF", "3V3", "GND", "3V3 去耦（传感器插座旁）", key="i2c1.C")
     b.conn("XH-4A", ["5V", "GND", "CO2_TX", "CO2_RX"],
-           "CO₂ MH-Z19C：1 Vin(5V)、2 GND、3 传感器 TX（→GPIO18）、4 传感器 RX（←GPIO17）")
-    b.conn("XH-3A", ["3V3", "GND", "WATER_TEMP"], "水温 DS18B20：1 红 3V3、2 黑 地、3 黄 数据")
-    b.res("4.7kΩ", "WATER_TEMP", "3V3", "DS18B20 单总线上拉")
-    b.new_row()
+           "CO₂ MH-Z19C：1 Vin(5V)、2 GND、3 传感器 TX（→GPIO18）、4 传感器 RX（←GPIO17）", key="co2.J")
+    b.conn("XH-3A", ["3V3", "GND", "WATER_TEMP"], "水温 DS18B20：1 红 3V3、2 黑 地、3 黄 数据", key="wt.J")
+    b.res("4.7kΩ", "WATER_TEMP", "3V3", "DS18B20 单总线上拉", key="wt.R")
     pcf = {PCF_PINS["VCC"]: "3V3", PCF_PINS["GND"]: "GND",
            PCF_PINS["A0"]: "GND", PCF_PINS["A1"]: "GND", PCF_PINS["A2"]: "GND",
            PCF_PINS["SDA"]: "I2C1_SDA", PCF_PINS["SCL"]: "I2C1_SCL",
            PCF_PINS["P0"]: exp["P0"], PCF_PINS["P1"]: exp["P1"], PCF_PINS["P2"]: exp["P2"]}
     pcf_nc = (PCF_PINS["P3"], PCF_PINS["P4"], PCF_PINS["P5"], PCF_PINS["P6"], PCF_PINS["P7"], PCF_PINS["INT"])
-    b.add("U", "PCF8574DWR", pcf, nc=pcf_nc, role="IO 扩展，地址 0x20（A0–A2 接地），只做输入", x=990, y=420)
-    b.cap("100nF", "3V3", "GND", "PCF8574 去耦")
-    b.conn("XH-2A", [exp["P0"], "GND"], "低水位浮球（闭合 = 低水位）")
-    b.res("10kΩ", exp["P0"], "3V3", "低水位上拉")
-    b.new_row()
-    b.conn("XH-3A", ["3V3", "GND", exp["P1"]], "漏水检测模块：1 VCC、2 GND、3 DO")
-    b.res("10kΩ", exp["P1"], "3V3", "漏水上拉")
-    b.conn("XH-2A", [g[4]], "触摸电极（只用 1 脚，单根线，尽量短）", nc=(2,))
-    b.new_row()
+    b.add("U", "PCF8574DWR", pcf, nc=pcf_nc, role="IO 扩展，地址 0x20（A0–A2 接地），只做输入", key="pcf.U")
+    b.cap("100nF", "3V3", "GND", "PCF8574 去耦", key="pcf.C")
+    b.conn("XH-2A", [exp["P0"], "GND"], "低水位浮球（闭合 = 低水位）", key="low.J")
+    b.res("10kΩ", exp["P0"], "3V3", "低水位上拉", key="low.R")
+    b.conn("XH-3A", ["3V3", "GND", exp["P1"]], "漏水检测模块：1 VCC、2 GND、3 DO", key="leak.J")
+    b.res("10kΩ", exp["P1"], "3V3", "漏水上拉", key="leak.R")
+    b.conn("XH-2A", [g[4]], "触摸电极（只用 1 脚，单根线，尽量短）", nc=(2,), key="touch.J")
 
     # ================= P3 小电流负载 =================
     b.set_page("P3")
@@ -187,15 +168,14 @@ def build() -> tuple[list[dict], dict]:
     def small(net_en, name, load_pins, role, *, supply="12V", diode=True, tach=None, fet="AO3400A"):
         gate = f"{name}_G"
         ls = f"{name}_LS"
-        b.res("100Ω", net_en, gate, f"{role} 栅极串联")
-        b.res("10kΩ", gate, "GND", f"{role} 栅极下拉（复位时负载保持关）")
-        b.add("Q", fet, {SOT23["G"]: gate, SOT23["S"]: "GND", SOT23["D"]: ls}, role=f"{role} 低边开关")
+        b.res("100Ω", net_en, gate, f"{role} 栅极串联", key=f"{name}.Rg")
+        b.res("10kΩ", gate, "GND", f"{role} 栅极下拉（复位时负载保持关）", key=f"{name}.Rpd")
+        b.add("Q", fet, {SOT23["G"]: gate, SOT23["S"]: "GND", SOT23["D"]: ls}, role=f"{role} 低边开关", key=f"{name}.Q")
         if diode:
-            b.add("D", "1N5819W", {DIODE["K"]: supply, DIODE["A"]: ls}, role=f"{role} 续流")
-        b.conn(load_pins[0], [supply if n == "+" else ls if n == "-" else n for n in load_pins[1]], role)
+            b.add("D", "1N5819W", {DIODE["K"]: supply, DIODE["A"]: ls}, role=f"{role} 续流", key=f"{name}.D")
+        b.conn(load_pins[0], [supply if n == "+" else ls if n == "-" else n for n in load_pins[1]], role, key=f"{name}.J")
         if tach:
-            b.res("10kΩ", tach, "3V3", f"{role} 转速线上拉（按开漏处理）")
-        b.new_row()
+            b.res("10kΩ", tach, "3V3", f"{role} 转速线上拉（按开漏处理）", key=f"{name}.Rpu")
 
     small(g[5], "LED", ("KF301-5.0-2P", ["+", "-"]), "LED 灯板", diode=False)
     small(g[7], "FANC", ("XH-3A", ["+", "-", g[39]]), "循环风扇（1 红 12V、2 黑 低边、3 黄 转速）", tach=g[39])
@@ -203,44 +183,36 @@ def build() -> tuple[list[dict], dict]:
     small(g[16], "AIR", ("KF301-5.0-2P", ["+", "-"]), "气泵")
     small(g[12], "VIB", ("XH-2A", ["+", "-"]), "振动马达（5V）", supply="5V")
     # 蜂鸣器：2N7002，有源蜂鸣器自带驱动，不加续流
-    b.res("100Ω", g[13], "BUZ_G", "蜂鸣器栅极串联")
-    b.res("10kΩ", "BUZ_G", "GND", "蜂鸣器栅极下拉")
-    b.add("Q", "2N7002", {SOT23["G"]: "BUZ_G", SOT23["S"]: "GND", SOT23["D"]: "BUZ_LS"}, role="蜂鸣器低边开关")
-    b.conn("XH-2A", ["5V", "BUZ_LS"], "有源蜂鸣器 5V（1 正、2 负）")
-    b.new_row()
-    # ================= P4 大电流负载 =================
+    small(g[13], "BUZ", ("XH-2A", ["+", "-"]), "有源蜂鸣器 5V（1 正、2 负）", supply="5V", diode=False, fet="2N7002")
+
+    # ================= P4 蠕动泵联锁、大电流负载 =================
     b.set_page("P4")
     # 蠕动泵：栅极信号经线束到方向开关和高水位浮球再回来（硬件防溢出联锁）
-    b.res("100Ω", g[2], "PUMP_EN_R", "蠕动泵使能串联（之后经方向开关第 3 组、高水位浮球）")
+    b.res("100Ω", g[2], "PUMP_EN_R", "蠕动泵使能串联（之后经方向开关第 3 组、高水位浮球）", key="pump.Ren")
     b.conn("XH-4A", ["PUMP_EN_R", "PUMP_G", g[20], "GND"],
-           "泵控制线束：1 去方向开关第 3 组、2 回栅极（浮球后）、3 方向开关第 4 组、4 地")
-    b.res("10kΩ", "PUMP_G", "GND", "蠕动泵栅极下拉（浮球断开 = 泵停）")
-    b.res("100kΩ", "PUMP_G", g[19], "GPIO19 读栅极节点（高水位）")
-    b.res("10kΩ", g[20], "3V3", "方向开关上拉")
-    b.new_row()
-    b.add("Q", "AO3400A", {SOT23["G"]: "PUMP_G", SOT23["S"]: "GND", SOT23["D"]: "PUMP_LS"}, role="蠕动泵低边开关")
-    b.add("D", "1N5819W", {DIODE["K"]: "12V", DIODE["A"]: "PUMP_LS"}, role="蠕动泵续流（在方向开关之前）")
-    b.conn("KF301-5.0-2P", ["12V", "PUMP_LS"], "蠕动泵电源：去方向开关第 1、2 组（换向）再到泵")
-    b.new_row()
-
+           "泵控制线束：1 去方向开关第 3 组、2 回栅极（浮球后）、3 方向开关第 4 组、4 地", key="pump.J")
+    b.res("10kΩ", "PUMP_G", "GND", "蠕动泵栅极下拉（浮球断开 = 泵停）", key="pump.Rpd")
+    b.res("100kΩ", "PUMP_G", g[19], "GPIO19 读栅极节点（高水位）", key="pump.Rs")
+    b.res("10kΩ", g[20], "3V3", "方向开关上拉", key="pump.Rdir")
+    b.add("Q", "AO3400A", {SOT23["G"]: "PUMP_G", SOT23["S"]: "GND", SOT23["D"]: "PUMP_LS"}, role="蠕动泵低边开关", key="pump.Q")
+    b.add("D", "1N5819W", {DIODE["K"]: "12V", DIODE["A"]: "PUMP_LS"}, role="蠕动泵续流（在方向开关之前）", key="pump.D")
+    b.conn("KF301-5.0-2P", ["12V", "PUMP_LS"], "蠕动泵电源：去方向开关第 1、2 组（换向）再到泵", key="pump.JP")
 
     def power(net_en, name, role):
         drv, gate, ls = f"{name}_DRV", f"{name}_G", f"{name}_LS"
-        b.res("10kΩ", net_en, "GND", f"{role} 驱动输入下拉")
+        b.res("10kΩ", net_en, "GND", f"{role} 驱动输入下拉", key=f"{name}.Rin")
         b.add("U", "UCC27517A", {UCC["VDD"]: "12V", UCC["GND"]: "GND", UCC["IN+"]: net_en,
-                                 UCC["IN-"]: "GND", UCC["OUT"]: drv}, role=f"{role} 栅极驱动")
-        b.cap("10µF 25V", "12V", "GND", f"{role} 驱动 VDD 储能")
-        b.cap("100nF", "12V", "GND", f"{role} 驱动 VDD 去耦")
-        b.new_row()
-        b.res("100Ω", drv, gate, f"{role} 栅极串联")
-        b.res("10kΩ", gate, "GND", f"{role} 栅极下拉")
-        b.add("Q", "AOD4184A", {TO252["G"]: gate, TO252["D"]: ls, TO252["S"]: "GND"}, role=f"{role} 低边开关")
-        b.conn("KF301-5.0-2P", ["12V", ls], f"{role}（1 正 12V、2 负 低边）")
-        b.new_row()
+                                 UCC["IN-"]: "GND", UCC["OUT"]: drv}, role=f"{role} 栅极驱动", key=f"{name}.U")
+        b.cap("10µF 25V", "12V", "GND", f"{role} 驱动 VDD 储能", key=f"{name}.C1")
+        b.cap("100nF", "12V", "GND", f"{role} 驱动 VDD 去耦", key=f"{name}.C2")
+        b.res("100Ω", drv, gate, f"{role} 栅极串联", key=f"{name}.Rg")
+        b.res("10kΩ", gate, "GND", f"{role} 栅极下拉", key=f"{name}.Rpd")
+        b.add("Q", "AOD4184A", {TO252["G"]: gate, TO252["D"]: ls, TO252["S"]: "GND"}, role=f"{role} 低边开关", key=f"{name}.Q")
+        b.conn("KF301-5.0-2P", ["12V", ls], f"{role}（1 正 12V、2 负 低边）", key=f"{name}.J")
 
     power(g[1], "PTC", "暖风 PTC")
     power(g[6], "HEAT", "加热垫（经硬件温控器）")
-    b.conn("KF301-5.0-2P", ["12V", "GND"], "硬件温控器供电")
+    b.conn("KF301-5.0-2P", ["12V", "GND"], "硬件温控器供电", key="th.J")
 
     return b.comps, {"board": board_yaml, "pages": PAGES}
 
@@ -277,10 +249,8 @@ def check(comps: list[dict], board_yaml: dict) -> list[str]:
         both = set(c["pins"]) & set(c["nc"])
         if both:
             problems.append(f"{c['ref']} 引脚 {sorted(both)} 既接网络又标不连接")
-        if not (40 <= c["x"] <= 1130 and 40 <= c["y"] <= 785):
-            problems.append(f"{c['ref']} 放在图纸外 ({c['x']}, {c['y']})")
-        if c["x"] > 420 and c["y"] < 230:   # 右下角是标题栏（约 x>465、y<190）
-            problems.append(f"{c['ref']} 压到标题栏 ({c['x']}, {c['y']})")
+    keys = Counter(c["key"] for c in comps)
+    problems += [f"key 重复 {k}" for k, n in keys.items() if n > 1]
     return problems
 
 

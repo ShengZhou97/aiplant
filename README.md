@@ -58,7 +58,7 @@ python -m venv .venv
 .venv\Scripts\python -m pytest -v
 ```
 
-预期结果：`30 passed`（不需要硬件、API key 或 EDA 客户端；仓库里已存了嘉立创EDA 导出的网表，用来做对比）。
+预期结果：`32 passed`（不需要硬件、API key 或 EDA 客户端；仓库里已存了嘉立创EDA 导出的网表，用来做对比）。
 
 ## 测试案例
 

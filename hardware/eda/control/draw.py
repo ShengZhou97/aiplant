@@ -29,6 +29,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 RESULTS = HERE / "results"
 NETLIST = ROOT / "hardware" / "circuit" / "netlist.json"
+LAYOUT = ROOT / "hardware" / "circuit" / "schematic.json"   # 功能块版面（hardware/circuit/schematic.py 生成）
 PROJECT = "aiplant-control"
 
 
@@ -115,14 +116,16 @@ def main() -> int:
         print("工程", created["projectId"], created["schematics"], [p["name"] for p in created["pages"]])
         if created.get("extra"):
             raise SystemExit(f"工程里多出图页 {created['extra']}，请删掉工程重画")
+        layout = json.loads(LAYOUT.read_text(encoding="utf-8"))
         for key in data["pages"]:
-            comps = [c for c in data["components"] if c["page"] == key]
             res = invoke(a.session, "02_place_page.js", {
                 "projectId": created["projectId"], "schematicName": created["schematicName"],
-                "pageName": key, "comps": comps})
+                "pageName": key, "page": layout[key]})
             run[f"place_{key}"] = res
             print(key, res)
-        chk = invoke(a.session, "03_check.js", {"projectId": created["projectId"], "pages": created["pages"]})
+        labels = {k: [[l["x"], l["y"]] for l in v["labels"]] for k, v in layout.items()}
+        chk = invoke(a.session, "03_check.js", {"projectId": created["projectId"], "pages": created["pages"], "labels": labels})
+        print("隐藏导线名", chk.get("hidden"))
         (RESULTS / "netlist_protel2.net").write_text(chk.pop("netlist") or "", encoding="utf-8")
         (RESULTS / "bom.csv").write_text(chk.pop("bom") or "", encoding="utf-8")
         (RESULTS / "drc.json").write_text(json.dumps(chk.get("drc"), ensure_ascii=False, indent=1), encoding="utf-8")

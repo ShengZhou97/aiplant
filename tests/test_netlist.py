@@ -101,3 +101,28 @@ def test_eda_schematic_matches_netlist():
     assert draw.compare(data["nets"], got) == []
     drc = json.loads((ROOT / "hardware/eda/control/results/drc.json").read_text(encoding="utf-8"))
     assert not [d for d in drc if d.get("type") == "error"]
+
+
+schematic = _load(ROOT / "hardware/circuit/schematic.py", "schematic")
+
+
+def test_block_layout_connects_exactly_the_netlist():
+    """功能块版面：按坐标重算连通关系 = 连接表；器件都摆了、都在框里、不压标题栏"""
+    comps, _ = schematic.netlist.build()
+    d = schematic.layout(comps)
+    errors, warns = schematic.check(d, comps)
+    assert errors == []
+    # 允许的提醒只有导线交叉（I²C0 的 SCL 上拉要跨过 SDA）
+    assert all("交叉" in w for w in warns), warns
+
+
+def test_block_layout_catches_a_wrong_wire():
+    """故意把一个下拉电阻接到错的网络上，检查要能发现"""
+    comps, _ = schematic.netlist.build()
+    d = schematic.layout(comps)
+    P = d.pages["P3"]
+    q = d.pin("LED.Q", 1)
+    P["wires"].append([[q[0], q[1]], [q[0], q[1] - 20]])
+    P["flags"].append({"type": "Ground", "net": "GND", "x": q[0], "y": q[1] - 20, "rot": 0})
+    errors, _ = schematic.check(d, comps)
+    assert any("LED_G" in e for e in errors)
