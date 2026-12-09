@@ -1,6 +1,6 @@
 """把嘉立创EDA 导出的 Gerber 画成一张 SVG 预览（看器件朝向、走线、铺铜用；不是给工厂的）
 
-用法：python hardware/eda/control/pcb_view.py <Gerber 解压目录> <输出.svg>
+用法：python hardware/eda/control/pcb_view.py <Gerber 解压目录> <输出.svg> [--bottom]（翻过来看底面）
 只支持嘉立创EDA 导出里用到的那部分 Gerber：圆 / 矩形 / 长圆光圈，直线、圆弧（G75），闪光，区域（G36/G37），极性（LPD/LPC）
 """
 from __future__ import annotations
@@ -131,18 +131,29 @@ def drills(text: str) -> list[str]:
     return out
 
 
-def render(folder: Path, out: Path, px_per_mm: float = 8) -> None:
+BOTTOM = [
+    ("BottomLayer.GBL", "#3a66d9", 0.9),
+    ("BottomSilkscreenLayer.GBO", "#ffffff", 0.95),
+    ("BoardOutlineLayer.GKO", "#f0e000", 1.0),
+]
+
+
+def render(folder: Path, out: Path, px_per_mm: float = 8, bottom: bool = False) -> None:
+    """bottom=True：画底面（底层铜 + 底层丝印），左右翻过来，和人把板子翻过来看到的一样"""
     items = []
-    for frag, col, op in LAYERS:
+    for frag, col, op in (BOTTOM if bottom else LAYERS):
         f = next(iter(folder.glob(f"*{frag}")), None)
         if f:
             items += parse(f.read_text(encoding="utf-8", errors="replace"), col, op)
     for f in folder.glob("Drill_*.DRL"):
         items += drills(f.read_text(encoding="utf-8", errors="replace"))
+    body = "\n".join(items)
+    if bottom:
+        body = f'<g transform="translate(150,0) scale(-1,1)">{body}</g>'
     out.write_text(
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{154 * px_per_mm}" height="{104 * px_per_mm}" viewBox="-2 -102 154 104">'
-        f'<rect x="-2" y="-102" width="154" height="104" fill="#0b2a17"/>' + "\n".join(items) + "</svg>", encoding="utf-8")
+        f'<rect x="-2" y="-102" width="154" height="104" fill="#0b2a17"/>' + body + "</svg>", encoding="utf-8")
 
 
 if __name__ == "__main__":
-    render(Path(sys.argv[1]), Path(sys.argv[2]))
+    render(Path(sys.argv[1]), Path(sys.argv[2]), bottom="--bottom" in sys.argv)

@@ -2,7 +2,7 @@
 
 用法：python hardware/eda/control/pcb_run.py --session <会话 ID> [--step place|route|check|all]
 - place：按 hardware/circuit/pcb.json 摆器件、画板框和安装孔（先从原理图导入变更）
-- route：自动布线（大电流网络加宽）+ 铺地
+- route：自动布线（大电流网络加宽）+ 铺地；再用常规引擎修补极速引擎压到焊盘上的线
 - check：DRC、读回网络连通情况、导出预览
 结果写到 hardware/eda/control/results/pcb_*.json
 """
@@ -47,6 +47,11 @@ def main() -> int:
         res = invoke(a.session, "pcb_route.js", {"pcbUuid": pcb, "copper": copper})
         (RESULTS / "pcb_route.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
         print("布线", {k: v for k, v in res.items() if k != "log"})
+        for _ in range(3):
+            fix = invoke(a.session, "pcb_fix.js", {"pcbUuid": pcb})
+            print("修补", fix)
+            if not fix["removed"]:
+                break
     if a.step in ("check", "all"):
         res = invoke(a.session, "pcb_check.js", {"pcbUuid": pcb})
         net_text = res.pop("netlist") or ""

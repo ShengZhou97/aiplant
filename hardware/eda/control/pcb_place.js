@@ -37,13 +37,13 @@ for (const [i, [x, y]] of L.board.holes_mil.entries()) {
   const d = L.board.hole_d_mil;
   holes.push(await eda.pcb_PrimitivePad.create(12, `MH${i + 1}`, x, y, 0, ['ELLIPSE', d, d], '', ['ROUND', d], 0, 0, 0, false));
 }
-// 插座用途写在底层丝印（底面镜像，翻过来正着读）；字高 1.2mm
+// 插座用途写在底层丝印；嘉立创会自动把底层文字镜像（再传 mirror=true 就反了），翻过来正着读；字高 1.2mm
 for (const t of await eda.pcb_PrimitiveString.getAll()) {
   if (t.getState_Layer() === 4) await eda.pcb_PrimitiveString.delete(t.getState_PrimitiveId());
 }
 let texts = 0;
 for (const l of L.labels ?? []) {
-  if (await eda.pcb_PrimitiveString.create(4, l.x, l.y, l.text, 'default', 47.24, 6, 5, l.rot, false, 0, true, false)) texts++;
+  if (await eda.pcb_PrimitiveString.create(4, l.x, l.y, l.text, 'default', 47.24, 6, 5, l.rot, false, 0, false, false)) texts++;
 }
 await eda.pcb_Document.save?.();
 return { placed: L.parts.length, outline: !!ol, holes: holes.filter(Boolean).length, texts };

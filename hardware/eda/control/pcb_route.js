@@ -19,10 +19,11 @@ for (const v of DATA.copper.vias) {
   if (await eda.pcb_PrimitiveVia.create(v.net, v.x, v.y, v.hole, v.dia, undefined, null, null, true)) drawn++;
 }
 const classes = [
-  { name: 'HI', nets: ['12V', 'PTC_LS', 'HEAT_LS'], width: 80, priority: 40 },
-  { name: 'LOAD', nets: ['5V', '*_LS'], width: 40, priority: 30 },
-  { name: 'P3V3', nets: ['3V3'], width: 24, priority: 20 },
-  { name: 'SIG', nets: ['*'], width: 12, priority: 10 },
+  // neck：在 2.5mm 间距的 XH 插座焊盘之间允许缩到 10mil，否则宽线会直接压到相邻焊盘上（DRC 报 0mil 间距）
+  { name: 'HI', nets: ['12V', 'PTC_LS', 'HEAT_LS'], width: 80, neck: 10, priority: 40 },
+  { name: 'LOAD', nets: ['5V', '*_LS'], width: 40, neck: 10, priority: 30 },
+  { name: 'P3V3', nets: ['3V3'], width: 24, neck: 10, priority: 20 },
+  { name: 'SIG', nets: ['*'], width: 12, neck: 10, priority: 10 },
 ];
 const job = await eda.pcb_Document.startAutoRouting({
   optimization: 2,                 // ULTRA_FAST：只有它认 engineConfig 里的线宽

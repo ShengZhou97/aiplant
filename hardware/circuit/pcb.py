@@ -5,7 +5,7 @@
 
 分区（板子坐标 mm，原点左下角，y 向上；板子装好后 y 大的一边朝上）：
 - 下边：7 个螺丝端子（12V 输入、PTC、加热垫、温控器、蠕动泵、气泵、灯），大电流的驱动就在各自端子正上方
-- 左边：风扇、振动马达、蜂鸣器、摄像头、降压模块、触摸电极的 XH 插座，小 MOS 驱动在插座右边
+- 左边（插座离板边 2mm，XH 外壳不对称，实物会比焊盘多伸出一截）：风扇、振动马达、蜂鸣器、摄像头、降压模块、触摸电极的 XH 插座，小 MOS 驱动在插座右边
 - 上边：传感器和屏幕的 XH 插座，上拉电阻在插座下方
 - 中间：ESP32-S3 开发板（插在两条 1×22 母座上，横放，天线朝左、USB 朝右）
 - 右边：PCF8574 IO 扩展
@@ -35,9 +35,9 @@ HOLE_D, HOLE_KEEP = 3.2, 3.6                         # 孔径、孔中心到器�
 # 器件占地（相对封装原点、0 度、mm）。插座按实物外形留，其余按焊盘外框加 0.25mm
 COURTYARD = {
     "CONN-TH_P5.00_KF301-5.0-2P": (-5.1, -4.2, 5.1, 4.2),
-    "CONN-TH_4P-P2.50-XH2.54-4P": (-6.2, -3.4, 6.2, 3.4),
-    "CONN-TH_XH-3A": (-4.95, -3.4, 4.95, 3.4),
-    "CONN-TH_B2B-XH-A-LF-SN": (-3.7, -3.4, 3.7, 3.4),
+    "CONN-TH_4P-P2.50-XH2.54-4P": (-6.2, -4.6, 6.2, 3.4),
+    "CONN-TH_XH-3A": (-4.95, -4.6, 4.95, 3.4),
+    "CONN-TH_B2B-XH-A-LF-SN": (-3.7, -4.6, 3.7, 3.4),
     "CAP-SMD_BD6.3-L6.6-W6.6-FD": (-4.6, -3.55, 4.6, 3.55),     # 电解电容罐体 6.6×6.6，焊盘伸出两边
 }
 DEVKIT = "CONN-TH_ESP32-S3-DEVKITC-1U-N8"
@@ -135,23 +135,23 @@ def layout() -> dict[str, tuple]:
 
     # ---- 左边：XH 插座竖排，x = 5 ----
     def lowside_left(name, yc, diode=True, tach=False):
-        P[f"{name}.J"] = (5, yc, 270)
+        P[f"{name}.J"] = (7, yc, 270)
         if diode:
-            P[f"{name}.D"] = (10.5, yc, 90)
-        P[f"{name}.Q"] = (14.5, yc, 0)
-        P[f"{name}.Rg"] = (19.5, yc - 1.5, 0)
-        P[f"{name}.Rpd"] = (19.5, yc + 1.5, 0)
+            P[f"{name}.D"] = (12.5, yc, 90)
+        P[f"{name}.Q"] = (16.5, yc, 0)
+        P[f"{name}.Rg"] = (21.5, yc - 1.5, 0)
+        P[f"{name}.Rpd"] = (21.5, yc + 1.5, 0)
         if tach:
-            P[f"{name}.Rpu"] = (23.5, yc + 3.5, 90)
+            P[f"{name}.Rpu"] = (25.5, yc + 3.5, 90)
 
     lowside_left("BUZ", 20, diode=False)
     lowside_left("VIB", 30)
     lowside_left("FANE", 41.5, tach=True)
     lowside_left("FANC", 53.5, tach=True)
-    P["cam.J"] = (5, 64, 270)
-    P["buck.J"] = (5, 75, 270)
-    P["buck.C"] = (11, 75, 90)
-    P["touch.J"] = (5, 86, 270)
+    P["cam.J"] = (7, 64, 270)
+    P["buck.J"] = (7, 75, 270)
+    P["buck.C"] = (13, 75, 90)
+    P["touch.J"] = (7, 86, 270)
 
     # ---- 中间：开发板横放，天线（1 脚那头）朝左，USB 朝右 ----
     P["mcu.U"] = (70, 64, 90)
@@ -160,7 +160,7 @@ def layout() -> dict[str, tuple]:
     top = [("disp.JA", 17), ("disp.JB", 31), ("co2.J", 45), ("wt.J", 57.5), ("i2c0.J", 70),
            ("i2c1.J1", 84), ("i2c1.J2", 98), ("low.J", 110), ("leak.J", 121)]
     for key, x in top:
-        P[key] = (x, 94, 180)
+        P[key] = (x, 92, 180)
     P["wt.R"] = (57.5, 86, 0)
     P["i2c0.Rsda"] = (67, 86, 90)
     P["i2c0.Rscl"] = (70, 86, 90)

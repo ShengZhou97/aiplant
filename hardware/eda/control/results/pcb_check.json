@@ -4,8 +4,8 @@
   "drcByType": {},
   "ratlines": 0,
   "unroutedNets": [],
-  "tracks": 828,
-  "vias": 110,
+  "tracks": 1004,
+  "vias": 116,
   "netlistDiff": []
  },
  "drc": []
