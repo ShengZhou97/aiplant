@@ -238,8 +238,14 @@ if __name__ == "__main__":
     text = report()
     sys.stdout.reconfigure(encoding="utf-8")
     print(text)
+    path = Path(__file__).parent / "out" / "thermal_report.md"
     if "--write" in sys.argv:
-        path = Path(__file__).parent / "out" / "thermal_report.md"
         path.parent.mkdir(exist_ok=True)
         path.write_text(text, encoding="utf-8")
         print(f"\n已写入 {path}")
+    elif "--check" in sys.argv:
+        # 设计尺寸改了、报告没重新生成，就算失败（2026-12-12 水箱换 5L 后报告过期过一次）
+        if not path.exists() or path.read_text(encoding="utf-8") != text:
+            print("\n❌ sim/out/thermal_report.md 已过期：运行 python sim/thermal.py --write 重新生成")
+            sys.exit(1)
+        print("\nsim/out/thermal_report.md 是最新的")
