@@ -1,7 +1,8 @@
 """在嘉立创EDA 专业版里画控制板原理图，并把 EDA 导出的网表和 netlist.json 对比
 
 用法（先开一个无头会话：lceda-pro open --headless true，记下 sessionId）：
-  python hardware/eda/control/draw.py --session <id>              新建工程 aiplant-control 并画图
+  python hardware/eda/control/draw.py --session <id>              在上次的工程里重画（第一次会新建 aiplant-control）
+  python hardware/eda/control/draw.py --session <id> --project aiplant-control-v2   新建另一个工程画（改版时用，旧工程和它的 PCB 不动）
   python hardware/eda/control/draw.py --compare                   只对比 results/ 里已导出的网表
 结果写到 hardware/eda/control/results/：
   run.json            每一步的返回
@@ -100,6 +101,10 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--session")
     ap.add_argument("--compare", action="store_true")
+    ap.add_argument("--project", help="新建这个名字的工程来画（不碰上次的工程）")
+    ap.add_argument("--project-id", help="和 --project 一起用：这个工程已经建好了（上次中途失败），在里面重画")
+    ap.add_argument("--canvas-wires", action="store_true",
+                    help="云端（在线）工程用：导线用画布接口画并逐页保存——源数据接口画的导线在线模式下存不到云端")
     a = ap.parse_args()
     data = json.loads(NETLIST.read_text(encoding="utf-8"))
     RESULTS.mkdir(exist_ok=True)
@@ -108,9 +113,11 @@ def main() -> int:
         if not a.session:
             raise SystemExit("需要 --session")
         run = {}
-        args = {"name": PROJECT, "pages": list(data["pages"])}
+        args = {"name": a.project or PROJECT, "pages": list(data["pages"])}
         prev = RESULTS / "run.json"
-        if prev.exists():   # 重画：用上次的工程，换一张新原理图
+        if a.project_id:
+            args["projectId"] = a.project_id
+        elif prev.exists() and not a.project:   # 重画：用上次的工程，换一张新原理图
             args["projectId"] = json.loads(prev.read_text(encoding="utf-8"))["create"]["projectId"]
         run["create"] = created = invoke(a.session, "01_create.js", args)
         print("工程", created["projectId"], created["schematics"], [p["name"] for p in created["pages"]])
@@ -120,9 +127,16 @@ def main() -> int:
         for key in data["pages"]:
             res = invoke(a.session, "02_place_page.js", {
                 "projectId": created["projectId"], "schematicName": created["schematicName"],
-                "pageName": key, "page": layout[key]})
+                "pageName": key, "page": layout[key], "skipWires": a.canvas_wires})
             run[f"place_{key}"] = res
             print(key, res)
+            if a.canvas_wires:
+                page = next(p for p in created["pages"] if p["name"] == key)
+                cw = invoke(a.session, "05_canvas_wires.js", {
+                    "page": page, "wires": layout[key]["wires"],
+                    "labels": [[l["x"], l["y"]] for l in layout[key]["labels"]]}, timeout_ms=3600000)
+                run[f"wires_{key}"] = cw
+                print(key, "画布导线", cw)
         labels = {k: [[l["x"], l["y"]] for l in v["labels"]] for k, v in layout.items()}
         chk = invoke(a.session, "03_check.js", {"projectId": created["projectId"], "pages": created["pages"], "labels": labels})
         print("隐藏导线名", chk.get("hidden"))

@@ -48,5 +48,5 @@ def test_purchase_lists_consistent_and_up_to_date():
 def test_purchase_catches_board_quantity_mismatch():
     items, board, _ = purchase.load()
     board = copy.deepcopy(board)
-    next(p for p in board if p.get("bom") == "mos-power")["qty"] = 3
+    next(p for p in board if p.get("bom") == "mos-power")["qty"] = 4
     assert any("mos-power" in e for e in purchase.check(items, board))

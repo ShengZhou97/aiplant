@@ -33,6 +33,12 @@ try {
   const f = await eda.sch_ManufactureData.getBomFile('aiplant-control-bom', 'csv');
   bom = f ? await f.text() : null;
 } catch (e) { bomError = String(e).slice(0, 200); }
-const saved = await eda.sch_Document.save?.();
+// 在线模式：每页都打开再保存一次（2026-12-12 发现只存当前页时，窗口关掉后云端工程是空的）
+const saved = {};
+for (const p of DATA.pages) {
+  const tab = await eda.dmt_EditorControl.openDocument(p.uuid);
+  await eda.dmt_EditorControl.waitForDocumentReady(tab);
+  saved[p.name] = await eda.sch_Document.save?.();
+}
 const persisted = await eda.sch_SourceDocument.waitForPersistReady({ projectId: DATA.projectId });
 return { hidden, consistent, drc, netlist, bom, bomError, saved, persisted };

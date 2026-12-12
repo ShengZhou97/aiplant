@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 860" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="15">
+  <rect width="1300" height="860" fill="#fff"/>
+  <text x="30" y="38" font-size="24" font-weight="bold" fill="#222">竖线槽（3D 打印，番茄红 PETG）</text>
+  <text x="30" y="64" fill="#666">贴在展示柜右侧板外、巴士后面。U 形槽 + 卡扣盖板，分 3 段打印；底座接住巴士车尾出来的线和管，顶部弯头直接拐进顶板后右角的 Ø50 穿线孔</text>
+
+  <!-- ===== 视图 1：截面（从上往下看）===== -->
+  <text x="40" y="110" font-weight="bold" fill="#222">① 截面（从上往下看，放大 4 倍）</text>
+  <!-- 亚克力侧板 -->
+  <rect x="60" y="140" width="22" height="300" fill="#cfe8ff" stroke="#5b8fc7"/>
+  <text x="40" y="460" fill="#5b8fc7" font-size="13">展示柜右侧板（亚克力）</text>
+  <!-- VHB 胶带 -->
+  <rect x="82" y="190" width="5" height="190" fill="#555"/>
+  <!-- U 槽：外 26×46（x 方向 26 → 104px，y 方向 46 → 184px）-->
+  <path d="M87 193 L191 193 L191 201 L95 201 L95 369 L191 369 L191 377 L87 377 Z" fill="#e8553f"/>
+  <!-- 盖板 -->
+  <rect x="191" y="189" width="8" height="192" fill="#c0392b"/>
+  <rect x="183" y="193" width="8" height="8" fill="#c0392b"/><rect x="183" y="369" width="8" height="8" fill="#c0392b"/>
+  <!-- 隔筋 -->
+  <rect x="95" y="315" width="70" height="6" fill="#e8553f"/>
+  <!-- 线（灰圆）和管（黑 / 白圆）-->
+  <g fill="#888" stroke="#555">
+    <circle cx="112" cy="220" r="9"/><circle cx="134" cy="220" r="9"/><circle cx="156" cy="220" r="9"/><circle cx="176" cy="222" r="9"/>
+    <circle cx="112" cy="244" r="9"/><circle cx="134" cy="244" r="9"/><circle cx="156" cy="244" r="9"/><circle cx="176" cy="246" r="9"/>
+    <circle cx="112" cy="268" r="9"/><circle cx="134" cy="268" r="9"/><circle cx="156" cy="268" r="9"/>
+  </g>
+  <g fill="#555" stroke="#333">
+    <circle cx="112" cy="294" r="12"/><circle cx="140" cy="294" r="12"/><circle cx="168" cy="294" r="12"/>
+  </g>
+  <circle cx="114" cy="345" r="12" fill="#111"/>
+  <circle cx="142" cy="345" r="12" fill="#fff" stroke="#888"/>
+  <circle cx="170" cy="345" r="12" fill="#fff" stroke="#888"/>
+  <text x="210" y="210" fill="#222" font-size="13">盖板（卡扣，向右拔下）</text>
+  <text x="210" y="250" fill="#555" font-size="13">信号线 ×11（Ø≈4.5）</text>
+  <text x="210" y="296" fill="#555" font-size="13">12V 电源线 ×3（Ø≈6.2）</text>
+  <text x="210" y="322" fill="#e8553f" font-size="13">隔筋：线和管分开</text>
+  <text x="210" y="350" fill="#555" font-size="13">水管（黑）+ 增氧 + 吹气</text>
+  <text x="96" y="168" fill="#222" font-size="13">← 26mm →</text>
+  <text x="40" y="490" fill="#222" font-size="13">内腔 22 × 42mm，壁 2mm，外形 26 × 46mm</text>
+  <text x="40" y="510" fill="#222" font-size="13">17 根线和管约 350mm²，占内腔 38%（≤ 40%）</text>
+  <text x="40" y="530" fill="#555" font-size="13">背面（贴亚克力那面）贴 3M VHB 双面胶</text>
+  <text x="70" y="150" fill="#999" font-size="12">前 ↑（巴士）</text>
+  <text x="70" y="432" fill="#999" font-size="12">后 ↓</text>
+
+  <!-- ===== 视图 2：从右侧看（1px ≈ 1mm）===== -->
+  <text x="430" y="110" font-weight="bold" fill="#222">② 从右边看（左 = 前，右 = 后）</text>
+  <line x1="420" y1="800" x2="910" y2="800" stroke="#999" stroke-width="2"/>
+  <rect x="520" y="176" width="255" height="624" fill="#eef7ff" stroke="#5b8fc7" stroke-width="2"/>
+  <text x="530" y="200" fill="#5b8fc7" font-size="13">展示柜右侧面</text>
+  <!-- 线槽 3 段：y 方向 203..249 → x 723..769 -->
+  <rect x="723" y="176" width="46" height="208" fill="#e8553f" stroke="#a93226"/>
+  <rect x="723" y="384" width="46" height="208" fill="#e8553f" stroke="#a93226"/>
+  <rect x="723" y="592" width="46" height="208" fill="#e8553f" stroke="#a93226"/>
+  <rect x="723" y="378" width="46" height="12" fill="#a93226"/><rect x="723" y="586" width="46" height="12" fill="#a93226"/>
+  <!-- 顶部弯头（翻过顶板往里，从侧面看是个圆顶帽）-->
+  <path d="M719 176 L719 160 Q719 148 731 148 L761 148 Q773 148 773 160 L773 176 Z" fill="#c0392b"/>
+  <!-- 巴士（在线槽前面，半透明）-->
+  <rect x="520" y="640" width="200" height="150" rx="22" fill="#e8553f" opacity="0.45"/>
+  <circle cx="560" cy="796" r="8" fill="#333"/><circle cx="690" cy="796" r="8" fill="#333"/>
+  <text x="560" y="680" fill="#8e2c1f" font-size="13">巴士（车尾在右）</text>
+  <!-- 底座入口窗：朝巴士（左面）-->
+  <rect x="719" y="660" width="8" height="120" fill="#333"/>
+  <circle cx="700" cy="773" r="7" fill="#fff" stroke="#111" stroke-width="2"/>
+  <text x="600" y="765" fill="#8e2c1f" font-size="12">油箱盖</text>
+  <rect x="700" y="690" width="16" height="20" fill="#333"/>
+  <text x="600" y="705" fill="#8e2c1f" font-size="12">线缆出口</text>
+  <text x="780" y="280" fill="#222" font-size="13">上段 208</text>
+  <text x="780" y="488" fill="#222" font-size="13">中段 208</text>
+  <text x="780" y="600" fill="#a93226" font-size="12">10mm 套口插接</text>
+  <text x="780" y="640" fill="#222" font-size="13">底座 208</text>
+  <text x="780" y="680" fill="#222" font-size="13">朝巴士那面开入口窗</text>
+  <text x="780" y="698" fill="#222" font-size="13">（高约 120）：接线缆</text>
+  <text x="780" y="716" fill="#222" font-size="13">出口和油箱盖出来的</text>
+  <text x="780" y="734" fill="#222" font-size="13">两根水管</text>
+  <text x="780" y="160" fill="#222" font-size="13">顶部弯头：翻过顶板</text>
+  <text x="780" y="178" fill="#222" font-size="13">边，盖住 Ø50 穿线孔</text>
+  <text x="430" y="840" fill="#555" font-size="13">总高 624mm（和展示柜一样高）；底座落在桌面上承重，双面胶只管扶正</text>
+  <!-- ===== 视图 3：顶板俯视 ===== -->
+  <text x="930" y="110" font-weight="bold" fill="#222">③ 顶板（从上往下看）</text>
+  <rect x="940" y="140" width="320" height="320" fill="#e8d2b4" stroke="#a07a4f"/>
+  <text x="950" y="160" fill="#7a5a32" font-size="13">顶板 255×255（前 ↓）</text>
+  <!-- 后右角穿线孔 Ø50 → 中心 (220,220) 对应：x=940+220*1.25, y=140+(255-220)*1.25 -->
+  <circle cx="1215" cy="184" r="31" fill="#333"/>
+  <text x="1110" y="240" fill="#222" font-size="13">Ø50 穿线孔</text>
+  <text x="1110" y="256" fill="#222" font-size="13">（后右角）</text>
+  <!-- 排气扇 40×40 在 x195..235, y135..175 → svg x 1184..1234, y 240..290 -->
+  <rect x="1184" y="240" width="50" height="50" fill="#7fd1b9"/>
+  <text x="1080" y="300" fill="#2e7d6b" font-size="13">排气扇（往前挪 60mm）</text>
+  <!-- 线槽在右侧外 -->
+  <rect x="1260" y="148" width="32" height="58" fill="#e8553f"/>
+  <path d="M1260 160 L1240 160 L1240 200 L1260 200" fill="#c0392b" opacity="0.6"/>
+  <text x="1150" y="135" fill="#c0392b" font-size="13">竖线槽 + 弯头 →</text>
+  <text x="950" y="440" fill="#555" font-size="13">灯板铝板后右角切掉 35×35，线从孔下来贴着右后角走</text>
+
+  <!-- 制作要点 -->
+  <rect x="930" y="490" width="350" height="330" fill="#fafafa" stroke="#ddd"/>
+  <text x="950" y="518" font-weight="bold" fill="#222">打印和安装</text>
+  <text x="950" y="546" fill="#333" font-size="13">· PETG 番茄红（和巴士同色），壁 3 圈、填充 20%</text>
+  <text x="950" y="570" fill="#333" font-size="13">· U 槽背面朝下躺着打印，盖板平放打印</text>
+  <text x="950" y="594" fill="#333" font-size="13">· 分 3 段，每段约 210mm（打印床放得下）；</text>
+  <text x="962" y="612" fill="#333" font-size="13">段和段用 10mm 套口插接</text>
+  <text x="950" y="636" fill="#333" font-size="13">· 贴之前：亚克力擦酒精，VHB 胶带贴满背面，</text>
+  <text x="962" y="654" fill="#333" font-size="13">压 30 秒，24 小时后再放线</text>
+  <text x="950" y="678" fill="#333" font-size="13">· 先放管（隔筋后面），再放线，最后按上盖板</text>
+  <text x="950" y="702" fill="#333" font-size="13">· 冬天贴 XPS 时，右侧那块在线槽处开槽让开</text>
+  <text x="950" y="726" fill="#333" font-size="13">· 拆：盖板向右一拔就开，线和管都不用剪</text>
+  <text x="950" y="756" fill="#c0392b" font-size="13">尺寸按线的外径估算；线到货后用卡尺量一下，</text>
+  <text x="950" y="774" fill="#c0392b" font-size="13">改 cad/params.json 的 cable_channel，检查会</text>
+  <text x="950" y="792" fill="#c0392b" font-size="13">重新算槽够不够大</text>
+</svg>

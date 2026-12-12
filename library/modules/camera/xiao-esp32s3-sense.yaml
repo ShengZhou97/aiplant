@@ -25,6 +25,7 @@ software:
   driver_source: https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/
   notes: []
 sourcing:
+  - { platform: tmall, shop: "鲸伟速旗舰店", url: "https://detail.tmall.com/item.htm?id=1096957927952", variant: "114993115（OV5640 CAMERA XIAO ESP32S3 SENSE）——商品图只有 OV5640 摄像头模块 + 散热片，不含开发板（AI 2026-12-10 看规格图）；同链接 113991115 整套标 ¥999、等于不卖", price_cny: 150, price_type: quoted, date: "2026-12-10", checked_by: ai }
   - { platform: Seeed 官方商店, url: "https://www.seeedstudio.com/XIAO-ESP32S3-Sense-p-5639.html", variant: "USD 18.90（不是人民币，国内价格待人核对）", price_cny: null, price_type: quoted, date: "2026-12-08", checked_by: ai }
 known_issues:
   - issue: 连续拍视频 1 小时，不带散热片背面到 63.6°C，带散热片 53.5°C。本项目 10 分钟拍一张，其余时间睡眠，发热小得多——第 10 步实测

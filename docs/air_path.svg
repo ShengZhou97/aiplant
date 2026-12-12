@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 820" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="15">
+  <defs>
+    <g id="qd">
+      <rect x="-16" y="-8" width="16" height="16" rx="3" fill="#1e88e5"/>
+      <rect x="0" y="-6" width="16" height="12" rx="3" fill="#ffffff" stroke="#1e88e5" stroke-width="2"/>
+    </g>
+    <!-- 止回阀：两头宝塔，中间箭头 -->
+    <g id="cv">
+      <rect x="-14" y="-7" width="28" height="14" rx="4" fill="#ffffff" stroke="#e53935" stroke-width="2"/>
+      <polygon points="-6,-4 6,0 -6,4" fill="#e53935"/>
+    </g>
+    <!-- 宝塔直通 -->
+    <g id="barb">
+      <polygon points="-12,-5 -4,-3 -4,3 -12,5" fill="#bdbdbd" stroke="#757575"/>
+      <rect x="-4" y="-4" width="8" height="8" fill="#9e9e9e"/>
+      <polygon points="12,-5 4,-3 4,3 12,5" fill="#bdbdbd" stroke="#757575"/>
+    </g>
+  </defs>
+  <rect width="1300" height="820" fill="#ffffff"/>
+  <text x="30" y="38" font-size="24" font-weight="bold" fill="#222">桌面番茄 · 气路（从正面看，不按比例）</text>
+  <text x="30" y="64" fill="#666">两条透明食品级硅胶管 4×6mm：<tspan fill="#1565c0">蓝 = 增氧（气泵 → 气石）</tspan>，<tspan fill="#ef6c00">橙 = 吹气（你的呼气 → 箱内）</tspan>。图上颜色只为区分，实物都是透明管</text>
+
+  <line x1="20" y1="760" x2="1280" y2="760" stroke="#999" stroke-width="2"/>
+
+  <!-- 展示柜 -->
+  <rect x="60" y="150" width="400" height="610" fill="#eef7ff" stroke="#5b8fc7" stroke-width="3"/>
+  <rect x="60" y="150" width="400" height="20" fill="#c9a27a"/>
+  <rect x="60" y="740" width="400" height="20" fill="#c9a27a"/>
+  <text x="70" y="192" fill="#5b8fc7">展示柜</text>
+  <rect x="400" y="150" width="30" height="20" fill="#333"/>
+  <text x="300" y="140" fill="#333">顶板 Ø50 穿线孔</text>
+  <polygon points="120,440 400,440 385,732 135,732" fill="#c0392b" opacity="0.85"/>
+  <rect x="115" y="432" width="290" height="8" fill="#222"/>
+  <rect x="129" y="530" width="262" height="202" fill="#3a8fd9" opacity="0.55"/>
+  <text x="150" y="476" fill="#fff" font-weight="bold">水箱</text>
+  <!-- 气石 + 气泡 -->
+  <rect x="300" y="712" width="40" height="16" rx="6" fill="#cfcfcf" stroke="#888"/>
+  <circle cx="312" cy="690" r="4" fill="#fff"/><circle cx="326" cy="660" r="5" fill="#fff"/><circle cx="316" cy="620" r="4" fill="#fff"/><circle cx="330" cy="585" r="5" fill="#fff"/><circle cx="318" cy="550" r="4" fill="#fff"/>
+  <text x="250" y="705" fill="#fff" font-size="13">气石</text>
+  <!-- 循环风扇 -->
+  <rect x="75" y="380" width="22" height="40" fill="#7fd1b9"/>
+  <text x="102" y="372" fill="#2e7d6b" font-size="13">循环风扇（后左低处）</text>
+
+  <!-- 增氧管（蓝）：箱内 -->
+  <g stroke-linecap="round" fill="none">
+    <path d="M330 712 L330 432" stroke="#1565c0" stroke-width="6"/>
+    <path d="M330 384 L330 330 L410 300 L410 170" stroke="#1565c0" stroke-width="6"/>
+    <path d="M330 432 L330 400" stroke="#1565c0" stroke-width="6"/>
+  </g>
+  <use href="#qd" x="330" y="392" transform="rotate(90 330 392)"/>
+  <text x="200" y="400" fill="#1565c0" font-size="13">快拆接头</text>
+  <text x="200" y="416" fill="#1565c0" font-size="13">（端水箱前拔开）</text>
+  <text x="338" y="455" fill="#fff" font-size="12">Ø6 孔</text>
+
+  <!-- 吹气管（橙）：箱内，到风扇进风口旁 -->
+  <path d="M422 170 L422 250 L110 250 L110 395" stroke="#ef6c00" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <text x="150" y="240" fill="#ef6c00" font-size="13">呼气出口在循环风扇进风口旁，吹散到全箱</text>
+
+  <!-- 出顶板到竖线槽 -->
+  <path d="M410 170 L410 120 L486 120 L486 640" stroke="#1565c0" stroke-width="6" fill="none"/>
+  <path d="M422 170 L422 130 L496 130 L496 650" stroke="#ef6c00" stroke-width="6" fill="none"/>
+  <rect x="478" y="150" width="28" height="610" fill="#e8553f" opacity="0.3"/>
+  <text x="512" y="470" fill="#c0392b">竖线槽</text>
+
+  <!-- 番茄巴士（侧视：左车尾、右车头）-->
+  <rect x="520" y="520" width="420" height="230" rx="30" fill="#e8553f"/>
+  <circle cx="600" cy="760" r="14" fill="#333"/><circle cx="860" cy="760" r="14" fill="#333"/>
+  <text x="560" y="742" fill="#fff" font-weight="bold" font-size="13">番茄巴士（侧面看：左车尾，右车头）</text>
+  <rect x="524" y="600" width="18" height="70" fill="#333"/>
+  <text x="530" y="592" fill="#fff" font-size="12">线缆出口</text>
+
+  <!-- 气泵 + 止回阀（蓝）-->
+  <rect x="780" y="680" width="110" height="50" rx="6" fill="#6c757d"/>
+  <text x="792" y="710" fill="#fff">气泵 12V</text>
+  <path d="M486 640 L540 640 L540 700 L640 700" stroke="#1565c0" stroke-width="6" fill="none"/>
+  <path d="M668 700 L780 700" stroke="#1565c0" stroke-width="6" fill="none"/>
+  <use href="#cv" x="654" y="700" transform="rotate(180 654 700)"/>
+  <text x="600" y="722" fill="#fff" font-size="13">止回阀（箭头朝水箱）</text>
+
+  <!-- 吹气：吹嘴 → 止回阀 → 计泡器 → 过滤棉 → 出去 -->
+  <rect x="940" y="600" width="26" height="22" fill="#ff9f43"/>
+  <text x="975" y="606" fill="#ef6c00" font-size="13">吹嘴（车头格栅中间 Ø8，</text>
+  <text x="975" y="624" fill="#ef6c00" font-size="13">3D 打印，带 4mm 宝塔）</text>
+  <path d="M940 611 L905 611" stroke="#ef6c00" stroke-width="6"/>
+  <use href="#cv" x="891" y="611" transform="rotate(180 891 611)"/>
+  <!-- 计泡器（小图）：右上进、左上出 -->
+  <rect x="772" y="580" width="40" height="90" rx="8" fill="#e3f2fd" stroke="#555" stroke-width="2"/>
+  <rect x="776" y="652" width="32" height="14" fill="#90caf9"/>
+  <path d="M877 611 L850 611 L850 548 L804 548 L804 580" stroke="#ef6c00" stroke-width="6" fill="none"/>
+  <rect x="772" y="566" width="16" height="12" fill="#fff59d" stroke="#999"/>
+  <path d="M780 566 L780 535 L660 535 L660 650 L496 650" stroke="#ef6c00" stroke-width="6" fill="none"/>
+  <text x="690" y="600" fill="#fff" font-size="13">计泡器</text>
+  <text x="680" y="616" fill="#fff" font-size="13">（冷凝瓶）</text>
+  <!-- 计泡器放大 -->
+  <rect x="980" y="90" width="290" height="440" fill="#fafafa" stroke="#ddd"/>
+  <text x="1000" y="118" font-weight="bold" fill="#222">计泡器（示意，实物各家不同）</text>
+  <rect x="1060" y="170" width="80" height="220" rx="14" fill="#e3f2fd" stroke="#555" stroke-width="3"/>
+  <!-- 右上进：内管伸到瓶底；左上出：过滤棉 -->
+  <path d="M1120 150 L1120 360" stroke="#888" stroke-width="5" fill="none"/>
+  <rect x="1064" y="350" width="72" height="36" fill="#90caf9"/>
+  <path d="M1250 150 L1120 150 L1120 170" stroke="#ef6c00" stroke-width="6" fill="none"/>
+  <path d="M1080 170 L1080 140 L1000 140" stroke="#ef6c00" stroke-width="6" fill="none"/>
+  <rect x="1030" y="130" width="22" height="20" fill="#fff59d" stroke="#999"/>
+  <text x="1232" y="138" fill="#ef6c00" font-size="13">进</text>
+  <text x="985" y="160" fill="#ef6c00" font-size="13">出</text>
+  <text x="1016" y="166" fill="#8d6e00" font-size="12">过滤棉</text>
+  <text x="1130" y="260" fill="#666" font-size="12">内管</text>
+  <text x="1000" y="420" fill="#333" font-size="13">· 竖着装，两头都是 4mm 宝塔</text>
+  <text x="1000" y="440" fill="#333" font-size="13">· 呼气里的水汽在瓶里凝成水，</text>
+  <text x="1000" y="458" fill="#333" font-size="13">  积在瓶底（浅蓝），不进箱子</text>
+  <text x="1000" y="478" fill="#333" font-size="13">· 进 / 出按商品上的箭头或标记装</text>
+  <text x="1000" y="498" fill="#333" font-size="13">· 打开车顶，拔下来倒掉积水</text>
+  <text x="1000" y="518" fill="#333" font-size="13">· 出口塞一小块水族过滤棉</text>
+
+  <!-- 接头图例 -->
+  <rect x="540" y="90" width="420" height="260" fill="#fafafa" stroke="#ddd"/>
+  <text x="560" y="118" font-weight="bold" fill="#222">图上的接头（都是 4mm）</text>
+  <use href="#cv" x="580" y="150"/>
+  <text x="605" y="155" fill="#222">止回阀 ×2（已买 10 个）：只让气往</text>
+  <text x="605" y="175" fill="#222">箭头方向走</text>
+  <text x="605" y="198" fill="#555" font-size="13">增氧：泵停时水不会倒流进气泵</text>
+  <text x="605" y="216" fill="#555" font-size="13">吹气：箱里的空气不会从吹嘴倒出来</text>
+  <use href="#qd" x="580" y="250"/>
+  <text x="605" y="255" fill="#222">快拆接头 1 对：增氧管在水箱盖上方，</text>
+  <text x="605" y="275" fill="#222">端水箱前拔开（吹气管不进水箱，不用）</text>
+  <path d="M560 310 L600 310" stroke="#1565c0" stroke-width="6"/>
+  <text x="605" y="315" fill="#222">透明食品级硅胶管 4×6：增氧约 1.6m，</text>
+  <text x="605" y="335" fill="#222">吹气约 1.6m，加余量买 5m（已加购物车）</text>
+</svg>

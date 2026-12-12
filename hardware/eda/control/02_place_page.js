@@ -31,7 +31,7 @@ for (const c of P.parts) {
   }
 }
 if (mismatch.length) throw new Error('引脚位置和版面不一致：' + mismatch.slice(0, 10).join('；'));
-for (const w of P.wires) {
+for (const w of (DATA.skipWires ? [] : P.wires)) {   // 云端工程：导线改由 05_canvas_wires.js 在画布上画（源数据导线存不到云端）
   // 源数据接口按网络名把导线连起来（不按端点重合），所以每段导线都要带网络名；显示出来的名字在 03_check.js 里隐藏
   ok(await eda.sch_SourcePrimitiveWire.add({ ...id, line: w.pts, net: w.net }), `wire ${w.net}`);
 }

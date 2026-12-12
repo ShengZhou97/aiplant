@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 760" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="15">
+  <rect width="1300" height="760" fill="#fff"/>
+  <text x="30" y="38" font-size="24" font-weight="bold" fill="#222">定植杯、育苗海绵、吸水绳（剖面，1mm = 2.5px）</text>
+  <text x="30" y="64" fill="#666">高度从水箱底量起：盖子上表面 200，满水液面约 137，低水位报警约 60。小苗的根还够不到水时，靠吸水绳把营养液吸上来</text>
+
+  <!-- 坐标：z(mm) → y = 700 - 2.5*z ；水箱底 z=0 在 y=700 -->
+  <!-- 水箱壁 -->
+  <rect x="60" y="200" width="10" height="500" fill="#c0392b"/>
+  <rect x="740" y="200" width="10" height="500" fill="#c0392b"/>
+  <rect x="60" y="700" width="690" height="10" fill="#c0392b"/>
+  <!-- 液面 137 → y=357.5 -->
+  <rect x="70" y="357" width="670" height="343" fill="#3a8fd9" opacity="0.4"/>
+  <line x1="70" y1="357" x2="740" y2="357" stroke="#1565c0" stroke-width="2"/>
+  <text x="630" y="377" fill="#1565c0">满水液面 ≈ 137</text>
+  <!-- 低水位 60 → y=550 -->
+  <line x1="70" y1="550" x2="740" y2="550" stroke="#b8860b" stroke-width="2" stroke-dasharray="8 6"/>
+  <text x="590" y="570" fill="#b8860b">低水位报警 ≈ 60</text>
+  <!-- 盖子 z 198.9..200 → y 200..202.75，画厚一点 -->
+  <rect x="55" y="196" width="700" height="6" fill="#222"/>
+  <text x="680" y="230" fill="#222" font-size="13">盖子 200</text>
+
+  <!-- 定植杯：杯沿 z 200..203，外径 ~65 → 162px；孔 51 → 127.5px；杯身口 ~50 到底 ~38，高 50 → 125px -->
+  <g transform="translate(260 0)">
+    <rect x="-81" y="188" width="162" height="8" rx="2" fill="#333"/>
+    <polygon points="-62,196 62,196 47,325 -47,325" fill="#444" opacity="0.9"/>
+    <!-- 开槽 -->
+    <g stroke="#3a8fd9" stroke-width="5" opacity="0.8">
+      <line x1="-40" y1="215" x2="-34" y2="310"/><line x1="-14" y1="215" x2="-12" y2="315"/><line x1="14" y1="215" x2="12" y2="315"/><line x1="40" y1="215" x2="34" y2="310"/>
+    </g>
+    <!-- 陶粒 -->
+    <g fill="#b5651d">
+      <circle cx="-48" cy="208" r="8"/><circle cx="-30" cy="206" r="8"/><circle cx="30" cy="206" r="8"/><circle cx="48" cy="208" r="8"/>
+      <circle cx="-42" cy="226" r="8"/><circle cx="42" cy="226" r="8"/><circle cx="-38" cy="246" r="8"/><circle cx="38" cy="246" r="8"/>
+      <circle cx="-36" cy="268" r="8"/><circle cx="36" cy="268" r="8"/><circle cx="-34" cy="290" r="8"/><circle cx="34" cy="290" r="8"/>
+      <circle cx="-14" cy="206" r="8"/><circle cx="14" cy="206" r="8"/>
+    </g>
+    <!-- 育苗海绵 25mm → 62.5px，放在杯底 z 150..175 → y 262.5..325 -->
+    <rect x="-31" y="262" width="62" height="62" fill="#f4e04d" stroke="#b39b00"/>
+    <line x1="0" y1="262" x2="0" y2="285" stroke="#b39b00" stroke-width="2"/>
+    <!-- 苗 -->
+    <path d="M0 262 L0 120 M0 170 C-30 150 -50 150 -70 160 M0 140 C30 120 50 120 70 130" stroke="#4caf50" stroke-width="6" fill="none"/>
+    <!-- 根 -->
+    <path d="M0 320 C-8 340 -4 360 -12 380 M6 322 C12 345 8 370 16 395" stroke="#f5f5dc" stroke-width="3" fill="none"/>
+    <!-- 吸水绳：从海绵中心穿出杯底，垂到 z≈90 → y=475 -->
+    <path d="M-4 290 L-4 325 L-6 400 L-2 475" stroke="#ffffff" stroke-width="10" fill="none"/>
+    <path d="M-4 290 L-4 325 L-6 400 L-2 475" stroke="#999" stroke-width="10" fill="none" stroke-dasharray="3 3"/>
+  </g>
+  <text x="40" y="100" fill="#222" font-weight="bold">定植杯 2 寸（盖子正中）</text>
+  <text x="40" y="120" fill="#555" font-size="13">45 号杯：杯沿 60 卡在 Ø51 孔上；杯底离满水液面约 8mm</text>
+  
+  <text x="345" y="240" fill="#b5651d" font-size="13">陶粒 4–8mm：填满海绵四周，</text><text x="345" y="258" fill="#b5651d" font-size="13">挡光、扶苗</text>
+  <text x="345" y="296" fill="#8d7a00" font-size="13">育苗海绵 2.5cm 方块</text><text x="345" y="314" fill="#8d7a00" font-size="13">（种子在十字口里）</text>
+  <text x="360" y="440" fill="#555" font-size="13">吸水绳 Ø5：从海绵中心穿过、从杯底垂下，</text>
+  <text x="360" y="458" fill="#555" font-size="13">下端到约 90（比满水液面低约 45mm），</text>
+  <text x="360" y="476" fill="#555" font-size="13">液面降一点也还泡在水里</text>
+  <line x1="275" y1="460" x2="355" y2="450" stroke="#bbb"/>
+
+  <!-- 育苗孔：Ø30，3D 打印托杯，放一块 2.5cm 海绵 -->
+  <g transform="translate(600 0)">
+    <rect x="-50" y="190" width="100" height="6" rx="2" fill="#2e7d32"/>
+    <rect x="-36" y="196" width="72" height="75" fill="#2e7d32" opacity="0.85"/>
+    <rect x="-31" y="200" width="62" height="62" fill="#f4e04d" stroke="#b39b00"/>
+    <path d="M0 200 L0 140 M0 160 C-20 150 -30 150 -40 156 M0 150 C20 140 30 140 40 146" stroke="#4caf50" stroke-width="4" fill="none"/>
+    <path d="M0 240 L0 271 L-2 340 L2 430" stroke="#999" stroke-width="10" fill="none" stroke-dasharray="3 3"/>
+  </g>
+  <text x="580" y="100" fill="#222" font-weight="bold">育苗孔 Ø35（备用苗 / 扦插）</text>
+  <text x="660" y="140" fill="#555" font-size="13">小育苗盆（绿）：</text><text x="660" y="158" fill="#555" font-size="13">杯沿 45 压在盖上，</text>
+  <text x="660" y="176" fill="#555" font-size="13">内径 31.5 夹住海绵</text>
+
+  <!-- 右侧：指标总表 -->
+  <rect x="930" y="90" width="350" height="640" fill="#fafafa" stroke="#ddd"/>
+  <text x="950" y="118" font-weight="bold" fill="#222">买什么、多少</text>
+  <text x="950" y="148" fill="#222" font-weight="bold" font-size="14">① 定植杯 黑色 45 号 × 10</text>
+  <text x="962" y="170" fill="#555" font-size="13">顶内径 43.5、杯沿外径 60、底宽 38、</text>
+  <text x="962" y="188" fill="#555" font-size="13">高 55；盖子开 Ø51 孔（杯沿每边压 4.5）</text>
+  <text x="962" y="206" fill="#555" font-size="13">侧面、底部都开槽</text>
+  <text x="950" y="240" fill="#222" font-weight="bold" font-size="14">② 育苗海绵 2.5cm × 1 板</text>
+  <text x="962" y="262" fill="#555" font-size="13">2.5×2.5×2.5cm 方块，带十字口，</text>
+  <text x="962" y="280" fill="#555" font-size="13">一板 96–100 格；无味、吸水快</text>
+  <text x="950" y="314" fill="#222" font-weight="bold" font-size="14">③ 吸水绳 Ø5 × 1m</text>
+  <text x="962" y="336" fill="#555" font-size="13">尼龙或涤纶编织，白色不染色；</text>
+  <text x="962" y="354" fill="#555" font-size="13">不用棉绳（泡久会烂、发霉）</text>
+  <text x="962" y="372" fill="#555" font-size="13">每杯剪约 15cm，用前清水洗</text>
+  <text x="950" y="406" fill="#222" font-weight="bold" font-size="14">④ 陶粒 4–8mm × 1 小袋</text>
+  <text x="962" y="428" fill="#555" font-size="13">一杯约 80mL，买最小包（0.5–1L）；</text>
+  <text x="962" y="446" fill="#555" font-size="13">用前泡水、洗到不出红汤</text>
+  <text x="950" y="480" fill="#222" font-weight="bold" font-size="14">⑤ 小育苗盆 × 3</text>
+  <text x="962" y="502" fill="#555" font-size="13">内径 31.5、杯沿 45、高 45；盖子开 Ø35</text>
+  <text x="950" y="540" fill="#c0392b" font-size="13">到货先量定植杯杯沿外径和杯身最大径：</text>
+  <text x="950" y="558" fill="#c0392b" font-size="13">杯身能穿过 Ø51 孔、杯沿卡住孔，才行</text>
+  <text x="950" y="592" fill="#555" font-size="13">小苗期（约 2–3 周）靠吸水绳；根长到</text>
+  <text x="950" y="610" fill="#555" font-size="13">营养液里以后，吸水绳可以剪掉</text>
+  <text x="950" y="644" fill="#555" font-size="13">气石的气泡也会溅到杯底，帮小苗保湿</text>
+</svg>

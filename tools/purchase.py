@@ -67,13 +67,29 @@ def check(items, board) -> list[str]:
     return errors
 
 
-def render_csv(board) -> str:
+EDA_BOM = ROOT / "hardware" / "eda" / "control" / "results" / "bom.csv"
+
+
+def eda_designators() -> dict[str, str]:
+    """嘉立创EDA 导出的 BOM（制表符分隔）：立创编号 → 板上真实位号，和原理图 / PCB 一致"""
+    if not EDA_BOM.exists():
+        return {}
+    rows = csv.DictReader(io.StringIO(EDA_BOM.read_text(encoding="utf-8-sig")), delimiter="\t")
+    return {r["Supplier Part"]: r["Designator"] for r in rows}
+
+
+def render_csv(board, items=()) -> str:
     buf = io.StringIO()
     w = csv.writer(buf, lineterminator="\n")
     w.writerow(["Comment", "Designator", "Footprint", "LCSC Part #", "Quantity"])
+    real = eda_designators()
     for p, d in zip(board, designators(board)):
-        if p.get("lcsc"):
-            w.writerow([p["value"], d, p["package"], p["lcsc"], p["qty"]])
+        d = real.get(p.get("buy_lcsc") or p.get("lcsc"), d)
+        if p.get("lcsc"):   # buy_lcsc：图纸里的编号缺货时，下单换成同规格同封装的替代（图纸不用改）
+            w.writerow([p["value"], d, p["package"], p.get("buy_lcsc") or p["lcsc"], p["qty"]])
+    for i in items:          # 板外、在立创买的东西（有编号、不是待选的）
+        if i["buy"] == "jlc" and i.get("lcsc") and i.get("status") != "todo":
+            w.writerow([i["name"], "板外", "", i["lcsc"], i.get("order_qty", i["qty"])])
     return buf.getvalue()
 
 
@@ -86,8 +102,12 @@ def render_md(items, board, lib) -> str:
           "PCB 画好后在嘉立创打样（不贴片）；元件用 [purchase/lcsc-bom.csv](purchase/lcsc-bom.csv) 上传立创商城下单。"
           "全部是电烙铁能焊的封装（电阻电容 0805）。", "",
           "| 位号 | 器件 | 封装 | 立创编号 | 数量 | 用途 |", "|---|---|---|---|---|---|"]
+    real = eda_designators()
     for p, d in zip(board, designators(board)):
+        d = real.get(p.get("buy_lcsc") or p.get("lcsc"), d)
         lc = p["lcsc"] or ("人已有" if p.get("have") else "**待选**")
+        if p.get("buy_lcsc"):
+            lc = f"{p['buy_lcsc']}（图纸是 {p['lcsc']}，缺货换同规格）"
         cls = {"basic": "（基础库）", "extended": "（扩展库）"}.get(p.get("class"), "")
         L.append(f"| {d} | {p['value']} | {p['package']} | {lc}{cls} | {p['qty']} | {p['why']} |")
     todo = [p["value"] for p in board if not p["lcsc"] and not p.get("have")]
@@ -120,7 +140,7 @@ def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     items, board, lib = load()
     errors = check(items, board)
-    md, cs = render_md(items, board, lib), render_csv(board)
+    md, cs = render_md(items, board, lib), render_csv(board, items)
     if "--check" in sys.argv:
         for path, text in ((DOC, md), (CSV, cs)):
             if not path.exists() or path.read_text(encoding="utf-8") != text:

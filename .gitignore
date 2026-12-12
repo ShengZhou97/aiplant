@@ -17,3 +17,21 @@ __pycache__/
 .idea/
 Thumbs.db
 .DS_Store
+
+# 厂家数据手册、商品截图：只在本机给 AI 读，不提交（见 library/datasheets/README.md）
+library/datasheets/**
+!library/datasheets/README.md
+
+# 3D 打印零件的 STL / STEP 由脚本生成
+cad/out/float_hanger/*.stl
+cad/out/float_hanger/*.step
+# 小鸟、巴士的 STL / STEP / 网页预览由 cad/parts 脚本生成（预览内嵌网格，几十 MB）
+cad/out/bird/*.stl
+cad/out/bird/*.step
+cad/out/bus/*.stl
+cad/out/bus/*.step
+
+# 采购时下载的厂家数据手册：只在本机看，不提交（版权归厂家）
+docs/purchase/datasheet/
+cad/out/bird/render.html
+cad/out/bus/render.html

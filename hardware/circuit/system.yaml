@@ -7,13 +7,13 @@
 # status: draft = 草案（型号待第 4 步确认）；check = 参数需要查证
 
 board:
-  mcu: { module: esp32-s3-devkitc-1, status: chosen, note: "开发板直接插在控制板上（嘉立创EDA 库 C20541519 有整板封装），不自己画 ESP32 电路。买 v1.1 版（N16R8）：板载 RGB 灯在 GPIO38，本项目把 38 留给它当状态灯；v1.0 的灯在 GPIO48，会和屏幕 RST 冲突" }
+  mcu: { module: esp32-s3-devkitc-1, status: chosen, note: "开发板插在控制板两条 1×22 排母上（2026-12-10 改版：买 zave 兼容板 N16R8，两排中心距 25.4mm，引脚顺序同官方 DevKitC-1）。板载灯可能在 GPIO38 或 48（兼容板未核实）：38 不外接；48 只接漏水电源开关的栅极（静态电平，不会让 WS2812 灯乱亮）" }
   io_expander: { module: pcf8574, bus: I2C1, address: "0x20", note: "焊在控制板上（嘉立创 C2652271）。上电所有 IO 为高，所以只做输入，不控制任何负载" }
   supply:
-    input: { voltage: 12V, source: "外置 12V 8A 电源适配器（箱外）", fuse: 8A, connector: "螺丝端子 KF301-5.0-2P（嘉立创 C474881，标称 17A）；不用 5.5×2.5 圆口（查不到能过 5A 以上的资料）" }
+    input: { voltage: 12V, source: "明纬 LRS-100-12 开关电源（12V 8.5A 102W；2026-12-12 改：装在番茄巴士车尾的阻燃隔仓里，品字插座带开关和保险丝，装在车尾）", fuse: 8A, connector: "螺丝端子 KF301-5.0-2P（嘉立创 C474881，标称 17A）；不用 5.5×2.5 圆口（查不到能过 5A 以上的资料）" }
     rails:
       - { name: 12V, used_by: [LED 灯板, 加热垫, 暖风 PTC, 循环风扇, 排气风扇, 气泵, 蠕动泵] }
-      - { name: 5V,  from: "12V→5V 降压模块（pololu-d24v22f5，约 2.5A）", used_by: [ESP32 开发板 5V 输入, CO₂ 传感器 MH-Z19C, 振动马达, 摄像头 XIAO ESP32S3 Sense（峰值约 0.35A）] }
+      - { name: 5V,  from: "板上降压 LM2596S-5.0（立创 C194349，最大 3A；33µH 电感 + SS34 肖特基；2026-12-10 改版做到板上）", used_by: [ESP32 开发板 5V 输入, CO₂ 传感器 MH-Z19C, 振动马达, 有源蜂鸣器, 摄像头 微雪 ESP32-S3-CAM-OV5640（Type-C 供电）] }
       - { name: 3V3, from: "ESP32 开发板板载稳压", used_by: [温湿度传感器 ×2, TVOC, 水温探头, IO 扩展 PCF8574, 屏幕（3.3V 供电，逻辑电平才是 3.3V）, 浮球和漏水的上拉] }
 
 # 引脚分配原则（ESP32-S3）：
@@ -26,51 +26,51 @@ pins:
   # ---- 传感器 ----
   - { gpio: 8,  net: I2C0_SDA,   to: "箱内温湿度传感器 SDA", note: "箱内 I²C 总线" }
   - { gpio: 9,  net: I2C0_SCL,   to: "箱内温湿度传感器 SCL" }
-  - { gpio: 10, net: I2C1_SDA,   to: "箱外温湿度 SDA + TVOC SDA + IO 扩展 SDA", note: "控制盒这边的 I²C 总线：AHT20 0x38、SGP40 0x59、PCF8574 0x20，互不冲突（模块库已核实）" }
+  - { gpio: 10, net: I2C1_SDA,   to: "箱外温湿度 SDA + TVOC SDA + IO 扩展 SDA", note: "控制盒这边的 I²C 总线：AHT30 0x38、SGP41 0x59、PCF8574 0x20，互不冲突（模块库已核实）" }
   - { gpio: 11, net: I2C1_SCL,   to: "箱外温湿度 SCL + TVOC SCL + IO 扩展 SCL" }
   - { gpio: 17, net: CO2_RX,     to: "CO₂ 传感器 MH-Z19C RX", note: "UART1 发送；MH-Z19C 串口是 3.3V 电平（模块库已核实）。固件里关掉自动校准（ABC）" }
   - { gpio: 18, net: CO2_TX,     to: "CO₂ 传感器 TX", note: "UART1 接收" }
   - { gpio: 21, net: WATER_TEMP, to: "DS18B20 数据线", note: "单总线，4.7kΩ 上拉到 3V3" }
-  - { gpio: 38, net: STATUS_LED, to: "开发板 v1.1 板载 RGB 灯（不外接）", note: "第 5 步：低水位浮球移到 IO 扩展，38 留给板载灯当状态灯（绿 = 正常，红 = 报警）" }
+  - { gpio: 38, net: STATUS_LED, to: "不接（买的 YD-ESP32-S3 板上 38 没接灯）", note: "2026-12-12 看 YD-ESP32-S3 原理图 V1.4：板载 WS2812 接 GPIO48（经 0Ω 电阻“RGB”），38 什么都没接。状态改由屏幕和蜂鸣器显示；38 空着备用" }
   - { gpio: 19, net: WATER_HIGH, to: "泵 MOSFET 栅极节点（经 100kΩ）", note: "第 5 步：读栅极节点间接读高水位浮球——PUMP_EN 为高但栅极为低 = 浮球断开 = 水满。用 19 不用 20：GPIO20 复位时带 USB 上拉，会经电阻把栅极拉高，开机时泵可能自己转" }
   - { gpio: 20, net: PUMP_DIR,   to: "方向开关第 4 组触点（接地 = 补水档）", note: "只作输入，内部上拉；复位时的 USB 上拉对开关输入无害" }
-  - { gpio: 39, net: FAN_CIRC_TACH, to: "循环风扇转速线", note: "第 5 步：PTC 联锁用（风扇不转就关 PTC），要数脉冲，所以用原生 GPIO（PCNT）；转速线是否开漏待核实，按开漏加 10kΩ 上拉到 3V3", status: check }
+  - { gpio: 39, net: FAN_CIRC_TACH, to: "循环风扇转速线（经肖特基 1N5819W）", note: "PTC 联锁用（风扇不转就关 PTC），要数脉冲，所以用原生 GPIO（PCNT）。4 线风扇转速线按标准是开漏、每转 2 个脉冲（TL-B4010W 到货用示波器或计数核对）；10kΩ 上拉到 3V3，串肖特基（风扇侧电压进不来）" }
   - { gpio: 4,  net: TOUCH,      to: "营养液中的触摸电极", note: "电容触摸引脚；导线尽量短，并与其他线分开走" }
   # ---- 执行器（均经 MOS 驱动，低边开关）----
-  - { gpio: 5,  net: LED_PWM,    to: "LED 灯板 MOS 驱动", note: "PWM 调光；灯板是否支持 PWM 调光取决于第 4 步选型", status: check }
+  - { gpio: 5,  net: LED_PWM,    to: "LED 灯板 MOS 驱动", note: "PWM 调光；选的 D18115 是 12V 恒压灯板（灯珠 + 串联电阻），MOS 低边 PWM 能调光；2A 走 AO3400A（到货量灯板电流）", status: check }
   - { gpio: 6,  net: HEATER_EN,  to: "加热垫驱动（UCC27517A + AOD4184A）", note: "只管根温（营养液）；PWM 比例加热（低频）" }
-  - { gpio: 2,  net: PUMP_EN,    to: "蠕动泵 MOSFET 栅极（经方向开关第 3 组触点和高水位浮球）", note: "见下面 pump_interlock" }
+  - { gpio: 2,  net: PUMP_EN,    to: "蠕动泵驱动芯片输入（经方向开关第 3 组触点和高水位浮球）", note: "见下面 pump_interlock；2026-12-10 改版：泵约 2A，改用 UCC27517A + AOD4184A，SS34 续流" }
   - { gpio: 1,  net: PTC_EN,     to: "暖风 PTC 驱动", note: "PTC 启动冲击约 8A：驱动方案见 ptc_driver；固件软启动（PWM 占空比 2 秒内从 0 升到 100%）。固件联锁：循环风扇不转就关 PTC" }
-  - { gpio: 7,  net: FAN_CIRC,   to: "循环风扇 MOS 驱动", note: "PWM 调速" }
-  - { gpio: 15, net: FAN_EXH,    to: "排气风扇 MOS 驱动" }
-  - { gpio: 16, net: AIR_PUMP,   to: "气泵 MOS 驱动", note: "气泵的电压（5V / 12V）待第 4 步确定", status: check }
+  - { gpio: 7,  net: FAN_CIRC,   to: "循环风扇 PWM 线（经 AO3400A 开漏）", note: "2026-12-10 改版：4 线 PWM 风扇（人选利民 TL-B4010W），12V 和地常通，只开漏拉 PWM 线；25kHz，**反相**：GPIO 高 = PWM 拉低 = 停转（PWM 0% 是否停转按 TL-B4010W 到货实测；原 Noctua 官方 0% 即 0 rpm）；复位时 MOS 关，风扇被自己拉高 = 全速（安全）" }
+  - { gpio: 15, net: FAN_EXH,    to: "排气风扇 PWM 线（经 AO3400A 开漏）", note: "同上，反相" }
+  - { gpio: 16, net: AIR_PUMP,   to: "气泵 MOS 驱动", note: "选的海漫车载增氧泵是 12V（客服说约 1W），接 J19 螺丝端子", status: check }
   - { gpio: 12, net: VIBRATE,    to: "振动马达驱动（5V）" }
-  - { gpio: 13, net: BUZZER,     to: "蜂鸣器", note: "漏水、缺水、超温报警" }
-  # ---- 2.4 寸 SPI 彩屏 240×320（waveshare-2in4-lcd，ILI9341，竖装）----
+  - { gpio: 13, net: BUZZER,     to: "蜂鸣器", note: "漏水、缺水、超温报警（2026-12-11 人定保留：报警不依赖网络和摄像头板）" }
+  # ---- 2.4 寸 SPI 彩屏 240×320（gmt024-st7789，金逸晨，ST7789，竖装）----
   - { gpio: 40, net: DISP_SCK,   to: "屏幕 SCK" }
   - { gpio: 41, net: DISP_MOSI,  to: "屏幕 MOSI / SDA" }
   - { gpio: 42, net: DISP_CS,    to: "屏幕 CS" }
   - { gpio: 47, net: DISP_DC,    to: "屏幕 DC" }
-  - { gpio: 48, net: DISP_RST,   to: "屏幕 RST", note: "开发板 v1.1 的 GPIO48 没有接灯（v1.0 才接），所以必须买 v1.1" }
+  - { gpio: 48, net: LEAK_PWR_N, to: "漏水模块电源 P-MOS（AO3401A）栅极", note: "2026-12-10 改版：拉低 = 模块通电，只在读数时开（检测板一直通直流会电解腐蚀）；栅极 10kΩ 上拉，复位时关。屏幕 RST 改为上电 RC 复位后 GPIO48 空出来给它。2026-12-12：YD 板上 48 还经 0Ω 电阻“RGB”接板载 WS2812 灯——不会坏，但开关漏水模块时灯可能乱亮；建议用烙铁拆掉“RGB”那颗 0Ω 电阻（0603）" }
   - { gpio: 14, net: DISP_BL,    to: "屏幕背光（经三极管或 MOS）", note: "PWM 调亮度；晚上自动调暗" }
 
 # IO 扩展 PCF8574（I2C1，地址 0x20）：慢速输入，固件每 100ms 读一次
 expander_pins:
-  - { port: P0, net: WATER_LOW,     to: "低水位浮球", note: "开关闭合 = 低水位（接地）" }
+  - { port: P0, net: WATER_LOW,     to: "低水位浮球（常开款）", note: "2026-12-10 改：开关闭合（读到低电平）= 有水；断开（高电平）= 缺水或线断了，按缺水处理（故障安全）。只改固件判断，电路不变" }
   - { port: P1, net: LEAK,          to: "漏水检测模块数字输出" }
   - { port: P2, net: FAN_EXH_TACH,  to: "排气风扇转速线", note: "只判断转没转（电平有没有变化），不算转速" }
-  - { port: P3, net: SPARE_IN1,     to: "备用（按键）" }
+  - { port: P3, net: SPARE_IN1,     to: "备用" }
   - { port: P4, net: SPARE_IN2,     to: "备用" }
-  - { port: P5, net: SPARE_IN3,     to: "备用" }
-  - { port: P6, net: SPARE_IN4,     to: "备用" }
-  - { port: P7, net: SPARE_IN5,     to: "备用" }
+  - { port: P5, net: BTN_PAGE,      to: "按键 1：翻页（切换屏幕内容）", note: "2026-12-11 加：按键接地，板上 10kΩ 上拉（PCF8574 自带上拉太弱，线长了怕干扰）" }
+  - { port: P6, net: BTN_MUTE,      to: "按键 2：静音（报警时先停声音）", note: "2026-12-11 加：按键接地，板上 10kΩ 上拉（PCF8574 自带上拉太弱，线长了怕干扰）" }
+  - { port: P7, net: BTN_TALK,      to: "按键 3：按住说话（不按就不录音、不上传；面板上另有麦克风电源拨动开关，硬件断电）", note: "2026-12-11 加：按键接地，板上 10kΩ 上拉（PCF8574 自带上拉太弱，线长了怕干扰）" }
 
 # 蠕动泵防溢出（硬件联锁，第 5 步）
 # 浮球干簧触点只有 10W / 0.5A，不能串在泵电源里，所以串在 MOSFET 栅极信号里（电流几乎为零）
 pump_interlock:
-  path: "GPIO2 → 100Ω → 方向开关第 3 组（补水档：经高水位浮球；排水档：直接通）→ 泵 MOSFET 栅极；栅极 10kΩ 下拉到地（和其他通道一样）"
+  path: "GPIO2 → 100Ω → 方向开关第 3 组（补水档：经高水位浮球；排水档：直接通）→ PUMP_G 节点（10kΩ 下拉）→ UCC27517A 输入 → AOD4184A"
   reverse: "方向开关第 1、2 组给泵电机换向（双刀双掷接法）"
-  sense: "GPIO19 经 100kΩ 读栅极节点"
+  sense: "GPIO19 经 100kΩ 读 PUMP_G 节点"
   why: "浮球断开时栅极被下拉，泵一定停，不依赖程序；排水档跳过浮球，水满时也能抽"
   switch: "四刀双掷（4PDT）拨动开关，第 4 组给 ESP32 读档位（GPIO20）"
 
@@ -79,44 +79,45 @@ pump_interlock:
 ptc_driver:
   module: aod4184a
   driver: ucc27517a
-  channels: [PTC_EN, HEATER_EN]
+  channels: [PTC_EN, HEATER_EN, PUMP_EN]
   gate: "GPIO → UCC27517A IN+（10kΩ 下拉），IN- 接地；VDD 接 12V（10µF + 100nF）；OUT → 100Ω → AOD4184A 栅极，栅极 10kΩ 下拉"
   loss: "计算：按 10V 最大 7mΩ，4A 约 0.11W，8A 启动约 0.45W"
   backup: "AONR34332C（3.3V 直接驱动，零件更少，但 DFN 要热风枪）"
-  other_channels: "灯、风扇、气泵、蠕动泵、振动马达都在 2A 以下，用 AO3400A"
+  other_channels: "灯（24W 2A）、气泵、振动马达用 AO3400A 低边；两个风扇 12V 常通，AO3400A 只拉 PWM 线；蠕动泵（客服说 2A，加上启动 / 堵转）2026-12-10 改版改用 UCC27517A + AOD4184A，续流用 SS34（3A）"
 # 室外 PM2.5 不用传感器：由电脑端从网上获取本地数据，通过 MQTT 发给 ESP32
 
-# 功率预算（12V）。第 5 步按模块库更新（加热垫、LED、风扇、气泵仍是设计目标，到货实测）
+# 功率预算（12V）。2026-12-12：电源 LRS-100-12 是 102W。第 5 步按模块库更新（加热垫、LED、风扇、气泵仍是设计目标，到货实测）
 power_budget_w:
-  led: 20
+  led: 24                    # 候选 D18115 圆形灯板 12V 24W（商家标称，到货量电流）
   heater: 30                 # 水箱下加热垫（根温）
   ptc_heater: 40             # 风扇前的暖风 PTC（空气温度），v0.4 新增
-  peristaltic_pump: 4        # Adafruit 1150：12V 200–300mA（模块库），每天只转几分钟
+  peristaltic_pump: 24       # 候选杰恒 293KC 12V：客服说 2A（2026-12-10，可能是最大值，到货实测）；每天只转几分钟
   fan_circ: 1
   fan_exh: 1
-  air_pump: 2
+  air_pump: 1                # 候选海漫 12V 静音款：客服说 1W
   logic_and_sensors: 4       # ESP32 + CO₂ + 摄像头（峰值约 0.35A×5V）等，经降压后折算
   display: 1                 # 2.4 寸屏含背光，估算
-  worst_case_total: 103      # 所有负载同时全开（实际不会发生；超过电源 96W，所以固件限功率）
-  realistic_peak: 79         # 冬夜关灯：加热垫 + PTC + 风扇 + 气泵 + 逻辑 + 屏幕（蠕动泵不同时开）
-  supply_choice: "12V 8A（96W）；固件限制总功率 ≤ 85W（开灯时加热垫和 PTC 降功率），保证留余量"
+  worst_case_total: 126      # 所有负载同时全开（实际不会发生；超过电源 102W，所以固件限功率）
+  realistic_peak: 78         # 冬夜关灯：加热垫 + PTC + 风扇 + 气泵 + 逻辑 + 屏幕（蠕动泵不同时开）
+  pump_rule: "蠕动泵约 24W：泵转时固件先把 PTC / 加热垫降下来，保证总功率 ≤ 85W"
+  supply_choice: "明纬 LRS-100-12：12V 8.5A（102W）；固件限制总功率 ≤ 85W（开灯时加热垫和 PTC 降功率），保证留余量"
 
 # 安全（硬件层，不依赖程序）
 safety:
   - "12V 总输入串保险丝 8A"
-  - "加热垫串联独立硬件温控器（如 XH-W3001 一类，具体型号第 4 步确定），超过 35°C 断电"
+  - "加热垫串联 KSD301 双金属温控开关（40°C 断开、25°C 恢复，不用供电，板外串在加热垫线上）"
   - "加热垫贴温度保险丝"
   - "PTC 发热片自身恒温（到温度自动限流），另串温度保险丝"
   - "高水位浮球串在泵 MOSFET 的栅极信号里（补水档）：水满就关泵，程序出错也不会溢出（浮球触点只有 0.5A，不能直接串泵电源）"
-  - "220V 只出现在箱外的电源适配器里，箱内全部 12V 以下"
-  - "窄高控制盒贴在展示盒右侧板外，线缆从顶板后右角穿线孔进入，用硅胶塞密封；展示盒底板不打孔"
+  - "220V 只出现在箱外的开关电源和它的端盖里，箱内全部 12V 以下"
+  - "控制盒 = 3D 打印番茄巴士（2026-12-12），停在展示盒右边；所有线从车尾出来，经竖线槽到顶板 Ø35 穿线孔（桌面穿线孔盖 + 密封胶泥）进入；展示盒底板不打孔"
 # 安全（固件层）
 firmware_safety:
   - "任一温度传感器读数失败或超出合理范围 → 关闭加热垫和 PTC"
   - "循环风扇停转或关闭 → 立即关闭 PTC"
   - "自动补水：只在方向开关为“补水”时运行；每天最多 300mL；转到上限时间还没到高水位 → 停泵报警（水瓶空了或管子漏了）"
   - "排水：方向开关在“排水”时，屏幕确认后才开始；低水位后再抽一会儿即停，同时关闭加热和气泵"
-  - "低水位 → 关闭加热和气泵，报警"
+  - "低水位（低水位浮球断开，含断线）→ 关闭加热和气泵，报警"
   - "漏水 → 关闭所有水相关设备，报警"
   - "CO₂ > 1500ppm → 开排气风扇，提示停止吹气"
   - "看门狗：程序卡死自动重启，重启后先关闭全部执行器"

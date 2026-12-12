@@ -43,8 +43,8 @@ def main() -> int:
         res = invoke(a.session, "pcb_place.js", {"pcbUuid": pcb, "layout": json.loads(LAYOUT.read_text(encoding="utf-8"))})
         print("摆放", res)
     if a.step in ("route", "all"):
-        copper = json.loads(LAYOUT.read_text(encoding="utf-8"))["copper"]
-        res = invoke(a.session, "pcb_route.js", {"pcbUuid": pcb, "copper": copper})
+        lay = json.loads(LAYOUT.read_text(encoding="utf-8"))
+        res = invoke(a.session, "pcb_route.js", {"pcbUuid": pcb, "copper": lay["copper"], "keepouts": lay.get("keepouts", [])})
         (RESULTS / "pcb_route.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
         print("布线", {k: v for k, v in res.items() if k != "log"})
         for _ in range(3):

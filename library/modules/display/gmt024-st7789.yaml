@@ -1,0 +1,53 @@
+id: gmt024-st7789
+name: 金逸晨 2.4 寸 TFT SPI 模块 GMT024-8p10p-SPI（ST7789，240×320）
+category: display
+function: 控制盒正面的屏幕：时间、表情、温湿度、提醒
+summary: 2.4 寸 240×320，ST7789，SPI，8 针 2.54mm 排针；PCB 外形 42.72×70.30mm，竖装；背光脚单独引出（板上三极管驱动）
+verify_level: L1
+electrical:
+  supply_voltage: { min: 3.3, max: 5.0, unit: V, note: "VCC 3.3–5V 都能用（人 2026-12-11 确认）。本项目接 3V3，和 ESP32 的 SPI 信号电平一致", source: seller }
+interface:
+  protocols: [SPI]
+  pins:
+    - { name: GND, type: ground, note: "排针 1 脚" }
+    - { name: VCC, type: power, note: "2 脚" }
+    - { name: SCL, type: spi_sck, note: "3 脚，就是 SCK" }
+    - { name: SDA, type: spi_mosi, note: "4 脚，就是 MOSI；没有 MISO（只写不读）" }
+    - { name: RES, type: gpio, note: "5 脚，复位" }
+    - { name: DC, type: gpio, note: "6 脚" }
+    - { name: CS, type: spi_cs, note: "7 脚" }
+    - { name: BL, type: pwm, note: "8 脚，背光；板上有三极管 Q2 + R1、R2 驱动，所以 BL 只是控制信号，可以直接接 GPIO 做 PWM。高有效还是低有效待到货测" }
+  notes:
+    - "引脚顺序来自商品图背面丝印（1 GND … 8 BL），人 2026-12-12 对过实物：一致"
+    - "外形 z 是含排针的最大厚度；四角安装孔 Ø2.10；排针在一条短边上（竖装时在上面）"
+    - "规格书第 4 页：玻璃 37.72×60.26、可视区 37.42×49.66；PCB 1.20 厚，背面元件高 ≤ 2.5；排针那端玻璃边离 PCB 边约 4.64mm（到货再量）"
+performance:
+  resolution: { value: "240×320", unit: px, source: page }
+  active_area_mm: { value: "37.42×49.66", unit: mm, note: 可视区 VA, source: page }
+  viewing_angle: { value: "60°", note: "TN 屏，水平 / 垂直可视角各 60°（商品参数）；正面看没问题，斜着看会偏色", source: page }
+mechanical:
+  size_mm: { x: 42.72, y: 70.30, z: 12.5, source: page }
+  mounting_holes:
+    - { d: 2.10, x: 2.50, y: 2.50, note: "四角各一个，孔中心离 PCB 各边 2.50mm → 孔距 37.72×65.30mm（规格书第 4 页外形图 Ø2.10×4）；用 M2 螺丝或打印件上 Ø1.8 热熔柱", source: spec }
+    - { d: 2.10, x: 40.22, y: 2.50, source: spec }
+    - { d: 2.10, x: 2.50, y: 67.80, source: spec }
+    - { d: 2.10, x: 40.22, y: 67.80, source: spec }
+environment:
+  condensing_ok: false
+  condensing_source: null
+software:
+  driver: TFT_eSPI 或 LovyanGFX（ST7789，240×320）
+  driver_source: null
+  notes:
+    - "ST7789 有软件复位命令（SWRESET），RES 脚可以不接 GPIO，改成上电 RC 复位"
+sourcing:
+  - { platform: taobao, shop: "金逸晨电子企业店", url: "https://item.taobao.com/item.htm?id=672909063217", variant: "2.4寸-8针蓝板模块（券后 12.9，原价 14.9，运费 6）", price_cny: 12.9, price_type: quoted, date: "2026-12-10", checked_by: ai }
+known_issues: []
+alternatives:
+  - id: waveshare-2in4-lcd
+    differences: [ILI9341, 外形 70.5×43.3mm（几乎一样大）, 人在淘宝和立创都没买到]
+used_in: [aiplant]
+sources:
+  spec: "人下载的厂家资料 docs/purchase/datasheet/模块-8针蓝板模块/GMT024-8p10p-模块规格书_LCM SPEC.pdf 第 4 页外形图（2026-12-11）"
+  seller: "人向金逸晨电子企业店确认：VCC 3.3–5V（2026-12-11）"
+  page: "https://item.taobao.com/item.htm?id=672909063217（商品参数、尺寸图、背面丝印图，2026-12-10 AI 在人登录的浏览器里看）"

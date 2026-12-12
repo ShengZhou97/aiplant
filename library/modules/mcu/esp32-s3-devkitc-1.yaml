@@ -44,8 +44,11 @@ software:
   driver_source: https://github.com/espressif/arduino-esp32
   notes:
     - Arduino 里选 ESP32S3 Dev Module，PSRAM 选 OPI PSRAM
-sourcing: []
+sourcing:
+  - { platform: tmall, shop: "zave旗舰店", url: "https://detail.tmall.com/item.htm?id=887690740161", variant: "ESP32-S3开发板N16R8（type-c接口已焊针），兼容板（不是乐鑫官方）；秒杀 29.47，原价 37.65", price_cny: 29.47, price_type: quoted, date: "2026-12-10", checked_by: ai }
 known_issues:
+  - issue: "zave 兼容板（人 2026-12-10 选）和官方 v1.1 的差别，来自商品详情图：① 两排排针中心距 25.4mm（人用尺子量过，2026-12-12），控制板已按 25.4mm 画；② 外形 57.15×27.94mm（人量过，官方 62.74×25.40）——天线不伸出母座，控制板天线禁布区放在 1 脚那头两排母座之间；③ 板载 WS2812 灯接 **GPIO48**（经 0Ω 电阻“RGB”，人下载的 YD-ESP32-S3-SCH-V1.4 原理图，docs/purchase/datasheet/YD-ESP32-S3资料/），38 不接灯；红色 PWR 灯接 3.3V，另两个灯是串口 TX / RX；④ 5V 引脚经二极管 D3 进板（原理图：D3 一端接 5V 引脚、另一端接板上 5V，和 USB 的 D1 同向），所以从 5V 引脚供电能用，板上 LDO 前少约 0.3V；“IN-OUT”焊点短接后 USB 的 5V 才会从引脚送出——本项目**不要短接**（否则 USB 插电脑时会和控制板的 5V 顶在一起）；⑤ GPIO19 / 20 也接到第二个 Type-C（USB-OTG）的 D− / D+，平时不插那个口就没影响。引脚顺序和官方 v1.1 一致（图上丝印）"
+    source: null
   - issue: "数据手册注明：ESP32-S3 触摸传感器还没通过传导抗扰度（CS）测试，应用场景有限。箱内有 12V 泵和风扇，‘摸摸授粉’的触摸要做软件滤波，并在第 10 步实测误触发"
     source: datasheet
   - issue: 开发板 v1.1 的板载 RGB 灯接 GPIO38，本项目 GPIO38 给了低水位浮球。浮球拉低时会往灯的数据脚送电平，可能让灯乱亮，功能不受影响——第 5 步考虑换引脚，或者买 v1.0

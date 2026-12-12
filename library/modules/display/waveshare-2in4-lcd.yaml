@@ -26,6 +26,8 @@ software:
   notes: []
 sourcing: []
 known_issues:
+  - issue: "人在淘宝和立创都没找到在售（2026-12-10），aiplant 改用 gmt024-st7789"
+    source: null
   - issue: 微雪 wiki 把控制芯片写成“IL9341”，应为 ILI9341
     source: wiki
   - issue: 2.4 寸没有找到真正的 1:1 方屏（微雪、Adafruit、DFRobot 都只有 240×320）。想要方屏只能用 1.54 寸 240×240，见 compare/display.md

@@ -158,6 +158,34 @@ def lowside(d: Drawer, name: str, L, *, supply: str, diode: bool, tach: bool):
         d.lab(L(280, -210), d.by_key[k("J")]["pins"]["3"], d="down", L=25)
 
 
+def fan_pwm(d: Drawer, name: str, L):
+    """4 线 PWM 风扇：12V、地常通（插座 1、2 脚标签）；GPIO → 100Ω → AO3400A 开漏拉 PWM（4 脚）；
+    转速（3 脚）→ 肖特基 → 上拉 + 网络标签"""
+    k = lambda r: f"{name}.{r}"
+    d.place(k("Rg"), L(90, -160))
+    d.place(k("Rpd"), L(130, -195), rot=270)
+    d.place(k("Q"), L(170, -160))
+    d.place(k("J"), L(320, -75))
+    d.place(k("D"), L(280, -140), rot=270)
+    d.place(k("Rpu"), L(330, -190), rot=90)
+    d.lab(f"{k('Rg')}:1", d="left")
+    d.wire(f"{k('Rg')}:2", L(130, -160))
+    d.wire(L(130, -160), f"{k('Q')}:1")
+    d.wire(f"{k('Rpd')}:1", L(130, -160))
+    d.pwr(f"{k('Rpd')}:2", "GND", "down")
+    d.pwr(f"{k('Q')}:2", "GND", "down")
+    d.lab(f"{k('J')}:1", d="left")
+    d.lab(f"{k('J')}:2", d="left")
+    # 插座 3 脚 = 转速 Sense、4 脚 = 调速 Control（和风扇线同序，2026-12-12 人定）
+    jt, jp = d.pin(k("J"), 3), d.pin(k("J"), 4)
+    d.wire(f"{k('Q')}:3", L(170, -110), L(250, -110), (L(250, 0)[0], jp[1]), jp)
+    d.lab(f"{k('J')}:3", d="left")      # 转速线用网络标签连到二极管，免得和调速线交叉
+    d.lab(f"{k('D')}:1", d="right")
+    d.wire(f"{k('D')}:2", L(280, -210), f"{k('Rpu')}:1")
+    d.pwr(f"{k('Rpu')}:2", "3V3", "up")
+    d.lab(L(280, -210), d.by_key[k("D")]["pins"]["2"], d="down", L=25)
+
+
 def gate_driver(d: Drawer, name: str, L):
     """大电流通道：GPIO → UCC27517A（IN+ 10k 下拉，VDD 12V 去耦）→ 100Ω → AOD4184A（栅极 10k 下拉）"""
     k = lambda r: f"{name}.{r}"
@@ -222,16 +250,34 @@ def layout(comps: list[dict]) -> Drawer:
     for k in ("in.D:2", "in.C1:2", "in.C2:2"):
         d.pwr(k, "GND", "down")
 
-    L = d.block(30, 625, 400, 150, "5V 降压模块（淘宝模块，用线接到 J2）")
-    d.place("buck.J", L(50, -70), mirror=True)
-    d.place("buck.C", L(150, -95), rot=270)
-    d.lab("buck.J:1")
-    d.lab("buck.J:2")
-    d.wire("buck.J:3", "buck.C:1")
-    d.wire("buck.C:1", L(200, -75))
-    d.pwr(L(200, -75), "5V", "up")
-    d.wire("buck.J:4", L(120, -85), L(120, -115), "buck.C:2")
-    d.pwr("buck.C:2", "GND", "down")
+    L = d.block(30, 625, 620, 150, "5V 降压 LM2596S-5.0（12V → 5V，最大 3A）")
+    d.place("buck.Cin", L(70, -80))
+    d.place("buck.Cin2", L(130, -85), rot=270)
+    d.place("buck.U", L(260, -85))
+    d.place("buck.D", L(380, -100), rot=270)
+    d.place("buck.L", L(430, -80))
+    d.place("buck.Co1", L(490, -95))
+    d.place("buck.Co2", L(530, -95))
+    d.place("buck.C", L(580, -100), rot=270)
+    d.wire("buck.Cin:1", "buck.Cin2:1")
+    d.wire("buck.Cin2:1", "buck.U:1")
+    d.pwr("buck.Cin:1", "12V", "up")
+    d.pwr("buck.Cin:2", "GND", "down")
+    d.pwr("buck.Cin2:2", "GND", "down")
+    d.lab("buck.U:2", "BUCK_SW", d="left")
+    d.lab("buck.U:3", "GND", d="left")
+    d.lab("buck.U:4", "5V", d="left")
+    d.lab("buck.U:5", "GND", d="left")
+    d.pwr("buck.U:6", "GND", "down")
+    d.pwr("buck.D:2", "GND", "down")
+    d.wire("buck.D:1", "buck.L:1")
+    d.lab("buck.D:1", "BUCK_SW", d="up")
+    d.wire("buck.L:2", "buck.Co1:1")
+    d.wire("buck.Co1:1", "buck.Co2:1")
+    d.wire("buck.Co2:1", "buck.C:1")
+    d.pwr("buck.C:1", "5V", "up")
+    for c in ("buck.Co1:2", "buck.Co2:2", "buck.C:2"):
+        d.pwr(c, "GND", "down")
 
     L = d.block(450, 795, 200, 110, "摄像头 5V")
     d.place("cam.J", L(50, -65), mirror=True)
@@ -240,46 +286,54 @@ def layout(comps: list[dict]) -> Drawer:
     d.wire("cam.J:2", L(100, -70))
     d.pwr(L(100, -70), "GND", "down")
 
-    L = d.block(670, 795, 470, 110, "2.4 寸屏 SPI（排线分成两个 4 针插座）")
+    L = d.block(670, 795, 470, 110, "2.4 寸屏 SPI（横装；排线分成两个 4 针插座）")
     d.place("disp.JA", L(50, -65), mirror=True)
     d.place("disp.JB", L(260, -65), mirror=True)
     label_pins(d, "disp.JA")
     label_pins(d, "disp.JB")
 
-    L = d.block(30, 465, 1110, 270, "ESP32-S3-DevKitC-1 主控（插在两条 1×22 母座上；库里符号叫 N8R8，实际买 N16R8，引脚相同）")
-    d.place("mcu.U", L(555, -150))
-    u = d.by_key["mcu.U"]
-    d.wire("mcu.U:1", (d.pin("mcu.U", 1)[0] - 20, d.pin("mcu.U", 1)[1]))
-    d.wire("mcu.U:2", (d.pin("mcu.U", 2)[0] - 20, d.pin("mcu.U", 2)[1]),
-           (d.pin("mcu.U", 1)[0] - 20, d.pin("mcu.U", 1)[1]))
-    d.pwr((d.pin("mcu.U", 1)[0] - 20, d.pin("mcu.U", 1)[1]), "3V3", "up")
-    for num, net in u["pins"].items():
-        n = int(num)
-        if n in (1, 2):
-            continue
-        d.lab(f"mcu.U:{num}", d="left" if n <= 22 else "right")
+    L = d.block(670, 675, 470, 170, "屏幕上电复位（10k + 1µF ≈ 10ms；不占 GPIO，固件再发软件复位命令）")
+    d.place("disp.Rrst", L(150, -60), rot=90)
+    d.place("disp.Crst", L(150, -105), rot=270)
+    d.pwr("disp.Rrst:2", "3V3", "up")
+    d.wire("disp.Rrst:1", "disp.Crst:1")
+    d.pwr("disp.Crst:2", "GND", "down")
+    d.lab("disp.Rrst:1", "DISP_RST")
+
+    L = d.block(30, 465, 1110, 270, "ESP32-S3 开发板（zave 兼容板 N16R8，插在两条 1×22 排母上，两排中心距 25.4mm；引脚顺序同官方 DevKitC-1）")
+    d.place("mcu.JL", L(420, -135))
+    d.place("mcu.JR", L(700, -135), mirror=True)
+    p1, p2 = d.pin("mcu.JL", 1), d.pin("mcu.JL", 2)
+    d.wire(p1, (p1[0] - 20, p1[1]))
+    d.wire(p2, (p2[0] - 20, p2[1]), (p1[0] - 20, p1[1]))
+    d.pwr((p1[0] - 20, p1[1]), "3V3", "up")
+    for key, side in (("mcu.JL", "left"), ("mcu.JR", "right")):
+        for num in d.by_key[key]["pins"]:
+            if key == "mcu.JL" and num in ("1", "2"):
+                continue
+            d.lab(f"{key}:{num}", d=side)
 
     # ================= P2 传感器和输入 =================
     d.page = "P2"
-    L = d.block(30, 795, 420, 170, "箱内温湿度 AHT20（I²C0，4.7k 上拉）")
+    L = d.block(30, 795, 420, 170, "箱内温湿度 AHT30（I²C0，4.7k 上拉）")
     d.place("i2c0.J", L(50, -90), mirror=True)
-    d.place("i2c0.Rsda", L(170, -65), rot=90)
-    d.place("i2c0.Rscl", L(210, -65), rot=90)
+    d.place("i2c0.Rscl", L(170, -65), rot=90)   # 插座 3 脚 = SCL（AHT20/30 排针 VIN、GND、SCL、SDA）
+    d.place("i2c0.Rsda", L(210, -65), rot=90)
     d.place("i2c0.C", L(380, -60), rot=270)
     d.lab("i2c0.J:1")
     d.lab("i2c0.J:2")
     d.wire("i2c0.J:3", L(170, -95))
-    d.wire(L(170, -95), "i2c0.Rsda:1")
-    d.lab(L(170, -95), "I2C0_SDA", L=130)
+    d.wire(L(170, -95), "i2c0.Rscl:1")
+    d.lab(L(170, -95), "I2C0_SCL", L=130)
     d.wire("i2c0.J:4", L(210, -105))
-    d.wire(L(210, -105), "i2c0.Rscl:1")
-    d.lab(L(210, -105), "I2C0_SCL", L=90)
+    d.wire(L(210, -105), "i2c0.Rsda:1")
+    d.lab(L(210, -105), "I2C0_SDA", L=90)
     d.wire("i2c0.Rsda:2", "i2c0.Rscl:2")
     d.pwr("i2c0.Rscl:2", "3V3", "up")
     d.pwr("i2c0.C:1", "3V3", "up")
     d.pwr("i2c0.C:2", "GND", "down")
 
-    L = d.block(460, 795, 680, 170, "箱外温湿度 AHT20 + TVOC SGP40（I²C1，和 PCF8574 共用，4.7k 上拉）")
+    L = d.block(460, 795, 680, 170, "箱外温湿度 AHT30 + TVOC SGP41（I²C1，和 PCF8574 共用，4.7k 上拉）")
     d.place("i2c1.J1", L(50, -90), mirror=True)
     d.place("i2c1.J2", L(220, -90), mirror=True)
     label_pins(d, "i2c1.J1")
@@ -318,6 +372,8 @@ def layout(comps: list[dict]) -> Drawer:
     d.pages[d.page]["flags"].append({"type": "Ground", "net": "GND", "x": L(170, -80)[0], "y": L(170, -80)[1], "rot": GROUND_ROT["left"]})
     for n in (4, 5, 6):
         d.lab(f"pcf.U:{n}", d="left")
+    for n in (10, 11, 12):              # P5–P7 按键（2026-12-11）
+        d.lab(f"pcf.U:{n}")
     d.wire("pcf.U:8", L(190, -150))
     d.pwr(L(190, -150), "GND", "down")
     d.wire("pcf.U:16", "pcf.C:1")
@@ -326,7 +382,7 @@ def layout(comps: list[dict]) -> Drawer:
     d.lab("pcf.U:15")
     d.lab("pcf.U:14")
 
-    L = d.block(30, 495, 560, 175, "低水位浮球 · 漏水检测 · 触摸电极")
+    L = d.block(30, 495, 560, 175, "低水位浮球 · 触摸电极")
     d.place("low.J", L(50, -80), mirror=True)
     d.place("low.R", L(180, -55), rot=90)
     d.wire("low.J:1", "low.R:1")
@@ -334,40 +390,64 @@ def layout(comps: list[dict]) -> Drawer:
     d.lab("low.R:1", "WATER_LOW", L=60)
     d.wire("low.J:2", L(100, -85))
     d.pwr(L(100, -85), "GND", "down")
-    d.place("leak.J", L(330, -85), mirror=True)
-    d.place("leak.R", L(450, -75), rot=90)
-    d.lab("leak.J:1")
-    d.lab("leak.J:2")
-    d.wire("leak.J:3", "leak.R:1")
-    d.pwr("leak.R:2", "3V3", "up")
-    d.lab("leak.R:1", "LEAK", L=40)
     d.place("touch.J", L(50, -145), mirror=True)
     d.lab("touch.J:1")
+
+    L = d.block(30, 300, 420, 110, "按键：翻页、静音、按住说话（按下接地，10k 上拉）")
+    d.place("btn.J", L(50, -60), mirror=True)
+    label_pins(d, "btn.J")
+    for i in (1, 2, 3):
+        d.place(f"btn.R{i}", L(200 + i * 60, -60), rot=90)
+        d.pwr(f"btn.R{i}:2", "3V3", "up")
+        d.lab(f"btn.R{i}:1", d.by_key[f"btn.R{i}"]["pins"]["1"], d="down")
+
+    L = d.block(610, 405, 530, 200, "漏水检测（只在读数时通电：GPIO48 拉低 → P-MOS 导通 → 模块供电）")
+    d.place("leak.J", L(50, -130), mirror=True)
+    d.place("leak.Q", L(250, -80), rot=180)
+    d.place("leak.Rg", L(310, -60), rot=90)
+    d.place("leak.R", L(180, -140), rot=90)
+    d.pwr("leak.Q:2", "3V3", "up")
+    d.wire("leak.Q:1", "leak.Rg:1")
+    d.pwr("leak.Rg:2", "3V3", "up")
+    d.lab("leak.Rg:1", "LEAK_PWR_N")
+    q3 = d.pin("leak.Q", 3)
+    d.wire(q3, (q3[0], d.pin("leak.R", 2)[1]), "leak.R:2", "leak.J:1")
+    d.lab("leak.J:2")
+    d.wire("leak.J:3", L(140, -150), L(140, -160), "leak.R:1")
+    d.lab("leak.R:1", "LEAK")
 
     # ================= P3 小电流负载 =================
     d.page = "P3"
     chans = [("LED", "灯板 LED（12V，PWM 调光）", "12V", False, False),
-             ("FANC", "循环风扇（12V，转速 → GPIO39，PTC 联锁用）", "12V", True, True),
-             ("FANE", "排气风扇（12V，转速 → PCF8574 P2）", "12V", True, True),
+             ("FANC", "循环风扇 4 线 PWM（12V 常通；转速 → GPIO39，PTC 联锁用）", "fan", None, None),
+             ("FANE", "排气风扇 4 线 PWM（12V 常通；转速 → PCF8574 P2）", "fan", None, None),
              ("AIR", "气泵（12V）", "12V", True, False),
              ("VIB", "振动马达（5V，授粉）", "5V", True, False),
              ("BUZ", "有源蜂鸣器（5V，报警）", "5V", False, False)]
     for i, (name, title, supply, diode, tach) in enumerate(chans):
         ox, oy = 30 + (i % 3) * 375, 795 - (i // 3) * 260
         L = d.block(ox, oy, 360, 250, title)
-        lowside(d, name, L, supply=supply, diode=diode, tach=tach)
+        if supply == "fan":
+            fan_pwm(d, name, L)
+        else:
+            lowside(d, name, L, supply=supply, diode=diode, tach=tach)
 
     # ================= P4 蠕动泵联锁、大电流负载 =================
     d.page = "P4"
-    L = d.block(30, 795, 560, 240, "蠕动泵：栅极信号经方向开关和高水位浮球（硬件防溢出）")
+    L = d.block(30, 795, 940, 240, "蠕动泵：驱动信号经方向开关和高水位浮球（硬件防溢出）→ UCC27517A + AOD4184A")
     d.place("pump.J", L(60, -100), mirror=True)
     d.place("pump.Ren", L(170, -50), rot=180)
     d.place("pump.Rpd", L(200, -115), rot=270)
     d.place("pump.Rs", L(300, -95))
-    d.place("pump.Q", L(320, -170))
     d.place("pump.Rdir", L(190, -200))
-    d.place("pump.D", L(440, -110), rot=270)
-    d.place("pump.JP", L(530, -125))
+    d.place("pump.U", L(560, -140))
+    d.place("pump.C1", L(420, -90), rot=270)
+    d.place("pump.C2", L(460, -90), rot=270)
+    d.place("pump.Rg", L(650, -135))
+    d.place("pump.Rpd2", L(700, -155), rot=270)
+    d.place("pump.Q", L(735, -135))
+    d.place("pump.D", L(800, -95), rot=270)
+    d.place("pump.JP", L(880, -110))
     d.wire("pump.J:1", L(100, -85), L(100, -50), "pump.Ren:2")
     d.lab("pump.Ren:1", "PUMP_EN")
     d.wire("pump.J:2", L(200, -95))
@@ -375,9 +455,24 @@ def layout(comps: list[dict]) -> Drawer:
     d.wire(L(200, -95), L(260, -95))
     d.wire(L(260, -95), "pump.Rs:1")
     d.lab("pump.Rs:2", "WATER_HIGH")
-    d.wire(L(260, -95), L(260, -170), "pump.Q:1")
-    d.pwr("pump.Q:2", "GND", "down")
-    d.wire("pump.Q:3", L(320, -130), "pump.D:2")
+    d.wire(L(260, -95), L(260, -195), L(515, -195), L(515, -150), "pump.U:3")
+    # 驱动芯片电源（同 gate_driver）
+    d.wire("pump.U:1", L(505, -130), L(505, -70))
+    d.wire(L(505, -70), "pump.C2:1")
+    d.wire("pump.C2:1", "pump.C1:1")
+    d.pwr(L(505, -70), "12V", "up")
+    d.pwr("pump.C1:2", "GND", "down")
+    d.pwr("pump.C2:2", "GND", "down")
+    d.wire("pump.U:2", L(490, -140))
+    d.pwr(L(490, -140), "GND", "down")
+    d.wire("pump.U:4", L(610, -145))
+    d.pwr(L(610, -145), "GND", "down")
+    d.wire("pump.U:5", "pump.Rg:1")
+    d.wire("pump.Rg:2", L(700, -135))
+    d.wire(L(700, -135), "pump.Q:1")
+    d.pwr("pump.Rpd2:2", "GND", "down")
+    d.pwr("pump.Q:3", "GND", "down")
+    d.wire("pump.Q:2", "pump.D:2")
     d.wire("pump.D:2", "pump.JP:2")
     d.pwr("pump.D:1", "12V", "up")
     j1 = d.pin("pump.JP", 1)
@@ -390,16 +485,10 @@ def layout(comps: list[dict]) -> Drawer:
     d.wire("pump.J:4", L(95, -115))
     d.pwr(L(95, -115), "GND", "down")
 
-    L = d.block(610, 795, 250, 100, "硬件温控器供电")
-    d.place("th.J", L(50, -55), mirror=True)
-    d.wire("th.J:1", L(120, -50))
-    d.pwr(L(120, -50), "12V", "up")
-    d.wire("th.J:2", L(90, -60))
-    d.pwr(L(90, -60), "GND", "down")
 
     L = d.block(30, 545, 550, 270, "暖风 PTC（约 4A，启动约 8A）：UCC27517A 驱动 + AOD4184A")
     gate_driver(d, "PTC", L)
-    L = d.block(600, 545, 540, 270, "加热垫（约 2.5A，经硬件温控器）：UCC27517A 驱动 + AOD4184A")
+    L = d.block(600, 545, 540, 270, "加热垫（约 2.5A，板外串 KSD301 温控开关）：UCC27517A 驱动 + AOD4184A")
     gate_driver(d, "HEAT", L)
     return d
 

@@ -5,14 +5,19 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 let projectId = DATA.projectId;
 let fresh = false;
 if (projectId) {
-  const info = await eda.dmt_Project.getProjectInfo(projectId);
-  if (!info || info.friendlyName !== DATA.name) throw new Error('projectId 对应的不是 ' + DATA.name);
+  // 在线模式下 getProjectInfo 有时返回 null（工程已在本窗口打开时），这时看当前工程
+  let info = await eda.dmt_Project.getProjectInfo(projectId);
+  if (!info) { const cur = await eda.dmt_Project.getCurrentProjectInfo(); if (cur && cur.uuid === projectId) info = cur; }
+  if (!info || info.friendlyName !== DATA.name) { const cur = await eda.dmt_Project.getCurrentProjectInfo(); if (cur && cur.uuid === projectId) info = cur; }
+  const nm = info && (info.friendlyName ?? info.name ?? '');
+  if (!info || (nm !== DATA.name && !nm.endsWith('/' + DATA.name))) throw new Error('projectId 对应的不是 ' + DATA.name + '：' + nm);
 } else {
   projectId = await eda.dmt_Project.createProject(DATA.name, DATA.name, undefined, undefined, 'AI 桌面番茄：控制板原理图（由 hardware/circuit/netlist.json 生成）');
   if (!projectId) throw new Error('createProject 失败（同名工程已存在？把 results/run.json 里的 projectId 传进来重画）');
   fresh = true;
 }
-if (!(await eda.dmt_Project.openProject(projectId))) throw new Error('openProject 失败');
+const curNow = await eda.dmt_Project.getCurrentProjectInfo();
+if (!(curNow && curNow.uuid === projectId) && !(await eda.dmt_Project.openProject(projectId))) throw new Error('openProject 失败');
 await eda.dmt_Project.waitForReady(projectId, 60000);
 
 // 新工程的默认原理图是异步生成的：等它出现，免得后面又冒出来

@@ -1,0 +1,43 @@
+id: noctua-nf-a4x10-pwm
+name: Noctua NF-A4x10 PWM 40mm 12V 4 线风扇
+category: actuator
+function: 小风扇：箱内循环（PWM 低速常开）和排气（间歇）
+summary: 40×40×10mm，12V，4 线（GND、12V、转速、PWM），0–5000rpm，**0% PWM 时停转**，8.9m³/h，19.6dB(A)，典型 0.03A
+verify_level: L1
+electrical:
+  supply_voltage: { value: 12, unit: V, note: "启动电压 8V，最高 13.2V", source: spec }
+  current: { value: 0.03, unit: A, note: "典型 0.03A，最大 0.04A（0.48W）", source: spec }
+interface:
+  protocols: [直流风扇, PWM 调速, 转速信号]
+  pins:
+    - { name: GND, type: ground, note: "1 脚，黑线" }
+    - { name: +12V, type: power, note: "2 脚，黄线" }
+    - { name: TACH, type: gpio, note: "3 脚，绿线，转速信号。控制板加上拉，并串肖特基二极管防高电压倒灌" }
+    - { name: PWM, type: pwm, note: "4 脚，蓝线。20% PWM 约 1050rpm，**0% PWM 为 0rpm（停转）**，所以不再需要低边 MOS 开关风扇电源" }
+  notes:
+    - "接头 A2543-4PIN（2.54mm 4 针风扇座），线长 200mm，另配 300mm 延长线"
+    - "PWM 信号频率和电平规格页没写，按 Intel 4 线风扇惯例（约 25kHz、开漏）设计，待读 Noctua PWM 白皮书核对"
+    - "2026-12-10 改 4 线的原因：3 线风扇用低边 MOS 做 PWM 时，转速信号不可靠，关断时转速线可能被抬到约 12V"
+performance:
+  airflow: { value: 8.9, unit: m³/h, source: spec }
+  noise: { value: 19.6, unit: dB(A), note: "最大转速时；20% PWM 约 1050rpm 时更安静", source: spec }
+  speed: { value: 5000, unit: rpm, note: "0–5000rpm", source: spec }
+mechanical:
+  size_mm: { x: 40, y: 40, z: 10, source: spec }
+environment:
+  operating_temp_c: { min: -10, max: 70, source: spec }
+  condensing_ok: false
+  condensing_source: spec
+sourcing:
+  - { platform: tmall, shop: "noctua旗舰店", url: "https://detail.tmall.com/item.htm?id=576157856375", variant: "NF-A4x10 pwm（只有这一个规格，12V）；人 2026-12-10 定正品，AI 已加购 2 个", price_cny: 125, price_type: quoted, date: "2026-12-10", checked_by: ai }
+known_issues:
+  - issue: "工作湿度 15–90%、IP50（规格页）：箱内设计上限 RH 70%，在范围内；不能直接淋水"
+    source: spec
+  - issue: "淘宝上 ¥12–13 的“猫头鹰 NF-A4x10 PWM”几乎肯定是假货，只在官方旗舰店或授权专卖店买"
+    source: null
+alternatives:
+  - id: noctua-nf-a4x10-flx
+    differences: [3 线、无 PWM 线, 8.2m³/h, 17.9dB(A)]
+used_in: [aiplant]
+sources:
+  spec: "https://www.noctua.at/en/products/nf-a4x10-pwm/specifications（AI 2026-12-10 通读）"

@@ -1,111 +1,1290 @@
 {
  "create": {
-  "projectId": "30637ee09dad9e697bd6a472716a3bc413f565254adc5afc19d6c1d99eab518c",
-  "schematicName": "Schematic11",
-  "schematicUuid": "9c52cb87ae4f6061",
+  "projectId": "fff60cbe4a6441dd9a65500645320e8a",
+  "schematicName": "Schematic6",
+  "schematicUuid": "90322aaabd61bb56",
   "schematics": [
-   "Schematic11"
+   "Schematic6"
   ],
   "pages": [
    {
     "name": "P1",
-    "uuid": "cb018d3b8bcaab5c"
+    "uuid": "cabf832c2fa6c7f0"
    },
    {
     "name": "P2",
-    "uuid": "f4861d98505d7f70"
+    "uuid": "59cb033839f52b37"
    },
    {
     "name": "P3",
-    "uuid": "b010e1a2fcd95dfd"
+    "uuid": "48ab7589e714c79b"
    },
    {
     "name": "P4",
-    "uuid": "595369276f492681"
+    "uuid": "3aa19828b09cd152"
    }
   ],
   "extra": []
  },
  "place_P1": {
   "page": "P1",
-  "parts": 10,
-  "wires": 63,
-  "flags": 10,
+  "parts": 19,
+  "wires": 80,
+  "flags": 19,
+  "labels": 45,
+  "persisted": {
+   "ok": true,
+   "value": {
+    "notApplicable": true,
+    "waitedMs": 0
+   }
+  }
+ },
+ "wires_P1": {
+  "seconds": [
+   1,
+   5
+  ],
+  "page": "P1",
+  "wires": 80,
+  "onCanvas": 64,
+  "failed": [],
+  "hidden": 80,
+  "saved": true
+ },
+ "place_P2": {
+  "page": "P2",
+  "parts": 25,
+  "wires": 78,
+  "flags": 18,
   "labels": 41,
   "persisted": {
    "ok": true,
    "value": {
-    "waitedMs": 518,
-    "pendingDocs": []
+    "notApplicable": true,
+    "waitedMs": 0
    }
   }
  },
- "place_P2": {
+ "wires_P2": {
+  "seconds": [
+   1,
+   4
+  ],
   "page": "P2",
-  "parts": 19,
-  "wires": 62,
-  "flags": 14,
-  "labels": 31,
-  "persisted": {
-   "ok": true,
-   "value": {
-    "waitedMs": 1094,
-    "pendingDocs": []
-   }
-  }
+  "wires": 78,
+  "onCanvas": 60,
+  "failed": [],
+  "hidden": 78,
+  "saved": true
  },
  "place_P3": {
   "page": "P3",
   "parts": 30,
-  "wires": 70,
-  "flags": 24,
-  "labels": 8,
+  "wires": 68,
+  "flags": 20,
+  "labels": 16,
   "persisted": {
    "ok": true,
    "value": {
-    "waitedMs": 1107,
-    "pendingDocs": []
+    "notApplicable": true,
+    "waitedMs": 0
    }
   }
  },
+ "wires_P3": {
+  "seconds": [
+   1,
+   3
+  ],
+  "page": "P3",
+  "wires": 68,
+  "onCanvas": 48,
+  "failed": [],
+  "hidden": 68,
+  "saved": true
+ },
  "place_P4": {
   "page": "P4",
-  "parts": 25,
-  "wires": 66,
-  "flags": 26,
+  "parts": 29,
+  "wires": 76,
+  "flags": 30,
   "labels": 5,
   "persisted": {
    "ok": true,
    "value": {
-    "waitedMs": 1094,
-    "pendingDocs": []
+    "notApplicable": true,
+    "waitedMs": 0
    }
   }
  },
+ "wires_P4": {
+  "seconds": [
+   0,
+   1
+  ],
+  "page": "P4",
+  "wires": 76,
+  "onCanvas": 0,
+  "failed": [
+   {
+    "net": "PUMP_EN_R",
+    "pts": [
+     [
+      110,
+      710
+     ],
+     [
+      130,
+      710
+     ],
+     [
+      130,
+      745
+     ],
+     [
+      180,
+      745
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "PUMP_EN",
+    "pts": [
+     [
+      220,
+      745
+     ],
+     [
+      240,
+      745
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "PUMP_G",
+    "pts": [
+     [
+      110,
+      700
+     ],
+     [
+      230,
+      700
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "GND",
+    "pts": [
+     [
+      230,
+      660
+     ],
+     [
+      230,
+      650
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "PUMP_G",
+    "pts": [
+     [
+      230,
+      700
+     ],
+     [
+      290,
+      700
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "PUMP_G",
+    "pts": [
+     [
+      290,
+      700
+     ],
+     [
+      310,
+      700
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "WATER_HIGH",
+    "pts": [
+     [
+      350,
+      700
+     ],
+     [
+      370,
+      700
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "PUMP_G",
+    "pts": [
+     [
+      290,
+      700
+     ],
+     [
+      290,
+      600
+     ],
+     [
+      545,
+      600
+     ],
+     [
+      545,
+      645
+     ],
+     [
+      555,
+      645
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "12V",
+    "pts": [
+     [
+      555,
+      665
+     ],
+     [
+      535,
+      665
+     ],
+     [
+      535,
+      725
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "12V",
+    "pts": [
+     [
+      535,
+      725
+     ],
+     [
+      490,
+      725
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "12V",
+    "pts": [
+     [
+      490,
+      725
+     ],
+     [
+      450,
+      725
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "12V",
+    "pts": [
+     [
+      535,
+      725
+     ],
+     [
+      535,
+      735
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "GND",
+    "pts": [
+     [
+      450,
+      685
+     ],
+     [
+      450,
+      675
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "GND",
+    "pts": [
+     [
+      490,
+      685
+     ],
+     [
+      490,
+      675
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "GND",
+    "pts": [
+     [
+      555,
+      655
+     ],
+     [
+      520,
+      655
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "GND",
+    "pts": [
+     [
+      520,
+      655
+     ],
+     [
+      520,
+      645
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "GND",
+    "pts": [
+     [
+      625,
+      650
+     ],
+     [
+      640,
+      650
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "GND",
+    "pts": [
+     [
+      640,
+      650
+     ],
+     [
+      640,
+      640
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "PUMP_DRV",
+    "pts": [
+     [
+      625,
+      660
+     ],
+     [
+      660,
+      660
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "PUMP_GQ",
+    "pts": [
+     [
+      700,
+      660
+     ],
+     [
+      730,
+      660
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "PUMP_GQ",
+    "pts": [
+     [
+      730,
+      660
+     ],
+     [
+      750,
+      660
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "GND",
+    "pts": [
+     [
+      730,
+      620
+     ],
+     [
+      730,
+      610
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "GND",
+    "pts": [
+     [
+      770,
+      640
+     ],
+     [
+      770,
+      630
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "PUMP_LS",
+    "pts": [
+     [
+      770,
+      680
+     ],
+     [
+      830,
+      680
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "PUMP_LS",
+    "pts": [
+     [
+      830,
+      680
+     ],
+     [
+      890,
+      680
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "12V",
+    "pts": [
+     [
+      830,
+      720
+     ],
+     [
+      830,
+      730
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "12V",
+    "pts": [
+     [
+      890,
+      690
+     ],
+     [
+      870,
+      690
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "12V",
+    "pts": [
+     [
+      870,
+      690
+     ],
+     [
+      870,
+      700
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "PUMP_DIR",
+    "pts": [
+     [
+      110,
+      690
+     ],
+     [
+      180,
+      690
+     ],
+     [
+      180,
+      595
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "PUMP_DIR",
+    "pts": [
+     [
+      180,
+      595
+     ],
+     [
+      200,
+      595
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "3V3",
+    "pts": [
+     [
+      240,
+      595
+     ],
+     [
+      240,
+      605
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "PUMP_DIR",
+    "pts": [
+     [
+      180,
+      595
+     ],
+     [
+      130,
+      595
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "GND",
+    "pts": [
+     [
+      110,
+      680
+     ],
+     [
+      125,
+      680
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "GND",
+    "pts": [
+     [
+      125,
+      680
+     ],
+     [
+      125,
+      670
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "12V",
+    "pts": [
+     [
+      195,
+      415
+     ],
+     [
+      175,
+      415
+     ],
+     [
+      175,
+      475
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "12V",
+    "pts": [
+     [
+      175,
+      475
+     ],
+     [
+      130,
+      475
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "12V",
+    "pts": [
+     [
+      130,
+      475
+     ],
+     [
+      90,
+      475
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "12V",
+    "pts": [
+     [
+      175,
+      475
+     ],
+     [
+      175,
+      485
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "GND",
+    "pts": [
+     [
+      90,
+      435
+     ],
+     [
+      90,
+      425
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "GND",
+    "pts": [
+     [
+      130,
+      435
+     ],
+     [
+      130,
+      425
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "GND",
+    "pts": [
+     [
+      195,
+      405
+     ],
+     [
+      160,
+      405
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "GND",
+    "pts": [
+     [
+      160,
+      405
+     ],
+     [
+      160,
+      395
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "GND",
+    "pts": [
+     [
+      265,
+      400
+     ],
+     [
+      280,
+      400
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "GND",
+    "pts": [
+     [
+      280,
+      400
+     ],
+     [
+      280,
+      390
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "PTC_EN",
+    "pts": [
+     [
+      195,
+      395
+     ],
+     [
+      185,
+      395
+     ],
+     [
+      185,
+      350
+     ],
+     [
+      140,
+      350
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "GND",
+    "pts": [
+     [
+      140,
+      310
+     ],
+     [
+      140,
+      300
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "PTC_EN",
+    "pts": [
+     [
+      140,
+      350
+     ],
+     [
+      100,
+      350
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "PTC_DRV",
+    "pts": [
+     [
+      265,
+      410
+     ],
+     [
+      300,
+      410
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "PTC_G",
+    "pts": [
+     [
+      340,
+      410
+     ],
+     [
+      370,
+      410
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "PTC_G",
+    "pts": [
+     [
+      370,
+      410
+     ],
+     [
+      390,
+      410
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "GND",
+    "pts": [
+     [
+      370,
+      370
+     ],
+     [
+      370,
+      360
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "GND",
+    "pts": [
+     [
+      410,
+      390
+     ],
+     [
+      410,
+      380
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "PTC_LS",
+    "pts": [
+     [
+      410,
+      430
+     ],
+     [
+      410,
+      450
+     ],
+     [
+      520,
+      450
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "12V",
+    "pts": [
+     [
+      520,
+      460
+     ],
+     [
+      500,
+      460
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "12V",
+    "pts": [
+     [
+      500,
+      460
+     ],
+     [
+      500,
+      470
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "12V",
+    "pts": [
+     [
+      765,
+      415
+     ],
+     [
+      745,
+      415
+     ],
+     [
+      745,
+      475
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "12V",
+    "pts": [
+     [
+      745,
+      475
+     ],
+     [
+      700,
+      475
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "12V",
+    "pts": [
+     [
+      700,
+      475
+     ],
+     [
+      660,
+      475
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "12V",
+    "pts": [
+     [
+      745,
+      475
+     ],
+     [
+      745,
+      485
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "GND",
+    "pts": [
+     [
+      660,
+      435
+     ],
+     [
+      660,
+      425
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "GND",
+    "pts": [
+     [
+      700,
+      435
+     ],
+     [
+      700,
+      425
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "GND",
+    "pts": [
+     [
+      765,
+      405
+     ],
+     [
+      730,
+      405
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "GND",
+    "pts": [
+     [
+      730,
+      405
+     ],
+     [
+      730,
+      395
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "GND",
+    "pts": [
+     [
+      835,
+      400
+     ],
+     [
+      850,
+      400
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "GND",
+    "pts": [
+     [
+      850,
+      400
+     ],
+     [
+      850,
+      390
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "HEATER_EN",
+    "pts": [
+     [
+      765,
+      395
+     ],
+     [
+      755,
+      395
+     ],
+     [
+      755,
+      350
+     ],
+     [
+      710,
+      350
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "GND",
+    "pts": [
+     [
+      710,
+      310
+     ],
+     [
+      710,
+      300
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "HEATER_EN",
+    "pts": [
+     [
+      710,
+      350
+     ],
+     [
+      650,
+      350
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "HEAT_DRV",
+    "pts": [
+     [
+      835,
+      410
+     ],
+     [
+      870,
+      410
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "HEAT_G",
+    "pts": [
+     [
+      910,
+      410
+     ],
+     [
+      940,
+      410
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "HEAT_G",
+    "pts": [
+     [
+      940,
+      410
+     ],
+     [
+      960,
+      410
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "GND",
+    "pts": [
+     [
+      940,
+      370
+     ],
+     [
+      940,
+      360
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "GND",
+    "pts": [
+     [
+      980,
+      390
+     ],
+     [
+      980,
+      380
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "HEAT_LS",
+    "pts": [
+     [
+      980,
+      430
+     ],
+     [
+      980,
+      450
+     ],
+     [
+      1090,
+      450
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "12V",
+    "pts": [
+     [
+      1090,
+      460
+     ],
+     [
+      1070,
+      460
+     ]
+    ],
+    "err": "create failed!"
+   },
+   {
+    "net": "12V",
+    "pts": [
+     [
+      1070,
+      460
+     ],
+     [
+      1070,
+      470
+     ]
+    ],
+    "err": "create failed!"
+   }
+  ],
+  "hidden": 0,
+  "saved": true
+ },
  "check": {
   "hidden": {
-   "P1": 22,
-   "P2": 31,
-   "P3": 62,
-   "P4": 61
+   "P1": 0,
+   "P2": 0,
+   "P3": 0,
+   "P4": 0
   },
   "consistent": {
    "ok": true,
    "timeout": false,
-   "startTime": 1796778194051,
-   "endTime": 1796778194582
+   "startTime": 1797067775486,
+   "endTime": 1797067777317
   },
-  "bomError": "Error: TypeError: Cannot read properties of undefined (reading 'uuid')",
-  "saved": true,
+  "bomError": null,
+  "saved": {
+   "P1": true,
+   "P2": true,
+   "P3": true,
+   "P4": true
+  },
   "persisted": {
    "ok": true,
    "value": {
-    "waitedMs": 0,
-    "pendingDocs": []
+    "notApplicable": true,
+    "waitedMs": 0
    }
   }
  },
  "drc_summary": {
+  "warn:ONENETNAME": 150,
   "warn:ATTRMATCHCODE": 1
  }
 }

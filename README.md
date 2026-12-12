@@ -5,6 +5,8 @@
 
 ⚠️ 项目处于早期阶段（2026-12 启动）。下文标注“规划中”的命令尚未实现，完成后会更新本文件。
 
+进度见 [docs/status.md](docs/status.md)，待办见 [docs/todo.md](docs/todo.md)。
+
 ## 项目组成
 
 | 部分 | 目录 | 说明 | 状态 |
@@ -58,14 +60,14 @@ python -m venv .venv
 .venv\Scripts\python -m pytest -v
 ```
 
-预期结果：`35 passed`（不需要硬件、API key 或 EDA 客户端；仓库里已存了嘉立创EDA 导出的网表，用来做对比）。
+预期结果：`37 passed`（不需要硬件、API key 或 EDA 客户端；仓库里已存了嘉立创EDA 导出的网表，用来做对比）。
 
 ## 测试案例
 
 | # | 案例 | 运行命令 | 预期结果 |
 |---|---|---|---|
 | 1 | 箱体布局检查：灯距、水位、屏幕放得下、开孔只在顶板等 12 项 | `.venv\Scripts\python -m pytest tests/test_layout.py -v` | 2 passed |
-| 2 | 热学计算：湿度 70% 不起雾、PTC 功率够、一口气能到 1000ppm | `.venv\Scripts\python -m pytest tests/test_thermal.py -v` | 4 passed |
+| 2 | 热学计算：春秋 70% / 冬天 0°C 贴 XPS 65% 不起雾、PTC 功率够、0°C 不贴 XPS 不够、一口气能到 1000ppm | `.venv\Scripts\python -m pytest tests/test_thermal.py -v` | 6 passed |
 | 3 | 引脚和电源：不重复、不用启动 / PSRAM 引脚、GPIO20 不读泵栅极、IO 扩展只接输入、功率预算对得上 | `.venv\Scripts\python -m pytest tests/test_pins.py -v` | 8 passed |
 | 4 | 模块库和物料清单：格式、每个数字有出处、BOM 引用存在 | `.venv\Scripts\python -m pytest tests/test_library_bom.py -v` | 2 passed |
 | 5 | 装配和采购：装配步骤用到的零件数量 = BOM、每个 3D 零件都装上、故意改错能被发现 | `.venv\Scripts\python -m pytest tests/test_assembly_purchase.py -v` | 6 passed |
@@ -85,3 +87,6 @@ python -m venv .venv
 ## 许可
 
 待定。
+参与话题
+
+##嘉立创EDA AI生态热身赛

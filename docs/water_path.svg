@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 800" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="15">
+  <defs>
+    <!-- 穿板宝塔接头：中间法兰 + 螺母，两头宝塔 -->
+    <g id="bulk">
+      <rect x="-14" y="-4" width="28" height="8" fill="#9e9e9e"/>
+      <rect x="-3" y="-11" width="6" height="22" fill="#616161"/>
+      <polygon points="-14,-5 -20,-2 -20,2 -14,5" fill="#9e9e9e"/>
+      <polygon points="14,-5 20,-2 20,2 14,5" fill="#9e9e9e"/>
+    </g>
+    <!-- 快拆接头：公母两半 -->
+    <g id="qd">
+      <rect x="-16" y="-8" width="16" height="16" rx="3" fill="#1e88e5"/>
+      <rect x="0" y="-6" width="16" height="12" rx="3" fill="#ffffff" stroke="#1e88e5" stroke-width="2"/>
+    </g>
+    <!-- 宝塔直通（软接头）：两头宝塔 -->
+    <g id="barb">
+      <polygon points="-12,-5 -4,-3 -4,3 -12,5" fill="#bdbdbd" stroke="#757575"/>
+      <rect x="-4" y="-4" width="8" height="8" fill="#9e9e9e"/>
+      <polygon points="12,-5 4,-3 4,3 12,5" fill="#bdbdbd" stroke="#757575"/>
+    </g>
+  </defs>
+  <rect width="1300" height="800" fill="#ffffff"/>
+  <text x="30" y="38" font-size="24" font-weight="bold" fill="#222">桌面番茄 · 水路（从正面看，不按比例）</text>
+  <text x="30" y="64" fill="#666">一根黑色食品级硅胶管 4×6mm 走到底：桌边水桶 ⇄ 蠕动泵 ⇄ 水箱。泵正转 = 补水，反转 = 排水（方向开关切换）</text>
+
+  <line x1="20" y1="740" x2="1280" y2="740" stroke="#999" stroke-width="2"/>
+  <text x="1230" y="762" fill="#999">桌面</text>
+
+  <!-- 展示柜 -->
+  <rect x="60" y="130" width="400" height="610" fill="#eef7ff" stroke="#5b8fc7" stroke-width="3"/>
+  <rect x="60" y="130" width="400" height="20" fill="#c9a27a"/>
+  <rect x="60" y="720" width="400" height="20" fill="#c9a27a"/>
+  <text x="70" y="172" fill="#5b8fc7">展示柜 25×25×60cm</text>
+  <rect x="400" y="130" width="30" height="20" fill="#333"/>
+  <text x="130" y="120" fill="#333">③ 顶板 Ø50 穿线孔</text>
+  <rect x="155" y="712" width="210" height="8" fill="#ff7043"/>
+  <polygon points="120,420 400,420 385,712 135,712" fill="#c0392b" opacity="0.85"/>
+  <rect x="115" y="412" width="290" height="8" fill="#222"/>
+  <rect x="129" y="510" width="262" height="202" fill="#3a8fd9" opacity="0.55"/>
+  <text x="205" y="458" fill="#fff" font-weight="bold">水箱：5L 红色方桶</text>
+  <text x="205" y="480" fill="#fff" font-size="13">盖子贴黑膜挡光</text>
+  <text x="205" y="560" fill="#fff" font-size="13">营养液约 3.6L</text>
+  <text x="205" y="578" fill="#fff" font-size="13">满水位离箱底 120mm</text>
+  <rect x="240" y="380" width="40" height="60" fill="#555"/>
+  <path d="M260 380 C250 330 230 310 225 280 M260 380 C270 330 295 300 300 270" stroke="#4caf50" stroke-width="6" fill="none"/>
+  <line x1="300" y1="290" x2="300" y2="708" stroke="#aaa" stroke-width="4"/>
+  <rect x="150" y="412" width="45" height="230" fill="#eeeeee" stroke="#999"/>
+  <circle cx="172" cy="510" r="9" fill="#ff4d4d"/>
+  <circle cx="172" cy="615" r="9" fill="#ffd24d"/>
+  <text x="18" y="505" fill="#d32f2f" font-size="13">高水位浮球</text>
+  <text x="18" y="520" fill="#d32f2f" font-size="13">（满了硬件停泵）</text>
+  <text x="18" y="612" fill="#b8860b" font-size="13">低水位浮球</text>
+  <text x="18" y="627" fill="#b8860b" font-size="13">（缺水报警）</text>
+  <rect x="90" y="712" width="30" height="8" fill="#ff4d4d"/>
+  <text x="66" y="704" fill="#d32f2f" font-size="13">漏水检测</text>
+
+  <!-- 箱内水管 -->
+  <path d="M370 704 L370 412" stroke="#111" stroke-width="7" fill="none"/>
+  <path d="M370 352 L420 330 L420 150" stroke="#111" stroke-width="7" fill="none"/>
+  <path d="M370 412 L370 368" stroke="#111" stroke-width="7" fill="none"/>
+  <use href="#qd" x="370" y="360" transform="rotate(90 370 360)"/>
+  <text x="474" y="350" fill="#111">② 快拆接头</text><text x="474" y="370" fill="#111" font-size="13">（盖子上方约 5cm）</text>
+  <line x1="382" y1="360" x2="470" y2="348" stroke="#bbb"/>
+  <text x="380" y="730" fill="#111" font-size="13">① 管口离箱底 5mm</text>
+  <text x="378" y="404" fill="#111" font-size="12">Ø6 紧配孔</text>
+
+  <!-- 出顶板，竖线槽 -->
+  <path d="M420 150 L420 112 L490 112 L490 655 L527 655" stroke="#111" stroke-width="7" fill="none"/>
+  <rect x="478" y="130" width="24" height="610" fill="#e8553f" opacity="0.35"/>
+  <text x="508" y="220" fill="#c0392b">④ 竖线槽</text>
+  <text x="508" y="240" fill="#c0392b" font-size="13">（展示柜右侧外，</text><text x="508" y="258" fill="#c0392b" font-size="13">管线一起走）</text>
+
+  <!-- 番茄巴士 -->
+  <rect x="520" y="520" width="280" height="210" rx="30" fill="#e8553f"/>
+  <circle cx="580" cy="740" r="14" fill="#333"/><circle cx="740" cy="740" r="14" fill="#333"/>
+  <text x="560" y="555" fill="#fff" font-weight="bold">番茄巴士（控制盒）</text>
+  <rect x="590" y="625" width="130" height="62" rx="6" fill="#2f8f83"/>
+  <text x="605" y="650" fill="#fff">蠕动泵 12V</text>
+  <text x="605" y="672" fill="#fff" font-size="13">225mL/min 标称</text>
+  <!-- 泵管（灰色软管，泵自带 4×1#）-->
+  <path d="M547 655 L590 655 M720 655 L773 655" stroke="#9e9e9e" stroke-width="7" fill="none"/>
+  <use href="#bulk" x="540" y="655"/>
+  <use href="#bulk" x="780" y="655"/>
+  <text x="528" y="582" fill="#fff" font-size="13">⑤ 车尾“油箱盖”：穿板接头 ×2，</text>
+  <text x="528" y="600" fill="#fff" font-size="13">内侧插泵自带的灰色泵管</text>
+  <rect x="740" y="570" width="36" height="22" rx="4" fill="#ff9f43"/>
+  <text x="690" y="508" fill="#e67e22">方向开关：补水 / 排水</text>
+
+  <!-- 去桌边水桶 -->
+  <path d="M787 655 L850 655 L850 500 L960 500 L960 514" stroke="#111" stroke-width="7" fill="none"/>
+  <rect x="890" y="530" width="200" height="210" fill="#222"/>
+  <rect x="885" y="522" width="210" height="10" fill="#111"/>
+  <path d="M960 535 L960 732" stroke="#777" stroke-width="7" fill="none"/>
+  <use href="#bulk" x="960" y="524" transform="rotate(90 960 524)"/>
+  <circle cx="1040" cy="527" r="4" fill="#fff"/>
+  <text x="910" y="600" fill="#fff" font-weight="bold">桌边水桶</text>
+  <text x="910" y="624" fill="#fff">8L 黑色方桶</text>
+  <text x="910" y="648" fill="#ccc" font-size="13">平时装清水 / 营养液</text>
+  <text x="1030" y="510" fill="#111" font-size="13">⑦ Ø3 通气孔</text>
+  <text x="866" y="488" fill="#111">⑥ 盖上穿板接头</text>
+  <text x="970" y="716" fill="#ccc" font-size="13">管口贴桶底</text>
+
+  <!-- 两种工作方式 -->
+  <rect x="650" y="90" width="620" height="170" fill="#fafafa" stroke="#ddd"/>
+  <text x="670" y="118" font-weight="bold" fill="#222">两种工作方式</text>
+  <text x="670" y="146" fill="#1b5e20">补水（平时，开关拨“补水”）：水桶 → 泵正转 → 水箱</text>
+  <text x="690" y="168" fill="#555" font-size="13">ESP32 每天自动补，单日 ≤ 300mL；水满时高水位浮球直接切断泵（不靠程序）</text>
+  <text x="670" y="198" fill="#b71c1c">排水（换液，开关拨“排水”，屏幕确认）：水箱 → 泵反转 → 水桶</text>
+  <text x="690" y="220" fill="#555" font-size="13">先把水桶倒空；抽干后倒掉旧液，装新液，拨回“补水”抽进去</text>
+  <text x="670" y="248" fill="#555" font-size="13">泵停时滚轮夹住管子，不会虹吸；水管全程黑色，不长藻，也和透明气管分得开</text>
+
+  <!-- 接头图例 -->
+  <rect x="650" y="280" width="620" height="190" fill="#fafafa" stroke="#ddd"/>
+  <text x="670" y="308" font-weight="bold" fill="#222">图上的接头（都是 4mm，配内径 4 / 外径 6 的管子）</text>
+  <use href="#bulk" x="700" y="340"/>
+  <text x="735" y="345" fill="#222">穿板宝塔接头 ×3：管子穿过外壳 / 桶盖处，螺母夹紧，管子拉不动</text>
+  <use href="#qd" x="700" y="380"/>
+  <text x="735" y="385" fill="#222">快拆接头 1 对：端水箱前拔开（带自封阀的，拔开两头都不滴）</text>
+  <path d="M680 420 L720 420" stroke="#9e9e9e" stroke-width="7"/>
+  <text x="735" y="425" fill="#222">泵管（软管）：蠕动泵自带 4×1#，直接插在穿板接头的内侧宝塔上</text>
+  <path d="M680 455 L720 455" stroke="#111" stroke-width="7"/>
+  <text x="735" y="460" fill="#222">黑色食品级硅胶管 4×6：其余全部，约 2.2m（买 3m）</text>
+</svg>

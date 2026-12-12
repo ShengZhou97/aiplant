@@ -39,8 +39,9 @@ COURTYARD = {
     "CONN-TH_XH-3A": (-4.95, -4.6, 4.95, 3.4),
     "CONN-TH_B2B-XH-A-LF-SN": (-3.7, -4.6, 3.7, 3.4),
     "CAP-SMD_BD6.3-L6.6-W6.6-FD": (-4.6, -3.55, 4.6, 3.55),     # 电解电容罐体 6.6×6.6，焊盘伸出两边
+    "IND-SMD_L12.5-W12.5": (-7.2, -6.5, 7.2, 6.5),               # 33µH 功率电感本体 12.5×12.5
+    "HDR-TH_22P-P2.54-V-F": (-28.0, -1.3, 28.0, 1.3),            # 1×22 母座本体
 }
-DEVKIT = "CONN-TH_ESP32-S3-DEVKITC-1U-N8"
 
 
 def rot(x, y, r):
@@ -70,9 +71,7 @@ def box_rot(b, r):
 
 
 def courtyards(fp: str, x, y, r) -> list[tuple]:
-    if fp == DEVKIT:        # 开发板架在母座上，只算两条母座的占地，开发板下面还能放贴片
-        bs = [(-12.7, -28.2, -10.2, 28.2), (10.2, -28.2, 12.7, 28.2)]
-    elif fp in COURTYARD:
+    if fp in COURTYARD:
         bs = [COURTYARD[fp]]
     else:
         ps = pads_of(fp, 0, 0, 0)
@@ -92,7 +91,7 @@ def courtyards(fp: str, x, y, r) -> list[tuple]:
 def layout() -> dict[str, tuple]:
     P: dict[str, tuple] = {}
 
-    # ---- 下边：螺丝端子一排，y = 6 ----
+    # ---- 下边：端子一排，y = 6 ----
     def lowside_bottom(name, xc, diode=True):
         """小电流低边开关（AO3400A），端子在下，二极管、MOS、电阻往上叠"""
         P[f"{name}.J"] = (xc, 6, 0)
@@ -102,38 +101,49 @@ def layout() -> dict[str, tuple]:
         P[f"{name}.Rg"] = (xc + 3.6, 23, 90)
         P[f"{name}.Rpd"] = (xc + 0.6, 23, 90)
 
-    def driver_bottom(name, xc):
-        """大电流：TO-252 散热焊盘（漏极）朝下靠近端子，驱动芯片在上"""
-        P[f"{name}.J"] = (xc, 6, 0)
+    def driver_bottom(name, xc, rin=True):
+        """大电流：TO-252 散热焊盘（漏极）朝下靠近端子，驱动芯片 UCC27517A 在上"""
+        P[f"{name}.J" if name != "pump" else "pump.JP"] = (xc, 6, 0)
         P[f"{name}.Q"] = (xc, 18, 270)
         P[f"{name}.Rg"] = (xc + 2.3, 25.5, 90)
-        P[f"{name}.Rpd"] = (xc + 5, 25.5, 90)
+        P[f"{name}.Rpd" if name != "pump" else "pump.Rpd2"] = (xc + 5, 25.5, 90)
         P[f"{name}.U"] = (xc, 30, 180)
         P[f"{name}.C2"] = (xc + 3.5, 33.5, 0)
         P[f"{name}.C1"] = (xc + 3.5, 36.5, 0)
-        P[f"{name}.Rin"] = (xc - 3.5, 33.5, 90)
+        if rin:
+            P[f"{name}.Rin"] = (xc - 3.5, 33.5, 90)
 
-    # 蠕动泵：联锁插座 J20 和泵端子 J21 挨着
-    P["pump.JP"] = (35, 6, 0)
+    # 蠕动泵：控制插座 J21（方向开关 + 高水位浮球）在左，泵端子 J22 和驱动在右
     P["pump.J"] = (20, 6, 0)
-    P["pump.D"] = (35, 13, 0)
-    P["pump.Q"] = (37.5, 18, 90)
-    P["pump.Rpd"] = (30.5, 18, 90)
-    P["pump.Rs"] = (33, 23.5, 0)
     P["pump.Ren"] = (23.5, 14, 90)
     P["pump.Rdir"] = (20, 14, 90)
-    lowside_bottom("LED", 48, diode=False)
-    lowside_bottom("AIR", 60)
-    P["th.J"] = (72, 6, 0)
-    driver_bottom("HEAT", 85)
-    driver_bottom("PTC", 99)
+    driver_bottom("pump", 36, rin=False)
+    P["pump.Rpd"] = (32.5, 33.5, 90)          # UCC 输入下拉（PUMP_G）
+    P["pump.Rs"] = (32.5, 38.5, 90)           # PUMP_G → ESP32 读高水位
+    P["pump.D"] = (44, 15, 90)                # SS34 续流，紧挨泵端子
+    lowside_bottom("LED", 50, diode=False)
+    lowside_bottom("AIR", 62)
+    driver_bottom("HEAT", 77)
+    driver_bottom("PTC", 92)
     # 12V 输入：端子、TVS、两个 100µF
-    P["in.J"] = (113, 6, 0)
-    P["in.D"] = (113, 13.5, 0)
-    P["in.C1"] = (113, 21, 0)
-    P["in.C2"] = (113, 29, 0)
+    P["in.J"] = (108, 6, 0)
+    P["in.D"] = (108, 13.5, 0)
+    P["in.C1"] = (108, 21, 0)
+    P["in.C2"] = (108, 29, 0)
 
-    # ---- 左边：XH 插座竖排，x = 5 ----
+    # ---- 右下：5V 降压 LM2596S-5.0，按数据手册 Layout 要点 ----
+    # 1–5 脚朝下（y≈17），散热焊盘（= 地）朝上；输入电容、续流二极管紧挨 1、2 脚，
+    # “输入电容 → 1 脚 → 2 脚 → 二极管 → 地 → 输入电容”这个开关环路最小（手画铜，见 power_copper）
+    P["buck.U"] = (128, 22, 90)
+    P["buck.Cin"] = (118.5, 11.5, 270)        # 100µF：+ 在上（y≈14.2），地在下
+    P["buck.Cin2"] = (124.6, 12.8, 270)       # 10µF 陶瓷：正对 1 脚下面
+    P["buck.D"] = (128, 10.5, 270)            # SS34：阴极（开关节点）朝上
+    P["buck.L"] = (140.5, 15, 270)            # 33µH：1 脚（开关节点）在下
+    P["buck.Co1"] = (141, 28, 90)             # 100µF：+ 朝下紧挨电感 2 脚
+    P["buck.Co2"] = (141, 38, 90)
+    P["buck.C"] = (141, 45, 90)
+
+    # ---- 左边：XH 插座竖排，x = 7 ----
     def lowside_left(name, yc, diode=True, tach=False):
         P[f"{name}.J"] = (7, yc, 270)
         if diode:
@@ -146,34 +156,42 @@ def layout() -> dict[str, tuple]:
 
     lowside_left("BUZ", 20, diode=False)
     lowside_left("VIB", 30)
-    lowside_left("FANE", 41.5, tach=True)
-    lowside_left("FANC", 53.5, tach=True)
-    P["cam.J"] = (7, 64, 270)
-    P["buck.J"] = (7, 75, 270)
-    P["buck.C"] = (13, 75, 90)
-    P["touch.J"] = (7, 86, 270)
+    lowside_left("FANE", 42, tach=True)       # 4 线风扇：D 是测速线的肖特基保护
+    lowside_left("FANC", 56, tach=True)
+    P["cam.J"] = (7, 68, 270)
+    P["touch.J"] = (7, 78, 270)
 
-    # ---- 中间：开发板横放，天线（1 脚那头）朝左，USB 朝右 ----
-    P["mcu.U"] = (70, 64, 90)
+    # ---- 中间：ESP32-S3 开发板插在两条 1×22 母座上，横放，天线（1 脚那头）朝左，USB 朝右 ----
+    # 开发板正面朝上、天线朝上时 J1 在左边；转成天线朝左后 J1（JL）在下、J3（JR）在上，两排中心距 25.4mm
+    P["mcu.JL"] = (70, 51.3, 0)
+    P["mcu.JR"] = (70, 76.7, 0)
 
-    # ---- 上边：传感器 / 屏幕插座，y = 94 ----
-    top = [("disp.JA", 17), ("disp.JB", 31), ("co2.J", 45), ("wt.J", 57.5), ("i2c0.J", 70),
-           ("i2c1.J1", 84), ("i2c1.J2", 98), ("low.J", 110), ("leak.J", 121)]
-    for key, x in top:
+    # ---- 上边：传感器 / 屏幕插座，y = 92 ----
+    # 顺序按它们接到的开发板引脚 / PCF8574 从左到右排，飞线不交叉（屏幕两个插座挨着，一根排线过去）
+    order = ["disp.JA", "disp.JB", "co2.J", "i2c0.J", "wt.J", "i2c1.J1", "i2c1.J2", "leak.J", "low.J"]
+    X = dict(zip(order, [17, 31, 45, 57.5, 70, 84, 98, 110, 121]))
+    for key, x in X.items():
         P[key] = (x, 92, 180)
-    P["wt.R"] = (57.5, 86, 0)
-    P["i2c0.Rsda"] = (67, 86, 90)
-    P["i2c0.Rscl"] = (70, 86, 90)
-    P["i2c0.C"] = (74, 86, 90)
-    P["i2c1.Rsda"] = (89, 86, 90)
-    P["i2c1.Rscl"] = (92, 86, 90)
-    P["i2c1.C"] = (96, 86, 90)
-    P["low.R"] = (110, 86, 0)
-    P["leak.R"] = (121, 86, 0)
+    P["disp.Rrst"] = (X["disp.JB"] - 2, 85.5, 90)
+    P["disp.Crst"] = (X["disp.JB"] + 2, 85.5, 90)
+    P["wt.R"] = (X["wt.J"], 86, 0)
+    for g, j in (("i2c0", "i2c0.J"), ("i2c1", "i2c1.J1")):
+        P[f"{g}.Rsda"] = (X[j] - 3, 86, 90)
+        P[f"{g}.Rscl"] = (X[j], 86, 90)
+        P[f"{g}.C"] = (X[j] + 4, 86, 90)
+    P["leak.Rg"] = (X["leak.J"] - 5.5, 84, 90)
+    P["leak.R"] = (X["leak.J"], 86, 0)
+    P["leak.Q"] = (X["leak.J"] + 5.5, 84, 0)  # AO3401A：只在读数时给漏水模块供电
+    P["low.R"] = (X["low.J"] + 1, 86, 0)
 
     # ---- 右边：PCF8574 ----
-    P["pcf.U"] = (128, 60, 0)
-    P["pcf.C"] = (128, 69, 0)
+    P["pcf.U"] = (126, 66, 0)
+    P["pcf.C"] = (126, 75, 0)
+
+    # 按键插座（2026-12-11 加）：上边一排最右，上拉电阻在它下面
+    P["btn.J"] = (134, 92, 180)
+    for i, dx in ((1, -3), (2, 0), (3, 3)):
+        P[f"btn.R{i}"] = (134 + dx, 86, 90)
     return P
 
 
@@ -183,12 +201,29 @@ def layout() -> dict[str, tuple]:
 # ======================================================================
 
 def power_copper(P) -> dict:
+    """大电流铜，按 1oz 铜、温升 10°C 的线宽表（1A≈0.7mm，2A≈1.5mm，3A≈2.5mm）：
+    - 12V 母线：顶层 + 底层各 3mm，沿板子下边连所有 12V 端子（PTC 约 4A + 加热垫约 2.5A 都从这里过）
+    - PTC、加热垫的负载回路：MOS 散热焊盘 → 端子，3mm / 2.5mm 直线
+    - 源极地：顶层宽铜 + 4 个 0.5mm 大过孔 → 底层 2.5mm 地线回 12V 输入端子
+    - 5V 降压：开关环路（输入电容、1 脚、2 脚、续流二极管、电感、输出电容）全部手画
+    """
     tracks, vias = [], []
-    # 12V 母线：顶层，端子排下方（板边和端子焊盘之间），接 12V 输入、PTC、加热垫端子的 1 脚
-    xs = [P["HEAT.J"][0] - 2.5, P["PTC.J"][0] - 2.5, P["in.J"][0] - 2.5]
-    tracks.append({"net": "12V", "layer": 1, "w": 2.5, "pts": [(xs[0], 6), (xs[0], 2.5), (xs[2], 2.5), (xs[2], 6)]})
-    tracks.append({"net": "12V", "layer": 1, "w": 2.5, "pts": [(xs[1], 2.5), (xs[1], 6)]})
-    # MOS 源极：顶层宽铜连到 4 个大过孔（0.5/1.0mm），底层 2.5mm 地线回到 12V 输入端子的地（嘉立创默认规则线宽上限 100mil）
+    BUS_Y, BUS_W = 2.5, 2.5                         # 嘉立创默认规则线宽上限 100mil（2.54mm）：两层各 2.5mm 并联
+    xs = sorted({P[k][0] - 2.5 for k in ("pump.JP", "LED.J", "AIR.J", "HEAT.J", "PTC.J", "in.J")})
+    for layer in (1, 2):
+        tracks.append({"net": "12V", "layer": layer, "w": BUS_W, "pts": [(x, BUS_Y) for x in xs]})
+        for x in xs:
+            tracks.append({"net": "12V", "layer": layer, "w": 2.0, "pts": [(x, BUS_Y), (x, 6)]})
+    for name, w in (("PTC", 2.5), ("HEAT", 2.5), ("pump", 1.5)):
+        q = P[f"{name}.Q"]
+        jx = P[f"{name}.J" if name != "pump" else "pump.JP"][0] + 2.5
+        tracks.append({"net": f"{name.upper()}_LS", "layer": 1, "w": w, "pts": [(jx, q[1] - 6.5), (jx, 6)]})
+    # PTC 约 4A：顶层 2.5mm 之外，底层再并一条 2.5mm（散热焊盘里打 2 个过孔下去，端子是插件，两层相通）
+    qx, qy, _ = P["PTC.Q"]
+    px = qx + 1.2
+    for dy in (-5.5, -4.0):
+        vias.append({"net": "PTC_LS", "x": px, "y": qy + dy, "hole": 0.5, "dia": 1.0})
+    tracks.append({"net": "PTC_LS", "layer": 2, "w": 2.5, "pts": [(px, qy - 4.0), (px, 9.0), (P["PTC.J"][0] + 2.5, 7.5), (P["PTC.J"][0] + 2.5, 6)]})
     for name in ("HEAT", "PTC"):
         x, y, _ = P[f"{name}.Q"]
         sx, sy = x - 2.27, y + 3.29                 # TO-252 转 270° 后源极（3 脚）的位置
@@ -200,16 +235,71 @@ def power_copper(P) -> dict:
     gy = P["PTC.Q"][1] + 3.29
     jx = P["in.J"][0] + 2.5
     tracks.append({"net": "GND", "layer": 2, "w": 2.5, "pts": [(hx, gy), (jx - 7.5, gy), (jx, gy - 7.5), (jx, 6)]})
+
+    # ---- 5V 降压（坐标跟着 layout() 里 buck.* 的位置算）----
+    ux, uy, _ = P["buck.U"]
+    pin = lambda k: (ux - 3.4 + 1.7 * (k - 1), uy - 4.95)          # 1–5 脚
+    cin_p = (P["buck.Cin"][0], P["buck.Cin"][1] + 2.67)
+    cin_n = (P["buck.Cin"][0], P["buck.Cin"][1] - 2.67)
+    c2_p = (P["buck.Cin2"][0], P["buck.Cin2"][1] + 1.0)
+    c2_n = (P["buck.Cin2"][0], P["buck.Cin2"][1] - 1.0)
+    d_k = (P["buck.D"][0], P["buck.D"][1] + 2.2)
+    d_a = (P["buck.D"][0], P["buck.D"][1] - 2.2)
+    l1 = (P["buck.L"][0] - 2, P["buck.L"][1] - 5.18)
+    l2 = (P["buck.L"][0], P["buck.L"][1] + 5.18)
+    co_p = (P["buck.Co1"][0], P["buck.Co1"][1] - 2.67)
+    y12 = pin(1)[1] - 0.85
+    tracks.append({"net": "12V", "layer": 1, "w": 1.2, "pts": [cin_p, (cin_p[0], y12), (pin(1)[0], y12), pin(1)]})
+    tracks.append({"net": "12V", "layer": 1, "w": 1.0, "pts": [c2_p, (c2_p[0], y12)]})
+    ysw = pin(2)[1] - 2.85
+    tracks.append({"net": "BUCK_SW", "layer": 1, "w": 1.2, "pts": [pin(2), (pin(2)[0], ysw), (d_k[0], ysw), d_k]})
+    tracks.append({"net": "BUCK_SW", "layer": 1, "w": 1.5, "pts": [d_k, (l1[0] - 2.5, d_k[1]), (l1[0], l1[1] + 0.5)]})
+    tracks.append({"net": "GND", "layer": 1, "w": 1.5, "pts": [(cin_n[0], d_a[1]), (c2_n[0], d_a[1]), d_a]})
+    tracks.append({"net": "GND", "layer": 1, "w": 1.0, "pts": [c2_n, (c2_n[0], d_a[1])]})
+    tracks.append({"net": "5V", "layer": 1, "w": 1.5, "pts": [(co_p[0], l2[1]), co_p]})
+    for dx in (-2.0, 0.0, 2.0):                     # 散热焊盘（地）下面打过孔到底层地，帮芯片散热
+        for dy in (1.5, 4.0):
+            vias.append({"net": "GND", "x": ux + dx, "y": uy + dy, "hole": 0.4, "dia": 0.8})
+    vias.append({"net": "GND", "x": d_a[0] + 2.2, "y": d_a[1], "hole": 0.4, "dia": 0.8})
+    vias.append({"net": "GND", "x": cin_n[0] - 1.8, "y": d_a[1], "hole": 0.4, "dia": 0.8})
     return {"tracks": tracks, "vias": vias}
+
+
+# ESP32-S3 开发板的 PCB 天线（1 脚那头，母座外面）：天线下面不铺铜、不走线（两层都禁）
+def keepouts(P) -> list[tuple]:
+    # 开发板（YD-ESP32-S3 / zave，人量 57.15×27.94mm）：商品图上 WROOM 模组的天线**伸出开发板 1 脚那头约 6.5mm**，
+    # 天线下面整块都在开发板外面、离本板约 11mm 高。禁布区：从开发板板边往外 14mm（天线 6.5 + 余量），
+    # 往里 0.5mm（再往里就是母座）；宽度两排母座各再往外 4mm（模组宽 18mm，比两排之间宽）。两层都不铺铜、不走线
+    end = P["mcu.JL"][0] - 57.15 / 2               # 开发板 1 脚那头的板边
+    return [(end - 14.0, P["mcu.JL"][1] - 4, end + 0.5, P["mcu.JR"][1] + 4)]
+
+
+def stitching(placed, cu, keep) -> list[dict]:
+    """沿板边一圈打地过孔（间距约 8mm），离器件、孔、手画铜、禁布区都留够距离"""
+    out = []
+    cands = []
+    for x in range(10, 141, 8):
+        cands += [(x + 0.0, 1.3), (x + 0.0, H - 1.3)]
+    for y in range(12, 89, 8):
+        cands += [(1.3, y + 0.0), (W - 1.3, y + 0.0)]
+    for x, y in cands:
+        ok = all(not (b[0] - 0.8 < x < b[2] + 0.8 and b[1] - 0.8 < y < b[3] + 0.8) for c in placed for b in c["cy"])
+        ok &= all(math.dist((x, y), h) > 4.5 for h in HOLES)
+        ok &= all(not (k[0] - 1 < x < k[2] + 1 and k[1] - 1 < y < k[3] + 1) for k in keep)
+        ok &= all(_seg_rect_gap(a, b, (x, y, x, y)) > t["w"] / 2 + 0.4 + 0.3 for t in cu["tracks"] for a, b in zip(t["pts"], t["pts"][1:]))
+        if ok:
+            out.append({"net": "GND", "x": x, "y": y, "hole": 0.3, "dia": 0.6})
+    return out
 
 
 # 插座用途：印在底层丝印（底面没有器件，地方大），焊接和接线时翻过来看
 LABELS = {
-    "in.J": "12V IN", "PTC.J": "PTC", "HEAT.J": "HEAT PAD", "th.J": "THERMO", "pump.JP": "PUMP",
-    "pump.J": "PUMP SW/FLOAT", "LED.J": "LED", "AIR.J": "AIR", "BUZ.J": "BUZZER", "VIB.J": "VIBRATE",
-    "FANE.J": "FAN EXH", "FANC.J": "FAN CIRC", "cam.J": "CAM 5V", "buck.J": "BUCK", "touch.J": "TOUCH",
+    "in.J": "12V IN", "PTC.J": "PTC", "HEAT.J": "HEAT PAD", "pump.JP": "PUMP",
+    "pump.J": "PUMP SW/FLOAT", "LED.J": "LED", "AIR.J": "AIR", "VIB.J": "VIBRATE",
+    "BUZ.J": "BUZZER", "FANE.J": "FAN EXH", "FANC.J": "FAN CIRC", "cam.J": "CAM 5V", "touch.J": "TOUCH",
     "disp.JA": "LCD A", "disp.JB": "LCD B", "co2.J": "CO2", "wt.J": "W.TEMP", "i2c0.J": "AHT IN",
-    "i2c1.J1": "AHT OUT", "i2c1.J2": "SGP40", "low.J": "FLOAT LOW", "leak.J": "LEAK",
+    "i2c1.J1": "AHT OUT", "i2c1.J2": "SGP41", "low.J": "FLOAT LOW", "leak.J": "LEAK",
+    "btn.J": "BUTTONS",
 }
 
 
@@ -223,7 +313,7 @@ def labels(P) -> list[dict]:
             out.append({"text": text, "x": x, "y": y + 5.2, "rot": 0})
         else:                            # 上边插座：字写在插座下方
             out.append({"text": text, "x": x, "y": y - 5.0, "rot": 0})
-    out.append({"text": "AIPLANT CONTROL V1  2026-12", "x": 75, "y": 45, "rot": 0})
+    out.append({"text": "AIPLANT CONTROL V3  2026-12", "x": 70, "y": 42, "rot": 0})
     return out
 
 
@@ -308,7 +398,7 @@ def check(placed) -> tuple[list[str], list[str]]:
                 if math.hypot(nx - hx, ny - hy) < HOLE_KEEP:
                     errors.append(f"{c['ref']} 离安装孔 ({hx},{hy}) 太近")
         for p in c["pads"]:
-            if p["n"] not in c["nets"] and c["fp"] != DEVKIT:
+            if p["n"] not in c["nets"]:
                 pass
     for i, a in enumerate(placed):
         for b in placed[i + 1:]:
@@ -353,7 +443,7 @@ def svg(placed, lines) -> str:
     Y = lambda y: (H - y) * s
     for hx, hy in HOLES:
         out.append(f'<circle cx="{hx * s}" cy="{Y(hy)}" r="{HOLE_D / 2 * s}" fill="#fff"/>')
-    big = {"12V", "PTC_LS", "HEAT_LS", "5V"}
+    big = {"12V", "PTC_LS", "HEAT_LS", "PUMP_LS", "BUCK_SW", "5V"}
     for c in placed:
         for b in c["cy"]:
             out.append(f'<rect x="{b[0] * s}" y="{Y(b[3])}" width="{(b[2] - b[0]) * s}" height="{(b[3] - b[1]) * s}" '
@@ -379,6 +469,7 @@ def to_json(placed, cu) -> dict:
                                   for t in cu["tracks"]],
                        "vias": [{"net": v["net"], "x": mil(v["x"]), "y": mil(v["y"]), "hole": mil(v["hole"]), "dia": mil(v["dia"])}
                                 for v in cu["vias"]]},
+            "keepouts": [[mil(k[0]), mil(k[1]), mil(k[2]), mil(k[3])] for k in keepouts(layout())],
             "board": {"w_mil": W / MIL, "h_mil": H / MIL, "holes_mil": [[x / MIL, y / MIL] for x, y in HOLES],
                       "hole_d_mil": HOLE_D / MIL},
             "parts": [{"ref": c["ref"], "x": round(c["x"] / MIL, 2), "y": round(c["y"] / MIL, 2), "rot": c["rot"],
@@ -392,8 +483,15 @@ def main() -> int:
     comps, placed, errors = build()
     e2, warns = check(placed)
     errors += e2
-    cu = power_copper(layout())
+    P = layout()
+    cu = power_copper(P)
+    keep = keepouts(P)
+    cu["vias"] += stitching(placed, cu, keep)
     errors += check_copper(placed, cu)
+    for k in keep:
+        for c in placed:
+            if any(_overlap(k, b) for b in c["cy"]):
+                errors.append(f"{c['ref']} 在天线禁布区里")
     lines, total = ratsnest(placed)
     (ROOT / "docs/pcb_preview.svg").write_text(svg(placed, lines), encoding="utf-8")
     if not errors and "--check" not in sys.argv:

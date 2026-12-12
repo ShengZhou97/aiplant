@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1960 760" font-family="Microsoft YaHei, sans-serif">
+  <!-- 比例：3 像素 = 1 mm。侧视原点 (60,640)，正视原点 (1000,640)。地面 y=640 -->
+  <rect width="1960" height="760" fill="#fbf8f2"/>
+  <text x="60" y="38" font-size="28" font-weight="bold" fill="#333">控制盒 · 番茄巴士（概念草图，比例 1:1 按 3px/mm）</text>
+  <text x="60" y="64" font-size="18" fill="#777">原创造型：圆胖车身 + 猫耳 + 尾巴 + 肉垫脚。屏幕是挡风玻璃，按键是车灯和喇叭，蠕动泵在车尾“油箱盖”后面，所有线从车尾出。</text>
+
+  <!-- ========== 侧视（从右边看，车头朝左 = 朝用户） ========== -->
+  <text x="60" y="92" font-size="20" fill="#333">侧视（从右边看，车头在右 = 朝用户）  长 200 × 高 150 + 脚 10</text>
+  <line x1="40" y1="640" x2="760" y2="640" stroke="#bbb" stroke-width="2"/>
+  <g transform="translate(790,0) scale(-1,1)">
+  <!-- 车身：x 60..660 (200mm)，y 160..610 (150mm)，脚高 10mm → 车底 y=610 -->
+  <path d="M 60 610 L 60 260 Q 60 160 170 160 L 580 160 Q 660 160 660 240 L 660 610 Z"
+        fill="#e8553f" stroke="#8a2a1c" stroke-width="4"/>
+  <!-- 腰线 -->
+  <path d="M 60 470 L 660 470" stroke="#c33f2c" stroke-width="6"/>
+  <!-- 耳朵 -->
+  <path d="M 120 168 L 140 105 L 190 160 Z" fill="#e8553f" stroke="#8a2a1c" stroke-width="4" stroke-linejoin="round"/>
+  <!-- 叶子（屋顶，番茄蒂） -->
+  <path d="M 380 160 q -30 -40 -70 -30 q 30 0 70 30 q 20 -45 65 -45 q -35 15 -65 45 q 40 -20 80 0 q -45 5 -80 0" fill="#3f8f3a" stroke="#2c6a28" stroke-width="3"/>
+  <!-- 侧窗 = 散热百叶（半透明 PETG） -->
+  <g fill="#ffe9b8" stroke="#8a2a1c" stroke-width="3">
+    <rect x="215" y="215" width="95" height="120" rx="18"/>
+    <rect x="330" y="215" width="95" height="120" rx="18"/>
+    <rect x="445" y="215" width="95" height="120" rx="18"/>
+    <rect x="560" y="215" width="70" height="120" rx="18"/>
+  </g>
+  <g stroke="#d9b98a" stroke-width="3">
+    <line x1="225" y1="245" x2="300" y2="245"/><line x1="225" y1="275" x2="300" y2="275"/><line x1="225" y1="305" x2="300" y2="305"/>
+    <line x1="340" y1="245" x2="415" y2="245"/><line x1="340" y1="275" x2="415" y2="275"/><line x1="340" y1="305" x2="415" y2="305"/>
+    <line x1="455" y1="245" x2="530" y2="245"/><line x1="455" y1="275" x2="530" y2="275"/><line x1="455" y1="305" x2="530" y2="305"/>
+    <line x1="570" y1="245" x2="620" y2="245"/><line x1="570" y1="275" x2="620" y2="275"/><line x1="570" y1="305" x2="620" y2="305"/>
+  </g>
+  <!-- 车门 = 维修门（水泵、水管） -->
+  <rect x="85" y="215" width="105" height="380" rx="14" fill="#f07a63" stroke="#8a2a1c" stroke-width="3"/>
+  <circle cx="175" cy="420" r="6" fill="#8a2a1c"/>
+  <!-- 尾巴：后上方卷起，里面走品字插座的线？不，线从背面出，尾巴是装饰 + 提手 -->
+  <path d="M 660 300 q 70 -10 70 -80 q 0 -50 -40 -55" fill="none" stroke="#e8553f" stroke-width="22" stroke-linecap="round"/>
+  <path d="M 660 300 q 70 -10 70 -80 q 0 -50 -40 -55" fill="none" stroke="#8a2a1c" stroke-width="3" stroke-dasharray="0"/>
+  <!-- 肉垫脚 ×4（10mm 高，底下进风 + 漏水孔） -->
+  <g fill="#5a2b22">
+    <ellipse cx="120" cy="625" rx="36" ry="16"/><ellipse cx="270" cy="625" rx="36" ry="16"/>
+    <ellipse cx="450" cy="625" rx="36" ry="16"/><ellipse cx="600" cy="625" rx="36" ry="16"/>
+  </g>
+  <!-- 内部虚线 -->
+  <g fill="none" stroke="#333" stroke-width="2" stroke-dasharray="8 6">
+    <rect x="160" y="190" width="450" height="300"/>
+    </g>
+    <g fill="none" stroke="#1a4fa0" stroke-width="2.5" stroke-dasharray="8 6"><rect x="250" y="283" width="388" height="291"/>
+  </g>
+  </g>
+  <text x="190" y="215" font-size="17" fill="#333">黑框：控制板 150×100（贴左壁，靠展示盒那侧）</text>
+  <text x="200" y="545" font-size="17" fill="#1a4fa0">蓝框：电源 LRS-100-12 竖立贴右壁（阻燃隔仓）</text>
+  <text x="655" y="450" font-size="15" fill="#fff" text-anchor="middle">↑ 把手 =</text><text x="655" y="470" font-size="15" fill="#fff" text-anchor="middle">补水/排水</text><text x="655" y="490" font-size="15" fill="#fff" text-anchor="middle">开关</text>
+  <!-- 标注 -->
+  <g font-size="16" fill="#555">
+    <text x="40" y="700">← 车尾：品字插座（唯一一根线）</text>
+    <text x="640" y="700">车头朝用户 →</text>
+  </g>
+  <line x1="130" y1="725" x2="730" y2="725" stroke="#555" stroke-width="2"/>
+  <text x="400" y="750" font-size="16" fill="#555">200 mm</text>
+
+  <!-- ========== 正视（从用户看） ========== -->
+  <text x="930" y="92" font-size="20" fill="#333">正视（用户看到的）  宽 120 × 高 150 + 脚 10</text>
+  <line x1="920" y1="640" x2="1420" y2="640" stroke="#bbb" stroke-width="2"/>
+  <!-- 车身 x 1000..1360 (120mm) -->
+  <path d="M 1000 610 L 1000 240 Q 1000 160 1080 160 L 1280 160 Q 1360 160 1360 240 L 1360 610 Z"
+        fill="#e8553f" stroke="#8a2a1c" stroke-width="4"/>
+  <!-- 耳朵 -->
+  <path d="M 1025 185 L 1040 100 L 1110 162 Z" fill="#e8553f" stroke="#8a2a1c" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M 1335 185 L 1320 100 L 1250 162 Z" fill="#e8553f" stroke="#8a2a1c" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M 1043 125 L 1050 170 L 1085 165 Z" fill="#f4a08f"/>
+  <path d="M 1317 125 L 1310 170 L 1275 165 Z" fill="#f4a08f"/>
+  <!-- 叶子 -->
+  <path d="M 1180 160 q -25 -35 -60 -28 q 25 2 60 28 q 15 -40 55 -40 q -30 15 -55 40" fill="#3f8f3a" stroke="#2c6a28" stroke-width="3"/>
+  <!-- 路牌：打印字 -->
+  <rect x="1110" y="185" width="140" height="34" rx="6" fill="#2b2b2b"/>
+  <text x="1180" y="210" font-size="20" fill="#ffd35a" text-anchor="middle">番茄站</text>
+  <!-- 挡风玻璃 = 2.4 寸屏 横放：模块 70.3×42.7，可视区 49.7×37.4 -->
+  <rect x="1075" y="232" width="211" height="128" rx="10" fill="#3a2a26"/>
+  <rect x="1105" y="240" width="149" height="112" rx="6" fill="#bfe6f2" stroke="#2b2b2b" stroke-width="3"/>
+  <text x="1179" y="285" font-size="18" fill="#225" text-anchor="middle">23.5°C 62%</text>
+  <text x="1179" y="312" font-size="16" fill="#225" text-anchor="middle">水位 ▮▮▮▯</text>
+  <text x="1179" y="338" font-size="14" fill="#225" text-anchor="middle">第 34 天 · 开花</text>
+  <!-- 车灯 = 两个按键 + 中间喇叭键 -->
+  <circle cx="1060" cy="430" r="26" fill="#fff6c8" stroke="#8a2a1c" stroke-width="4"/>
+  <circle cx="1300" cy="430" r="26" fill="#fff6c8" stroke="#8a2a1c" stroke-width="4"/>
+  <circle cx="1180" cy="430" r="20" fill="#ffd35a" stroke="#8a2a1c" stroke-width="4"/>
+  <text x="1060" y="485" font-size="14" fill="#fff" text-anchor="middle">翻页</text>
+  <text x="1300" y="485" font-size="14" fill="#fff" text-anchor="middle">静音</text>
+  <text x="1180" y="478" font-size="14" fill="#fff" text-anchor="middle">按住说话</text>
+  <!-- 嘴 / 进气格栅：箱外温湿度 + TVOC + 吹气口 -->
+  <rect x="1090" y="515" width="180" height="60" rx="26" fill="#5a2b22"/>
+  <g stroke="#e8553f" stroke-width="5"><line x1="1115" y1="530" x2="1115" y2="560"/><line x1="1145" y1="530" x2="1145" y2="560"/><line x1="1175" y1="530" x2="1175" y2="560"/><line x1="1205" y1="530" x2="1205" y2="560"/><line x1="1235" y1="530" x2="1235" y2="560"/></g>
+  <text x="1180" y="600" font-size="14" fill="#fff" text-anchor="middle">格栅：箱外温湿度 / TVOC / 吹气口</text>
+  <!-- 脚 -->
+  <g fill="#5a2b22"><ellipse cx="1060" cy="625" rx="40" ry="16"/><ellipse cx="1300" cy="625" rx="40" ry="16"/></g>
+  <line x1="1000" y1="725" x2="1360" y2="725" stroke="#555" stroke-width="2"/>
+  <text x="1180" y="750" font-size="16" fill="#555" text-anchor="middle">120 mm（电源放在里面）</text>
+
+  <!-- ========== 后视（从车尾看；画面左边 = 巴士右侧） ========== -->
+  <text x="1480" y="92" font-size="20" fill="#333">后视（车尾）  宽 120</text>
+  <line x1="1480" y1="640" x2="1930" y2="640" stroke="#bbb" stroke-width="2"/>
+  <path d="M 1520 610 L 1520 240 Q 1520 160 1600 160 L 1800 160 Q 1880 160 1880 240 L 1880 610 Z" fill="#e8553f" stroke="#8a2a1c" stroke-width="4"/>
+  <path d="M 1545 185 L 1560 100 L 1630 162 Z" fill="#e8553f" stroke="#8a2a1c" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M 1855 185 L 1840 100 L 1770 162 Z" fill="#e8553f" stroke="#8a2a1c" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M 1700 160 q -25 -35 -60 -28 q 25 2 60 28 q 15 -40 55 -40 q -30 15 -55 40" fill="#3f8f3a" stroke="#2c6a28" stroke-width="3"/>
+  <!-- 品字插座：巴士右后，隔仓背面 -->
+  <rect x="1556" y="286" width="84" height="143" rx="6" fill="#2b2b2b"/>
+  <rect x="1572" y="300" width="52" height="40" rx="4" fill="#555"/>
+  <rect x="1572" y="352" width="52" height="60" rx="4" fill="#444"/>
+  <text x="1598" y="455" font-size="15" fill="#fff" text-anchor="middle">品字插座</text>
+  <text x="1598" y="474" font-size="13" fill="#fff" text-anchor="middle">（220V 隔仓）</text>
+  <!-- 线缆出口：巴士左后上，靠展示盒 -->
+  <rect x="1775" y="220" width="90" height="90" rx="20" fill="#3a2a26"/>
+  <g stroke="#e8553f" stroke-width="5"><line x1="1790" y1="250" x2="1850" y2="250"/><line x1="1790" y1="280" x2="1850" y2="280"/></g>
+  <text x="1820" y="330" font-size="14" fill="#fff" text-anchor="middle">线缆出口</text>
+  <text x="1820" y="348" font-size="13" fill="#fff" text-anchor="middle">→ 竖线槽</text>
+  <!-- 油箱盖：蠕动泵 + 水管接口 -->
+  <circle cx="1745" cy="530" r="45" fill="#ffd35a" stroke="#8a2a1c" stroke-width="4"/>
+  <circle cx="1745" cy="530" r="30" fill="none" stroke="#8a2a1c" stroke-width="2"/>
+  <text x="1745" y="537" font-size="15" fill="#5a2b22" text-anchor="middle">油箱盖</text>
+  <text x="1690" y="600" font-size="13" fill="#fff" text-anchor="middle">蠕动泵 + 2 个水管接口</text>
+  <g fill="#5a2b22"><ellipse cx="1580" cy="625" rx="40" ry="16"/><ellipse cx="1820" cy="625" rx="40" ry="16"/></g>
+  <text x="1530" y="700" font-size="15" fill="#555">← 巴士右侧（外）</text>
+  <text x="1930" y="700" font-size="15" fill="#555" text-anchor="end">展示盒那侧 →</text>
+</svg>

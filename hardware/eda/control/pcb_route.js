@@ -1,13 +1,30 @@
 // PCB 第 2 步：自动布线（嘉立创EDA 极速引擎，作业模式），地网络整面铺在底层
-// DATA = { pcbUuid, copper: { tracks: [{net, layer, w, pts}], vias: [{net, x, y, hole, dia}] } }（单位 mil）
+// DATA = { pcbUuid, copper: { tracks: [{net, layer, w, pts}], vias: [{net, x, y, hole, dia}] }, keepouts: [[x0,y0,x1,y1]] }（单位 mil）
+// keepouts：ESP32 开发板 PCB 天线下面，两层都禁止布线和铺铜
 // 先清掉旧走线，画好锁定的大电流铜（hardware/circuit/pcb.py 的 power_copper），再让自动布线保留它们、布其余网络
 // 线宽（mil）：12V、PTC、加热垫这几条大电流 80mil（2mm）；5V 和其余负载回路 40mil；3V3 24mil；信号 12mil
 const tab = await eda.dmt_EditorControl.openDocument(DATA.pcbUuid);
 await eda.dmt_EditorControl.waitForDocumentReady(tab);
 await eda.pcb_Document.clearRouting?.();
-for (const l of await eda.pcb_PrimitiveLine.getAll()) await eda.pcb_PrimitiveLine.delete(l.getState_PrimitiveId());
-for (const v of await eda.pcb_PrimitiveVia.getAll()) await eda.pcb_PrimitiveVia.delete(v.getState_PrimitiveId());
+// 上次手画的大电流铜是锁定的，锁定的图元删不掉：逐个先解锁再删，重复到删干净
+for (let pass = 0; pass < 5; pass++) {
+  for (const cls of [eda.pcb_PrimitiveLine, eda.pcb_PrimitiveVia, eda.pcb_PrimitiveRegion]) {
+    for (const o of ((await cls.getAll?.()) ?? []).filter(Boolean)) {
+      const id = o.getState_PrimitiveId();
+      try { if (o.getState_PrimitiveLock?.()) await cls.modify(id, { primitiveLock: false }); } catch (e) { /* 区域可能没有锁定属性 */ }
+      try { await cls.delete(id); } catch (e) { /* 下一轮再试 */ }
+    }
+  }
+  if (!(await eda.pcb_PrimitiveLine.getAll()).length && !(await eda.pcb_PrimitiveVia.getAll()).length) break;
+}
+const left = (await eda.pcb_PrimitiveLine.getAll()).length + (await eda.pcb_PrimitiveVia.getAll()).length;
+if (left) throw new Error(`还有 ${left} 条旧走线 / 过孔删不掉`);
 for (const p of await eda.pcb_PrimitivePour.getAll()) await eda.pcb_PrimitivePour.delete(p.getState_PrimitiveId());
+let regions = 0;
+for (const [x0, y0, x1, y1] of DATA.keepouts ?? []) {
+  const poly = eda.pcb_MathPolygon.createPolygon(['R', x0, y1, x1 - x0, y1 - y0, 0, 0]);
+  if (await eda.pcb_PrimitiveRegion.create(12, poly, [5, 7], '天线禁布区', 10, true)) regions++;
+}
 let drawn = 0;
 for (const t of DATA.copper.tracks) {
   for (let i = 0; i + 1 < t.pts.length; i++) {
@@ -47,5 +64,5 @@ for (;;) {
 }
 const log = await eda.pcb_Document.getAutoJobLog?.(job.jobId);
 await eda.pcb_Document.save?.();
-return { drawn, jobId: job.jobId, status: st, seconds: Math.round((Date.now() - t0) / 1000),
+return { regions, drawn, jobId: job.jobId, status: st, seconds: Math.round((Date.now() - t0) / 1000),
          log: JSON.stringify(log ?? null).slice(-4000) };
