@@ -1,0 +1,104 @@
+# aiplant 固定方式表：3D 图里每个零件“靠什么固定在哪里”（2026-12-17 人提出：固定细节决定做不做得出来，要能设计、能检查）
+#
+# 程序：cad/mount_check.py 读这张表 + cad/out/layout.json + hardware/bom.yaml，检查后写 docs/mounts.md，
+#       并把“固定方式 / 状态”写进 3D 预览（没定的零件画红框）。
+#
+# 字段：
+#   part     零件名开头（和 cad/layout.py 的零件名按开头匹配；每个 3D 零件必须正好对上一条）
+#   method   固定方法（只能用下面这些词，程序按它套规则）：
+#              screw      机械螺丝 / 自攻螺丝拧进打印件或金属
+#              wood_screw 木螺丝拧进密度板（要填 screw: 螺丝长、穿过的厚度）
+#              press      压入 / 卡扣 / 卡口（靠形状卡住）
+#              adhesive   胶（硅胶、热熔胶、背胶、双面胶、铝箔胶带）
+#              rest       靠重力放着（要有东西挡住不让它滑，写在 how 里）
+#              hang       吊着（线、杆）
+#              insert     插进孔里 / 套上
+#              zip        扎带
+#              self       本身就是箱体 / 车身的一部分
+#              none       不是实物（营养液、植株包络）或不属于整机（桌边水桶）
+#   to       固定到哪个零件上（零件名开头）；self / none 不填（不用 on：YAML 会把 on 读成 true）
+#   how      人能照着做的一句话：用什么、几个、拧在哪
+#   bracket  还没画的中间支架（写了就先不查“挨着”，md 里报要跨多远）
+#   by       哪个文件里设计了固定结构（打印件的柱子、槽、夹子）；没有就是还没设计
+#   status   定 = 方法定了、结构画好了；待设计 = 方法定了、结构没画；待量 = 要等实物量尺寸；待定 = 方法还没定
+#   material 打印件材料（靠近 PTC / 灯板 / 加热垫的不许 PLA，程序检查）
+#   screw    木螺丝：{len: 螺丝长, through: 螺丝先穿过的打印件厚度}；顶板 12mm，进木头要 6–10mm（不穿透）
+#   bom      用到的 BOM 物料 id（程序检查 BOM 里有没有）
+#   todo     下一步要做什么
+
+mounts:
+  # ---------------- 番茄巴士（控制盒）----------------
+  - { part: 控制盒 · 番茄巴士, method: rest, how: 4 个肉垫脚放在桌面上，贴着展示盒右侧, by: cad/parts/bus.py, status: 定, material: PETG（阻燃更好）, bom: [control-box] }
+  - { part: 2.4 寸屏, method: screw, to: 控制盒, how: M2 自攻螺丝 ×4 拧在前壁内侧的 4 根柱子上，玻璃贴住挡风玻璃窗, by: cad/parts/bus.py, status: 定, bom: [display] }
+  - { part: 箱外温湿度传感器, method: screw, to: 控制盒, how: 车头格栅右边的小隔间里，模块怎么固定还没画（M2 柱子或卡槽）, status: 待量, bom: [th-outside], todo: 到货量模块尺寸和孔位，在 bus.py 的小隔间里加柱子 }
+  - { part: TVOC 传感器, method: screw, to: 控制盒, how: 和箱外温湿度在同一个小隔间, status: 待量, bom: [tvoc], todo: 同上 }
+  - { part: 吹气口, method: press, to: 控制盒, how: 吹嘴压进车头格栅中间的 Ø8 插座, by: cad/parts/bus.py, status: 定, bom: [breath-kit] }
+  - { part: 气泵, method: rest, to: 控制盒, how: 侧放在车底，下面垫减震泡棉；现在车身里没有挡块，搬动巴士时会滑, status: 待设计, bom: [air-pump], todo: 量气泵外形，在车底加两条挡边 + 一条魔术贴 / 扎带座 }
+  - { part: 蜂鸣器, method: press, to: 控制盒, how: Ø12 有源蜂鸣器压进前壁内侧的圆座（Ø12.4）, by: cad/parts/bus.py, status: 定, bom: [buzzer], todo: 到货核对直径 }
+  - { part: 明纬 LRS-100-12 电源, method: rest, to: 控制盒, how: 立在隔仓的两条托条上（垫高 10mm），后面有挡块；上下左右没有固定，靠隔仓盖压着, by: cad/parts/bus.py, status: 待设计, bom: [psu-12v], todo: 电源底面自带 M3 安装孔（datasheet 查孔距），改成 2 颗 M3 从车底拧上来，220V 的东西不能晃 }
+  - { part: 品字插座, method: press, to: 控制盒, how: 卡扣卡进车尾 28.2×47.6 卡口, by: cad/parts/bus.py, status: 定, bom: [psu-inlet] }
+  - { part: 控制板, method: screw, to: 控制盒, how: M3 自攻 ×4 拧在托板上，托板从上面插进左壁两条滑轨, by: cad/parts/bus.py, status: 定, bom: [control-pcb], todo: 板子到货核对 4 个安装孔和托板柱子对得上 }
+  - { part: 蠕动泵, method: screw, to: 控制盒, how: 车尾左下、油箱盖后面；车身里还没有安装座, status: 待量, bom: [peristaltic-pump], todo: 到货量泵的安装耳 / 孔位，在车底或后壁加安装座（换泵管要能从油箱盖够到） }
+  - { part: 补水 / 排水方向开关, method: press, to: 控制盒, how: 从右侧面开孔穿出来，外面拧面板螺母, by: cad/parts/bus.py, status: 定, bom: [dir-switch] }
+  - { part: 水管接口, method: press, to: 控制盒, how: 穿板宝塔接头穿过油箱盖上的孔，背面拧螺母, by: cad/parts/bus.py, status: 定, bom: [water-fittings] }
+  - { part: 线缆出口, method: zip, to: 控制盒, how: 线束穿过车尾出口，用扎带箍在里面的扎带座上, by: cad/parts/bus.py, status: 定, bom: [heatshrink] }
+  - { part: 竖线槽, method: adhesive, to: 右侧板, how: 3 段 U 槽底板各贴一条 VHB 在右侧板外面（不打孔），对齐叠起来；盖板卡扣；顶上弯头罩住顶板边和穿线孔、底边 VHB 贴顶板上面, by: cad/parts/cable_trough.py, status: 定, material: PETG, bom: [brackets, vhb-tape], todo: 先打 20mm 试件试卡扣松紧 }
+
+  # ---------------- 展示盒本身 ----------------
+  - { part: 桌边水桶, method: none, how: 放在桌边，不属于整机 }
+  - { part: 密度板底板, method: self }
+  - { part: 密度板顶板, method: self }
+  - { part: 前门（, method: self }
+  - { part: 前门下部黑膜, method: adhesive, to: 前门（, how: 贴在前门外侧下部, status: 定, bom: [misc-decor] }
+  - { part: 左侧板, method: self }
+  - { part: 右侧板, method: self }
+  - { part: 后板（, method: self }
+  - { part: 后板内侧 1cm 网格纸, method: adhesive, to: 后板（, how: 贴在后板内侧（双面胶四角）, status: 定, bom: [misc-decor] }
+
+  # ---------------- 底部 / 根区 ----------------
+  - { part: 12V 加热垫, method: adhesive, to: 密度板底板, how: 自带背胶贴在刷过漆、干透的底板上, status: 定, bom: [heat-pad] }
+  - { part: KSD301 温控开关, method: adhesive, to: 12V 加热垫, how: 抹导热硅脂，用耐高温铝箔胶带贴在加热垫后边露出的那条上, status: 定, bom: [thermostat-hw, thermal-fuse, alu-tape, thermal-paste] }
+  - { part: 限位条 1, method: adhesive, to: 密度板底板, how: 硅胶条用鱼缸硅胶粘在底板上, status: 定, bom: [silicone-strip, aquarium-silicone] }
+  - { part: 限位条 2, method: adhesive, to: 密度板底板, how: 同上, status: 定, bom: [silicone-strip, aquarium-silicone] }
+  - { part: 水箱（, method: rest, to: 12V 加热垫, how: 平放在加热垫上，左右两条限位条挡住不滑，从前门整个端出来, status: 定, bom: [reservoir] }
+  - { part: 营养液, method: none }
+  - { part: 水箱盖, method: press, to: 水箱（, how: 盖子扣在水箱上, status: 定, bom: [reservoir] }
+  - { part: 气石, method: rest, to: 水箱（, how: 沉在水箱底，气管拉着, status: 定, bom: [air-pump] }
+  - { part: 水温探头, method: insert, to: 水箱盖, how: 探头线穿过盖子上的小孔垂到水里；深度靠什么定还没定, status: 待定, bom: [water-temp], todo: 线上套一段硅胶管卡在盖孔里定深度（或打印一个小夹子），定探头离箱底多高 }
+  - { part: 防根罩, method: screw, to: 水箱盖, how: 方管插进盖子方孔，翻边压在盖上，2 颗 M3 不锈钢螺丝（在水面以上）, by: cad/parts/float_hanger.py, status: 定, material: PETG, bom: [brackets] }
+  - { part: 低水位浮球, method: screw, to: 防根罩, how: 浮球螺纹杆穿过吊架的孔，上下螺母夹紧, by: cad/parts/float_hanger.py, status: 定, bom: [float-low] }
+  - { part: 高水位浮球, method: screw, to: 防根罩, how: 同上, by: cad/parts/float_hanger.py, status: 定, bom: [float-high] }
+  - { part: 触摸电极, method: insert, to: 水箱盖, how: 不锈钢丝从盖子小孔插进营养液；怎么固定、在哪个孔还没定, status: 待定, bom: [touch-electrode], todo: 定位置（离定植杯近）和固定法（穿孔后折弯卡住） }
+  - { part: 手动加水口, method: press, to: 水箱盖, how: 盖子上开孔，配一个塞子, status: 待定, bom: [reservoir], todo: 定孔径和塞子（硅胶塞标准尺寸，网上查常见规格） }
+  - { part: 补水 / 排水管, method: insert, to: 水箱盖, how: 管子穿过盖子 Ø6 紧配孔伸到箱底, status: 定, bom: [tube-water] }
+  - { part: 漏水检测, method: adhesive, to: 密度板底板, how: 探头片用双面胶贴在底板上水箱旁, status: 待量, bom: [leak], todo: 到货看探头形状 }
+  - { part: 定植杯, method: rest, to: 水箱盖, how: 杯沿挂在盖子的定植孔上, status: 定, bom: [net-cup] }
+  - { part: 育苗孔, method: rest, to: 水箱盖, how: 育苗盆杯沿挂在盖孔上, status: 定, bom: [nursery-pot] }
+  - { part: Micro-Tom 成株包络, method: none }
+  - { part: 支撑杆, method: insert, to: 水箱盖, how: 从盖子小孔插到箱底，杆底顶在箱底, status: 定, bom: [plant-stake] }
+  - { part: 振动马达, method: adhesive, to: 马达夹子, how: 马达自带背胶，贴在夹子顶面 Ø10.4 浅坑里, by: cad/parts/motor_clip.py, status: 定, bom: [vibrator], todo: 到货量一下马达直径（按型号 1027 = Ø10×2.7） }
+  - { part: 马达夹子, method: press, to: 支撑杆, how: 杆孔 Ø3.15 深 12 套在 Ø3 杆顶，滴一点鱼缸硅胶，要拆时拧一下就下来, by: cad/parts/motor_clip.py, status: 定, material: PETG, bom: [brackets, aquarium-silicone] }
+
+  # ---------------- 灯 ----------------
+  - { part: 灯板散热铝板, method: screw, to: 灯板吊架·前, how: 四条边中点各 1 颗 M3×10，从铝板下面拧进吊架托片的螺母, by: cad/parts/lamp_hanger.py, status: 定, bom: [lamp-heatsink] }
+  - { part: 灯板吊架·前, method: wood_screw, to: 密度板顶板, how: 2 颗 ST3.5×12 从下面拧进顶板底面的引孔, by: cad/parts/lamp_hanger.py, status: 定, material: PETG / ASA, screw: { len: 12, through: 5 }, bom: [wood-screws, brackets] }
+  - { part: 灯板吊架·后, method: wood_screw, to: 密度板顶板, how: 同上, by: cad/parts/lamp_hanger.py, status: 定, material: PETG / ASA, screw: { len: 12, through: 5 }, bom: [wood-screws, brackets] }
+  - { part: 灯板吊架·左, method: wood_screw, to: 密度板顶板, how: 同上, by: cad/parts/lamp_hanger.py, status: 定, material: PETG / ASA, screw: { len: 12, through: 5 }, bom: [wood-screws, brackets] }
+  - { part: 灯板吊架·右, method: wood_screw, to: 密度板顶板, how: 同上, by: cad/parts/lamp_hanger.py, status: 定, material: PETG / ASA, screw: { len: 12, through: 5 }, bom: [wood-screws, brackets] }
+  - { part: LED 植物灯板, method: screw, to: 灯板散热铝板, how: 灯板自带的孔用 M3 拧在铝板上（铝板对着钻孔），中间抹导热硅脂, status: 待量, bom: [grow-light, thermal-paste], todo: 量灯板孔位（Ø145 圆板），在 lamp-heatsink 的钻孔说明里写上 }
+
+  # ---------------- 气流 / 加热 ----------------
+  - { part: 循环风扇, method: screw, to: 风扇 + PTC 支架, how: 4 颗 M3 自攻螺丝从后面穿过风扇角孔，拧进风扇板前面的 4 个凸台（孔距 32 通用标准，到货核对）, by: cad/parts/heater_box.py, status: 定, bom: [fan-circ] }
+  - { part: 暖风 PTC, method: screw, to: 风扇 + PTC 支架, how: 坐在底托上、前沿挡边挡住；两个挂耳各 1 颗 M4 螺丝 + 螺母穿法兰板长圆孔（孔距 82.8–87.8 都装得上）, by: cad/parts/heater_box.py, status: 定, bom: [ptc-heater], todo: 人确认两孔中心距，可以把长圆孔改成圆孔 }
+  - { part: 风扇 + PTC 支架, method: adhesive, to: 后板（, how: 人选 A（2026-12-17）：左板整面（71×46）贴左侧板内侧、右后立板（8×46）贴后板内侧，都用黑色 3M VHB；贴前酒精擦，压 30 秒，24 小时后再装风扇和 PTC, by: cad/parts/heater_box.py, status: 定, material: ASA / PC（贴着 PTC，不用 PLA / PETG）, bom: [brackets, vhb-tape] }
+  - { part: 排气风扇, method: press, to: 排气扇罩, how: 放在顶板上面盖住 Ø35 孔，被罩子里的台阶压住（不另外拧螺丝）；线从 Ø35 孔直接下到箱子里, by: cad/parts/exhaust_hood.py, status: 定, bom: [fan-exh] }
+  - { part: 排气扇罩, method: wood_screw, to: 密度板顶板, how: 前、右两片翼板（4mm 厚）各 1 颗 ST3.5×12 木螺丝拧在顶板上面；后、左两边离板边只有 3.5mm 放不下翼板, by: cad/parts/exhaust_hood.py, status: 定, material: PETG / ASA, screw: { len: 12, through: 4 }, bom: [wood-screws, brackets] }
+  - { part: 进气管管帽, method: rest, to: 密度板顶板, how: 翻边 Ø34 坐在顶板 Ø20 孔上；格栅盖压住过滤棉, by: cad/parts/intake_cap.py, status: 定, material: PETG, bom: [brackets] }
+  - { part: 进气管, method: insert, to: 进气管管帽, how: 上端伸出顶板 10mm 插进管帽套筒（Ø20.3 滑配），管帽翻边压在顶板上，管子就挂住了；松就缠一圈电工胶布, by: cad/parts/intake_cap.py, status: 定, bom: [inlet-pipe], todo: 锯管子时长度按 3D 图（比原来多 10mm） }
+  - { part: 穿线孔, method: press, to: 密度板顶板, how: 穿线孔盖压进顶板 Ø35 孔, status: 定, bom: [grommet] }
+
+  # ---------------- 传感器 / 小鸟 ----------------
+  - { part: 箱内温湿度, method: hang, to: 传感器吊线, how: 两个模块 VHB 贴在遮光罩中间立板两面；罩子吊在信号线下端，扎带把线捆在罩子顶面（重量挂在扎带上，不拉焊点）, by: cad/parts/sensor_shade.py, status: 待量, material: PETG（白色）, bom: [th-inside, co2, brackets, vhb-tape], todo: 到货量 AHT20 模块、MH-Z19C 外形，改 params.json prints.sensor_shade.module_max（程序查装不装得下） }
+  - { part: 传感器吊线, method: hang, to: 密度板顶板, how: 信号线穿过顶板 Ø4 孔垂下来，上面打结 / 扎带卡住承重；Ø4 孔过不过得去 4 芯线待量, status: 待定, bom: [signal-cable], todo: 量 4 芯护套线外径；过不去就扩孔或改从穿线孔走 + 顶板底面扎带座 }
+  - { part: 树枝支架, method: wood_screw, to: 密度板顶板, how: L 形树枝的底座用 2 颗木螺丝拧在顶板上面前沿, by: cad/parts/bird.py, status: 定, material: PETG, screw: { len: 12, through: 6 }, bom: [wood-screws, brackets] }
+  - { part: 小鸟, method: screw, to: 树枝支架, how: 两根定位销插进树桩，下面 1 颗 M3 自攻螺丝拧上来, by: cad/parts/bird.py, status: 定, material: PETG, bom: [camera, speaker] }

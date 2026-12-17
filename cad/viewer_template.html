@@ -32,7 +32,7 @@
   <div id="view"><div id="tip"></div></div>
   <div id="side">
     <h1>aiplant 箱体布局</h1>
-    <div class="muted">方块和圆柱表示零件，尺寸为设计值或模块库数据；小鸟和树枝支架是打印件的真实形状。拖动旋转，滚轮缩放，悬停或点击零件看设计理由。</div>
+    <div class="muted">方块和圆柱表示零件，尺寸为设计值或模块库数据；小鸟和树枝支架是打印件的真实形状。<b style="color:#d03030">红框</b> = 怎么固定还没定（见 docs/mounts.md）。拖动旋转，滚轮缩放，悬停或点击零件看设计理由。</div>
     <h2>分步装配</h2>
     <div id="asm">
       <button id="asmToggle">开始装配</button><button id="asmPrev" disabled>上一步</button><button id="asmNext" disabled>下一步</button><button id="asmReplay" disabled>重放</button>
@@ -105,6 +105,8 @@ function meshGeo(stl) {
   return g;
 }
 for (const p of DATA.parts) {
+  if (p.mount) p.why += `<br><b>固定：</b>${p.mount.how || ''}${p.mount.to ? `（→ ${p.mount.to}）` : ''} <b style="color:${p.mount.status === '定' ? '#2a8a3a' : '#d03030'}">${p.mount.status}</b>` +
+    (p.mount.todo && p.mount.status !== '定' ? `<br><span class="muted">下一步：${p.mount.todo}</span>` : '');
   let geo, pos, rot = null;
   const real = p.mesh ? p.mesh.pieces.map(pc => [meshGeo(pc.stl), pc.color]).filter(x => x[0]) : [];
   if (real.length) {
@@ -155,7 +157,8 @@ for (const p of DATA.parts) {
   m.position.set(...pos);
   if (rot) m.rotation[rot[0]] = rot[1];
   m.userData = p;
-  if (p.opacity >= 0.5) { const e = new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: 0x555555, transparent: true, opacity: 0.35 })); m.add(e); }
+  const loose = p.mount && p.mount.status !== '定';   // 固定方式还没定：红框
+  if (p.opacity >= 0.5 || loose) { const e = new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial(loose ? { color: 0xe03030 } : { color: 0x555555, transparent: true, opacity: 0.35 })); m.add(e); }
   scene.add(m); meshes.push(m);
   (byGroup[p.group] ||= []).push(m);
 }

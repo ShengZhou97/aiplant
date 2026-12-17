@@ -102,7 +102,10 @@ box("线缆出口（车尾左上，扎带固定）", "控制盒", CBX + 12, CB["
 CC = P["cable_channel"]
 CC_X, CC_Y = CC["inner_x"] + 2 * CC["wall"], CC["inner_y"] + 2 * CC["wall"]
 box("竖线槽（3D 打印，贴在展示盒右侧板外、巴士后面）", "控制盒", W, CB["d"] + 3, 0, CC_X, CC_Y, H, "#e8553f",
-    "从巴士车尾接住线束，沿展示盒右侧板外竖直上到顶，翻过顶板边进穿线孔。双面胶贴，不打孔；颜色和巴士一样，看不到散线。冬天贴 XPS 时，右侧那块在这里也要让开。", opacity=0.6)
+    "从巴士车尾接住线束，沿展示盒右侧板外竖直上到顶，翻过顶板边进穿线孔。双面胶贴，不打孔；颜色和巴士一样，看不到散线。冬天贴 XPS 时，右侧那块在这里也要让开。"
+    "cad/parts/cable_trough.py：3 段 U 槽 + 3 块卡扣盖板 + 顶上弯头（罩住穿线孔）。", opacity=0.15)
+parts[-1]["mesh"] = dict(origin=(0, 0, 0), pieces=[dict(stl=f"cad/out/cable_trough/{n}.stl", color="#e8553f") for n in
+                         ("seg1", "seg2", "seg3", "cover1", "cover2", "cover3", "elbow")])
 BT = WP["bottle"]
 box("桌边水桶 8L 黑色（不属于整机）", "外部", CBX + CB["w"] + 40, 20, 0, BT["w"], BT["d"], BT["h"], "#9ad0c2",
     "食品级、深色带盖（防藻）。补水时装清水或半浓度营养液；整箱换营养液时，先把瓶子倒空，再反转泵把旧液抽进来。", opacity=0.3)
@@ -159,7 +162,7 @@ box("低水位浮球（PP，常开款）", "根区", GX - 9, GY + 12 - 9, Z_RES 
 HIGH_Z = Z_RES + 3 + R["fill_h"] - 15
 box("高水位浮球（PP，常闭款，防溢出）", "安全", GX - 9, GY - 12 - 9, HIGH_Z + 8, 18, 18, 25, "#ff4d4d",
     "液面到满水位就断开。干簧触点只能过小电流（0.5A），所以不串泵电源，而是串在泵驱动的信号里：浮球断开，泵就停，程序出错也不会溢出；ESP32 同时读这个信号知道水满了。")
-cyl("触摸电极（316 不锈钢丝）", "互动", CX + 30, CY - 30, Z_RES + 10, 3, R["fill_h"] + 30, "#c0c0c0",
+cyl("触摸电极（316 不锈钢丝）", "互动", CX + 30, CY - 30, Z_RES + 10, 3, Z_LID_TOP + 10 - (Z_RES + 10), "#c0c0c0",   # 上端穿过盖子露出 10mm（mount_check 发现原来没碰到盖子）
     "营养液和植物都导电：摸植物时电容变化，ESP32 触摸引脚检测到。用 316 不锈钢，不用铜（铜离子对植物有毒）。", hole_in="lid", hole="Ø2 电极孔")
 cyl("手动加水口（水箱盖前方，带盖，备用）", "根区", CX - 60, CY - 80, Z_RES + R["h"], 20, 12, "#88ccee",
     "备用：泵坏了或第一次加液时，开前门从这里倒。", hole_in="lid")
@@ -182,8 +185,13 @@ Z_STAKE_TOP = Z_LID_TOP + SK["above_lid"]
 cyl(f"支撑杆（304 不锈钢 Ø{SK['d']}，定植杯正后方）", "植物", CX, CY + SK["offset"], Z_RES + 3, SK["d"], Z_STAKE_TOP - Z_RES - 3, "#c0c0c0",
     "2026-12-12 人定用支撑杆代替吊绳：从水箱盖小孔插到箱底，和水箱、植物一起端出来，不用解绳。番茄不会自己爬：长到约 10cm 起，用软扎带把主茎松松绑在杆上，每隔几厘米一处。",
     hole_in="lid", hole=f"Ø{SK['d'] + 1} 支撑杆孔")
-box("振动马达（夹在支撑杆顶端）", "互动", CX - 8, CY + SK["offset"] - 8, Z_STAKE_TOP - 12, 16, 16, 10, "#b36bff",
-    "3D 打印小夹子夹在杆顶，马达粘在夹子上；振动顺着杆传到绑在上面的茎：人不在时自动授粉。线沿杆下来，在盖子上方用接头和控制盒的线连。")
+_MC = P["prints"]["motor_clip"]
+_MC_Z = Z_STAKE_TOP - _MC["bore_depth"]
+box("马达夹子（3D 打印，套在支撑杆顶上）", "互动", CX - _MC["d"] / 2, CY + SK["offset"] - _MC["d"] / 2, _MC_Z, _MC["d"], _MC["d"], _MC["h"], "#e8553f",
+    "cad/parts/motor_clip.py：杆孔 Ø3.15 深 12 套在杆顶（滴一点鱼缸硅胶），顶面浅坑放扁平马达，侧面线槽让马达线顺着杆下来。", opacity=0.3)
+parts[-1]["mesh"] = dict(origin=(CX, CY + SK["offset"], _MC_Z), pieces=[dict(stl="cad/out/motor_clip/clip.stl", color="#e8553f")])
+cyl("振动马达（扁平 Ø10×2.7，贴在马达夹子顶上）", "互动", CX, CY + SK["offset"], _MC_Z + _MC["h"] - _MC["pocket"], _MC["motor_d"], _MC["motor_t"], "#b36bff",
+    "LCM1027 扁平马达背胶贴在夹子顶面；振动顺着杆传到绑在上面的茎：人不在时自动授粉。线沿杆下来，在盖子上方用接头和控制盒的线连。")
 
 # ================= 光、气流、加热、箱内传感器、摄像头 =================
 LP = L["plate"]
@@ -205,22 +213,42 @@ for side, (hx, hy, hw, hd) in HANGERS.items():
         "装法：顶板拆下来翻过来放桌上，先拧 4 个吊架，再把铝板（已装好灯板）放到托片上拧 M3，最后整块顶板装回去。")
 cyl("LED 植物灯板（拧在铝板下面）", "光", CX, CY, Z_LAMP_BOTTOM, L["w"], L["t"],
     "#fff2a8", "固定高度，苗小时调暗。灯的热量全留在箱里：冬天帮加热，夏天靠排气扇排走（见 sim/out/thermal_report.md）。")
-FAN_Y = D - TA - 25
-box("循环风扇 40mm（后左低处，斜对前门吹）", "气流", 12, FAN_Y, Z_LID_TOP + 30, 40, 15, 40, "#7fd1b9",
+# 2026-12-17 按 PTC 实物（93×31×25，风从 25 厚度穿过）重排，人选 A：暖风盒支架（cad/parts/heater_box.py）贴在后左角，VHB 粘亚克力。
+# 从后往前：后板 | 15mm 进风空隙 | 风扇 | 风扇板 | 12mm 过渡风道 | 法兰板 | PTC → 暖风朝前门。支架最低点比水箱盖高 4mm（水箱能端出来）。
+PT, HB = HT["ptc"], HT["heater_box"]
+_hb_z = Z_LID_TOP + HB["lid_clear"] if HB["position"] == "low" else Z_LID_TOP + P["plant"]["max_height"] + HB["high_above_plant"]
+HB_O = (TA, D - TA, _hb_z)                                 # 支架局部原点（贴左壁、贴后板、最低点）
+_t = HB["t"]
+_fan_cx = _t + PT["fin_center_from_tab_end"]
+_y_fan_front = -HB["back_gap"] - 10
+_y_ptc = _y_fan_front - _t - HB["duct"] - _t - PT["t"]
+_hb_h = HB["zc"] + 20 + _t
+box("循环风扇 40mm（后左角暖风盒里，经风道朝前门吹）", "气流", HB_O[0] + _fan_cx - 20, HB_O[1] + _y_fan_front, HB_O[2] + HB["zc"] - 20, 40, 10, 40, "#7fd1b9",
     "常开低速：吹前门内壁防雾、温度均匀、轻摇植株让茎更壮；吹气口的 CO₂ 在它进风侧，马上混匀。"
-    "和 PTC 装在同一个小支架上，支架用硅胶条粘在底板上，不打孔。")
-box(f"暖风 PTC 恒温发热片（约 {HT['ptc_w']}W，风扇出风口前）", "加热", 12, FAN_Y - 12, Z_LID_TOP + 30, 40, 10, 40, "#ff7043",
+    "TL-B4010W 40×40×10。后面离后板 15mm，上下敞开进风。")
+box("暖风 PTC 恒温发热片（DQ-54B2 12V，93×31×25，风道出口前）", "加热", HB_O[0] + _t, HB_O[1] + _y_ptc, HB_O[2] + HB["zc"] - PT["w"] / 2,
+    PT["l"], PT["t"], PT["w"], "#ff7043",
     "冷了就开：风扇吹过 PTC 变成暖风，暖空气、也吹暖前门防雾。PTC 到一定温度会自己限流，比电热丝安全。"
-    "固件保证“PTC 开时风扇一定开”；另串温度保险丝。可选现成的“12V PTC 暖风模块”（风扇和发热片一体，第 4 步查）。")
+    "固件保证“PTC 开时风扇一定开”；另串温度保险丝。尺寸 2026-12-17 人实测（photo/PTC.jpg）。")
+box("风扇 + PTC 支架（暖风盒，3D 打印 ASA，后左角）", "加热", HB_O[0], HB_O[1] + _y_ptc - 3, HB_O[2], _t + PT["l"], 3 - _y_ptc, _hb_h, "#3a3a3a",
+    "一个打印件装三样（cad/parts/heater_box.py）：风扇 4 颗 M3 自攻；Ø38 → 63×25 过渡风道；PTC 两个挂耳 M4 + 螺母穿长圆孔。"
+    "左板整面、右后立板背面贴黑色 3M VHB，粘在左侧板和后板内侧（不打孔）。ASA / PC。")
+parts[-1]["mesh"] = dict(origin=HB_O, pieces=[dict(stl="cad/out/heater_box/heater_box.stl", color="#2e2e2e")])
 # 2026-12-17 人定：排气扇挪到后左角（穿线孔留在后右角）。保留顶板 LED 时孔要在板边 7.5–47mm 那一圈里 → 孔中心离两边各 27.5（顶板坐标）
 EXH_X, EXH_Y = TOP_OX + 27.5 - 20, TOP_OY + P["box"]["top_d"] - 27.5 - 20
 box("排气风扇 40mm（顶板后左角，放在顶板上面，盖住 Ø35 孔）", "气流", EXH_X, EXH_Y, H, 40, 40, 10, "#7fd1b9",
     "2026-12-12 从后右角往前挪 60mm，把后右角让给 Ø50 穿线孔：竖线槽上到顶直接拐进孔，顶上不用绕。湿度或 CO₂ 过高、或箱内太热时运行。热湿空气往上走，从顶部排出最顺；正好抽走灯板铝板上面那层热空气。", hole_in="wood_top", hole="Ø35 圆孔（风扇 40×40 盖住孔，用 35mm 开孔器）")
-box("排气扇罩（3D 打印，格栅 + 单向挡板，罩住风扇）", "气流", EXH_X - 4, EXH_Y - 4, H + 10, 48, 48, 16, "#5fb8a0",
-    "风扇往上吹开挡板；风扇停时挡板靠自重落下盖严，箱子就密封。罩子四角用木螺丝拧在顶板上面，风扇夹在罩子和顶板之间。PETG / ASA。")
-cyl("进气管管帽（3D 打印，夹过滤棉）", "气流", 25, 25, H, 28, 14, "#5fb8a0",
-    "套在进气管露出顶板的那头，里面夹一片过滤棉，挡灰挡虫。")
-cyl("进气管（顶板前左开孔，管子伸到箱内下部）", "气流", 25, 25, Z_LID_TOP + 10, 20, Z_IN_TOP - Z_LID_TOP - 10 + TW, "#7fd1b9",
+_EH = P["prints"]["exhaust_hood"]
+box("排气扇罩（3D 打印，百叶 + 单向挡板，罩住风扇）", "气流", EXH_X - 4, EXH_Y - 4, H, _EH["out"], _EH["out"], _EH["body_h"] + _EH["lid_t"], "#5fb8a0",
+    "cad/parts/exhaust_hood.py，三件：主体 + 顶盖 + 挡板。风扇往上吹开挡板，从前、左、右百叶缝出去；风扇停时挡板靠自重落下盖住出风口，箱子就密封。"
+    "前、右两片翼板各 1 颗 ST3.5×12 木螺丝拧在顶板上面，风扇夹在罩子台阶和顶板之间。PETG / ASA。", opacity=0.3)
+parts[-1]["mesh"] = dict(origin=(EXH_X - 4, EXH_Y - 4, H), pieces=[dict(stl=f"cad/out/exhaust_hood/{n}.stl", color=c) for n, c in
+                         (("body", "#e8553f"), ("lid", "#e8553f"), ("flap", "#333333"))])
+_IC = P["prints"]["intake_cap"]
+cyl("进气管管帽（3D 打印，夹过滤棉）", "气流", 25, 25, H, _IC["flange_d"], _IC["above_board"] + 1.5 + _IC["filter_t"] + 2, "#5fb8a0",
+    "cad/parts/intake_cap.py，两件：管帽 + 格栅盖。翻边 Ø34 坐在顶板上，进气管上端插进套筒挂住；中间夹一片 Ø25 过滤棉，挡灰挡虫。", opacity=0.3)
+parts[-1]["mesh"] = dict(origin=(25, 25, H), pieces=[dict(stl=f"cad/out/intake_cap/{n}.stl", color="#e8553f") for n in ("cap", "grille")])
+cyl("进气管（顶板前左开孔，管子伸到箱内下部）", "气流", 25, 25, Z_LID_TOP + 10, 20, Z_IN_TOP - Z_LID_TOP - 10 + TW + P["prints"]["intake_cap"]["above_board"], "#7fd1b9",
     "排气时房间空气从这里进。管口在箱内下部，进来的冷空气先经过风扇和 PTC 被加热，不会直接从顶部短路到排气扇。"
     "2026-12-12：透明亚克力管 Ø20；上端管帽夹过滤棉，不用手动盖——排气扇罩里有单向挡板，风扇停时挡板落下，箱子就密封。灯板铝板前左角也切掉 35×35 让开这根管。", opacity=0.6, hole_in="wood_top")
 CHX, CHY = TOP_OX + P["box"]["top_w"] - 27.5, TOP_OY + P["box"]["top_d"] - 27.5    # 穿线孔：后右角，离两边各 27.5（顶板坐标）
@@ -228,10 +256,14 @@ cyl(f"穿线孔 Ø{CC['grommet_d']} + 桌面穿线孔盖（顶板后右角，正
     "所有线（加热垫、PTC、风扇、传感器）和管（气管、吹气管、排水管）从这一个孔进出，沿右后角整齐走下来，藏在植物后面。"
     "标准件：家具用 50mm 穿线孔盖（2026-12-12 从 35 改大：要过 14 根线 + 3 根管，约 350mm²），缺口用电工密封胶泥堵住。",
     hole_in="wood_top")
-box("箱内温湿度 + CO₂ 传感器（吊在顶板下，冠层高度）", "传感器", W - 55, 85, Z_LID_TOP + 200, 40, 40, 50, "#ffd24d",
+_SS = P["prints"]["sensor_shade"]; _SO = _SS["inner"] / 2 + _SS["wall"]
+SH_O = (W - 15 - 14, 105, Z_LID_TOP + 200)          # 遮光罩底面中心：线孔（罩子局部 x=+14）正对吊线
+box("箱内温湿度 + CO₂ 传感器（吊在顶板下，冠层高度）", "传感器", SH_O[0] - _SO, SH_O[1] - _SO, SH_O[2], 2 * _SO, 2 * _SO, _SS["h"], "#ffd24d",
     "用硬线从顶板吊下来，位于冠层高度、右前方；带孔遮光罩防灯直射；离吹气口和暖风最远，测到的是混合后的空气。"
-    "2026-12-17 出顶板图时发现：吊线孔原来在铝板范围里（线会穿过铝板），也挨着右边吊架，挪到铝板右边外面，吊线挂在传感器右侧。")
-cyl("传感器吊线（从顶板到传感器，走铝板和右壁之间）", "传感器", W - 15, 105, Z_LID_TOP + 250, 4, Z_IN_TOP - Z_LID_TOP - 250 + TW, "#ffd24d",
+    "2026-12-17 出顶板图时发现：吊线孔原来在铝板范围里（线会穿过铝板），也挨着右边吊架，挪到铝板右边外面，吊线挂在传感器右侧。"
+    "遮光罩 cad/parts/sensor_shade.py：两个模块 VHB 贴在中间立板两面，线从顶面孔进、扎带捆住。", opacity=0.3)
+parts[-1]["mesh"] = dict(origin=SH_O, pieces=[dict(stl="cad/out/sensor_shade/shade.stl", color="#f2f2f2")])
+cyl("传感器吊线（从顶板到传感器，走铝板和右壁之间）", "传感器", W - 15, 105, SH_O[2] + _SS["h"], 4, Z_IN_TOP - SH_O[2] - _SS["h"] + TW, "#ffd24d",
     "铝板右边到右壁有 25mm，吊线在中间，两边各约 12mm。", hole_in="wood_top", hole="Ø4 吊线孔")
 CAM_Z = H + 14
 CAM_W, CAM_D, CAM_H = 60, 54, 64     # 小鸟外壳（cad/parts/bird.py，2026-12-12），里面装微雪 ESP32-S3-CAM-OV5640 + 3020 喇叭
@@ -267,6 +299,14 @@ def checks() -> list[tuple[str, bool, str]]:
     res.append(("水箱放得进展示盒、能从前门拿出", side >= 10, f"水箱两侧各留 {side:.1f} mm（限位条 4mm）"))
     pside = (inner_w - P["plant"]["max_width"]) / 2
     res.append(("植株不碰侧壁", pside >= 10, f"单侧余量 {pside:.0f} mm"))
+    # 2026-12-17：PTC 实物比原来的占位块大，放低了会伸进成株范围（叶子碰到发热片）。暖风盒离植株包络要 ≥ 20mm
+    env = next(p for p in parts if p["name"].startswith("Micro-Tom"))
+    hb = next(p for p in parts if p["name"].startswith("风扇 + PTC 支架"))
+    zover = hb["z"] < env["z"] + env["h"] and hb["z"] + hb["h"] > env["z"]
+    nx = min(max(env["cx"], hb["x"]), hb["x"] + hb["w"]); ny = min(max(env["cy"], hb["y"]), hb["y"] + hb["d"])
+    hb_gap = ((nx - env["cx"]) ** 2 + (ny - env["cy"]) ** 2) ** 0.5 - env["dia"] / 2 if zover else 999.0
+    res.append(("暖风盒不碰植株（叶子离 PTC ≥ 20mm）", hb_gap >= 20,
+                f"离成株包络 {hb_gap:.0f} mm" if zover else "暖风盒在植株高度范围以外"))
     liquid_top = Z_RES + 3 + R["fill_h"]
     cup_bottom = Z_LID_TOP - P["net_cup"]["h"]
     res.append(("液面位置合适（杯底最多浸入 20mm）", liquid_top <= cup_bottom + 20,
@@ -376,6 +416,13 @@ def main() -> int:
     out.mkdir(exist_ok=True)
     results = checks()
     add_sight()
+    try:                                    # 固定方式（cad/mounts.yaml）：写进每个零件，3D 预览里没定的画红框
+        import mount_check
+        for i, mt in mount_check.match(parts).items():
+            if mt.get("method") not in ("self", "none"):
+                parts[i]["mount"] = {k: mt.get(k) for k in ("method", "to", "how", "status", "todo")}
+    except ImportError:
+        pass
     data = {"params": P, "parts": parts, "checks": [dict(name=n, ok=o, detail=d) for n, o, d in results]}
     try:
         import assembly                     # 第 6 步：分步装配数据（需要 pyyaml）

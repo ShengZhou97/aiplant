@@ -27,6 +27,18 @@ cad/out/float_hanger/*.stl
 cad/out/float_hanger/*.step
 cad/out/lamp_hanger/*.stl
 cad/out/lamp_hanger/*.step
+cad/out/heater_box/*.stl
+cad/out/heater_box/*.step
+cad/out/exhaust_hood/*.stl
+cad/out/exhaust_hood/*.step
+cad/out/intake_cap/*.stl
+cad/out/intake_cap/*.step
+cad/out/cable_trough/*.stl
+cad/out/cable_trough/*.step
+cad/out/sensor_shade/*.stl
+cad/out/sensor_shade/*.step
+cad/out/motor_clip/*.stl
+cad/out/motor_clip/*.step
 # 小鸟、巴士的 STL / STEP / 网页预览由 cad/parts 脚本生成（预览内嵌网格，几十 MB）
 cad/out/bird/*.stl
 cad/out/bird/*.step
