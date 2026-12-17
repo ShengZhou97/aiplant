@@ -24,6 +24,7 @@
 #include "messages.h"
 #include "ui.h"
 #include "mood.h"
+#include "bird_logic.h"
 
 #ifndef AIPLANT_SIM
 #define AIPLANT_SIM 0
@@ -280,6 +281,14 @@ static void comm(uint32_t now, uint32_t ev, uint16_t minute) {
     int n = snprintf(b, sizeof b, "{\"v\":%d,\"cmd\":\"%s\"}", msg::VERSION, r.btn_talk ? "talk_start" : "talk_stop");
     net::sendToBird("cmd", b, n);
     lastTalk = r.btn_talk;
+  }
+
+  // 拍照（Q9）：开灯时每个整点叫小鸟拍一张
+  static PhotoSchedule photos;
+  if (photos.due(minute, ctrl.lightOn()) && plantClock.mode() != 0) {
+    char b[48];
+    int n = snprintf(b, sizeof b, "{\"v\":%d,\"cmd\":\"photo\"}", msg::VERSION);
+    net::sendToBird("cmd", b, n);
   }
 
   // 发事件

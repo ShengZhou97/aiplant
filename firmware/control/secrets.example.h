@@ -14,4 +14,6 @@
 #define AIPLANT_BIRD_ID     "bird1"           // 小鸟的名字
 // 时区（POSIX 写法），决定“几点开灯”。待人定：填你所在地的时区
 #define AIPLANT_TZ          "UTC0"
+// 小鸟把照片 POST 到这里（C7）。电脑上的接收程序待写（PC 端）
+#define AIPLANT_PHOTO_URL   "http://192.168.1.100:8080/photo"
 #define AIPLANT_NTP_SERVER  "pool.ntp.org"    // 联网对时用；电脑也可以用 {"cmd":"time"} 发时间

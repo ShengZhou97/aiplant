@@ -107,10 +107,11 @@ constexpr uint32_t DRAIN_MAX_MS = 20UL * 60 * 1000;  // 临时：排水最长 20
 constexpr uint32_t SENSOR_FAIL_LATCH_MS = 10000;   // 出处：Q15 人定 2026-12-17（连续 10 秒读不到）
 
 // ---------- 看门狗 ----------
+constexpr uint32_t BIRD_WDT_TIMEOUT_S = 30;   // 临时：小鸟拍照 + 上传几百 KB 可能卡十几秒；小鸟不管安全
 constexpr uint32_t WDT_TIMEOUT_S = 5;   // 临时：主循环最长一轮远小于 1 秒；5 秒没喂狗就重启
 
 // ---------- 小鸟 ----------
 constexpr uint32_t TALK_MAX_MS      = 30000;  // 出处：Q10 人定（最长录音 30 秒）
-constexpr uint32_t LINK_TIMEOUT_MS  = 10000;  // 临时：多久收不到控制板心跳就算掉线（M5 定心跳间隔时再定）
+constexpr uint32_t LINK_TIMEOUT_MS  = 25000;  // 临时：控制板每 10 秒发遥测，小鸟 25 秒（2.5 个周期）收不到就算掉线（S22）
 
 }  // namespace cfg

@@ -65,5 +65,8 @@
 |---|---|---|
 | `aiplant/<小鸟>/state` | 小鸟（遗嘱） | `online` / `offline`，保留 |
 | `aiplant/<小鸟>/cmd` | 控制板 / 电脑 | `{"v":1,"cmd":"talk_start"}`、`talk_stop`、`photo` |
-| `aiplant/<控制板>/state` | 控制板 | 小鸟靠它判断“和控制板还连着吗”（S22）：`offline` 就停止录音 |
-| `aiplant/<小鸟>/event` | 小鸟 | `photo_saved`、`talk_timeout` 等 |
+| `aiplant/<控制板>/state`、`telemetry` | 控制板 | 小鸟也订阅这两个，判断“和控制板还连着吗”（S22）：收到 `offline`，或 25 秒没收到遥测，就马上停止录音 |
+| `aiplant/<小鸟>/event` | 小鸟 | `photo_saved`、`photo_no_camera`、`photo_shoot_failed`、`photo_upload_failed`、`talk_end`、`cmd_unknown` |
+
+**拍照**：控制板开灯时每个整点给小鸟发 `photo`（Q9），电脑也可以随时发。小鸟拍最大分辨率 JPEG，
+用 HTTP POST（`Content-Type: image/jpeg`）发到 `secrets.h` 里的 `AIPLANT_PHOTO_URL`（C7）。电脑那边的接收程序待写。
