@@ -18,6 +18,7 @@
 #include "mqtt_link.h"
 #include "messages.h"
 #include "camera.h"
+#include "ota.h"
 
 #if __has_include("secrets.h")
 #include "secrets.h"
@@ -30,6 +31,7 @@
 #endif
 
 static TalkGate gate;
+static OtaGuard otaGuard;
 static LinkWatch boxLink;
 static bool netOn = false, wasListening = false, photoWanted = false;
 __attribute__((unused)) static char tCmd[48], tState[48], tEvent[48], tBoxState[48], tBoxTele[48];   // 没有 secrets.h 时有些用不到
@@ -68,6 +70,9 @@ static void netBegin() {
   c.subs[0] = tCmd; c.subs[1] = tBoxState; c.subs[2] = tBoxTele; c.nsubs = 3;
   c.tz = AIPLANT_TZ; c.ntp = AIPLANT_NTP_SERVER;
   netOn = aiplink::begin(c);
+#ifdef AIPLANT_OTA_PASS
+  if (netOn) ota::begin(AIPLANT_BIRD_ID, AIPLANT_OTA_PASS);
+#endif
 #else
   Serial.println("没有 bird/secrets.h：不联网，只能用串口命令试（h 心跳  s 开始听  x 停  p 拍照）");
 #endif
@@ -135,6 +140,11 @@ void loop() {
     event(r == cam::Result::OK ? "photo_saved" : r == cam::Result::NO_CAMERA ? "photo_no_camera"
           : r == cam::Result::SHOOT_FAILED ? "photo_shoot_failed" : "photo_upload_failed");
   }
+
+  // 升级后的试用期：小鸟的“传感器”就是摄像头
+  if (cam::ok()) otaGuard.sawSensors();
+  if (netOn && aiplink::mqttOk()) otaGuard.sawNet();
+  ota::tick(now, otaGuard, netOn);
 
   esp_task_wdt_reset();
   delay(10);   // 小鸟不控温，不用跑那么快；让出时间给 Wi-Fi

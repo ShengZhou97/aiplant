@@ -16,4 +16,6 @@
 #define AIPLANT_TZ          "UTC0"
 // 小鸟把照片 POST 到这里（C7）。电脑上的接收程序待写（PC 端）
 #define AIPLANT_PHOTO_URL   "http://192.168.1.100:8080/photo"
+// 无线升级密码（N6）。留空或删掉这一行 = 不开无线升级。PlatformIO 上传时用 --auth 填同一个
+#define AIPLANT_OTA_PASS    "换成你自己的长密码"
 #define AIPLANT_NTP_SERVER  "pool.ntp.org"    // 联网对时用；电脑也可以用 {"cmd":"time"} 发时间

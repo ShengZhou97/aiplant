@@ -25,6 +25,7 @@
 #include "ui.h"
 #include "mood.h"
 #include "bird_logic.h"
+#include "ota.h"
 
 #ifndef AIPLANT_SIM
 #define AIPLANT_SIM 0
@@ -49,6 +50,7 @@ static msg::Outdoor outdoor;          // 电脑发来的室外 PM2.5、温度（
 static bool birdOnline = false;       // 小鸟在不在线（C6）
 static uint32_t touchesToday = 0;
 static MoodEngine moodEngine;
+static OtaGuard otaGuard;   // M8：升级后的试用期
 static uint32_t lastTouchMs = 0;            // 最后一次被摸（关怀：好几天没摸）
 static const char* greeting = "";           // 开灯 / 关灯时说的话（F8），显示 1 分钟
 static uint32_t greetingUntil = 0;
@@ -396,11 +398,17 @@ void loop() {
     uint32_t ev = ctrl.step(r, minute, now, out);   // 想要什么
     fillSafetyInputs(r, now);
     faults = safety.apply(in, out);                  // 安全层说了算（放在最后）
+    if (ota::active()) {                             // 正在无线升级：只留风扇和灯，加热和水都停（收完就重启）
+      out.ptc_pct = 0; out.heater_pct = 0; out.pump_on = false; out.vibrate_on = false;
+    }
     hw::apply(out, now);
     updateState();
     logEvents(ev);
     comm(now, ev, minute);
     screen(now, ev, minute);
+    if (r.air_in_ok && r.water_ok) otaGuard.sawSensors();
+    if (net::mqttOk()) otaGuard.sawNet();
+    ota::tick(now, otaGuard, net::enabled());
     rtcMagic = RTC_MAGIC; rtcMinute = minute; rtcMode = plantClock.mode();
   }
 

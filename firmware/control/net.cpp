@@ -6,6 +6,7 @@
 #include <string.h>
 #include "mqtt_link.h"
 #include "messages.h"
+#include "ota.h"
 
 #if __has_include("secrets.h")
 #include "secrets.h"
@@ -41,6 +42,9 @@ bool begin() {
   c.subs[0] = tRecipe; c.subs[1] = tCmd; c.subs[2] = tOutdoor; c.subs[3] = tBirdState; c.nsubs = 4;
   c.tz = AIPLANT_TZ; c.ntp = AIPLANT_NTP_SERVER;
   enabled_ = aiplink::begin(c);
+#ifdef AIPLANT_OTA_PASS
+  if (enabled_) ota::begin(AIPLANT_DEVICE_ID, AIPLANT_OTA_PASS);
+#endif
 #else
   Serial.println("没有 control/secrets.h：不联网（照样控温）。要联网就照 secrets.example.h 建一个");
 #endif
