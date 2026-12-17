@@ -49,7 +49,9 @@ BTN = dict(x=B / 2 - 7.4, z=B_Z0 + 1.6)
 FPC_Z = B_Z0 + 10.0
 
 # ---- 摄像头 ----
-CAM_TILT = 35.0                # 向下
+CAM_TILT = 55.0                # 向下（2026-12-17 由 35° 改：cad/camera_view.py 算出 35° 正对顶板 / 灯板，55° 对着整株中间）
+PERCH_EXT = 50.0               # 2026-12-17 树枝加长 50mm：小鸟离前门远一些，视线不用那么陡就能从顶板前沿下面看进箱子
+PERCH_SIDE = 50.0              # 2026-12-17 树枝从小鸟右边绕：横出 50mm 再往后，让开镜头视线
 CAM_W, CAM_L = 10.0, 7.0       # 模组宽高（方形）、沿镜头方向长度（估）
 CAM_LENS_D = 8.0               # 外壳镜头孔
 CAM_Z = 20.0                   # 镜头孔中心高度（胸口）
@@ -245,20 +247,29 @@ def crest():
 
 
 def perch():
-    """树枝支架：底座拧在顶板上，伸出 55mm 托住小鸟；Type-C 线在支架里的槽走回顶板。
-    小鸟坐标里顶板前沿在 y = +50（小鸟中心在展示盒前面约 55mm）。"""
+    """树枝支架：底座拧在顶板上，树枝从小鸟右边绕过来托住小鸟；Type-C 线在树枝里的孔道走回顶板。
+    小鸟坐标里顶板前沿在 y = 50 + PERCH_EXT（小鸟中心在展示盒前面约 105mm）。
+    2026-12-17 改成 L 形：原来树枝从小鸟脚下笔直伸向箱子，正好在镜头视线下面（人发现的）。
+    现在树枝先往右横出 PERCH_SIDE，再往后接底座：离镜头水平距离 ≥ PERCH_SIDE，视线往下不到 35° 就碰不到它，
+    而拍植株要的视线都在 35° 以下（cad/camera_view.py 用真实网格逐条视线检查）。"""
+    E, S = PERCH_EXT, PERCH_SIDE
     PZ = 14.0
-    pad = cyl((0, -4, -PZ), (0, 0, 1), 34.0, PZ)                       # 树桩
+    pad = cyl((0, -4, -PZ), (0, 0, 1), 34.0, PZ)                       # 树桩（小鸟站在上面）
     pad = pad.faces(">Z").edges().fillet(2.0)
-    arm = cyl((0, 6, -8), (0, 1, 0), 16.0, 86)                          # 树枝
-    knot = cyl((0, 40, -8), (0.9, 0.3, 0.6), 7.0, 11)                   # 小树杈
-    base = blk(-22, 22, 58, 92, -PZ, -PZ + 6).edges("|Z").fillet(4)
-    p = pad.union(arm).union(knot).union(base)
-    for y in (22, 47, 70):                                               # 树皮环纹
-        ring = cyl((0, y, -8), (0, 1, 0), 18, 1.0).cut(cyl((0, y - 1, -8), (0, 1, 0), 15.0, 3))
+    arm1 = cyl((0, -4, -8), (1, 0, 0), 16.0, S)                         # 树枝：先往右横出去（在镜头后面）
+    elbow = cq.Workplane().sphere(8.0).translate((S, -4, -8))
+    arm2 = cyl((S, -4, -8), (0, 1, 0), 16.0, 96 + E)                    # 再往后伸到顶板
+    knot = cyl((S, 40, -8), (0.9, 0.3, 0.6), 7.0, 11).union(cyl((S, 40 + E, -8), (0.9, -0.2, 0.6), 6.0, 9))   # 两个小树杈（朝外）
+    base = blk(S - 22, S + 22, 58 + E, 92 + E, -PZ, -PZ + 6).edges("|Z").fillet(4)
+    p = pad.union(arm1).union(elbow).union(arm2).union(knot).union(base)
+    for y in (22, 47, 72, 97, 120):                                      # 树皮环纹
+        ring = cyl((S, y, -8), (0, 1, 0), 18, 1.0).cut(cyl((S, y - 1, -8), (0, 1, 0), 15.0, 3))
         p = p.cut(ring)
-    # 线槽：从 Type-C 孔下面往后通到底座末端
-    p = p.cut(blk(-5, 5, TYPEC["y"] - 5, 93, -12, -3))
+    ring = cyl((S / 2, -4, -8), (1, 0, 0), 18, 1.0).cut(cyl((S / 2 - 1, -4, -8), (1, 0, 0), 15.0, 3))
+    p = p.cut(ring)
+    # 线孔道：Type-C 孔下面 → 往右 → 往后通到底座末端
+    p = p.cut(blk(-5, S + 5, TYPEC["y"] - 5, TYPEC["y"] + 5, -12, -3))
+    p = p.cut(blk(S - 5, S + 5, TYPEC["y"] - 5, 93 + E, -12, -3))
     p = p.cut(blk(-TYPEC["w"] / 2, TYPEC["w"] / 2, TYPEC["y"] - TYPEC["d"] / 2, TYPEC["y"] + TYPEC["d"] / 2, -3, 1))
     # 定位销孔、M3 螺丝孔（下面沉头）
     for x, y in PEGS:
@@ -266,9 +277,9 @@ def perch():
     p = p.cut(cyl((SCREW_FLOOR[0], SCREW_FLOOR[1], -PZ - 1), (0, 0, 1), 3.4, PZ + 2))
     p = p.cut(cyl((SCREW_FLOOR[0], SCREW_FLOOR[1], -PZ - 1), (0, 0, 1), 6.5, 6))
     # 底座两颗木螺丝
-    for x in (-15, 15):
-        p = p.cut(cyl((x, 78, -PZ - 1), (0, 0, 1), 4.2, 10))
-        p = p.cut(cq.Workplane().add(cq.Solid.makeCone(2.1, 4.5, 2.4, cq.Vector(x, 78, -PZ + 3.6), cq.Vector(0, 0, 1))))
+    for x in (S - 15, S + 15):
+        p = p.cut(cyl((x, 78 + E, -PZ - 1), (0, 0, 1), 4.2, 10))
+        p = p.cut(cq.Workplane().add(cq.Solid.makeCone(2.1, 4.5, 2.4, cq.Vector(x, 78 + E, -PZ + 3.6), cq.Vector(0, 0, 1))))
     return p
 
 

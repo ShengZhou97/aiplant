@@ -110,7 +110,8 @@ box("桌边水桶 8L 黑色（不属于整机）", "外部", CBX + CB["w"] + 40,
 # ================= 展示盒 =================
 box("密度板底板 12mm（展示盒自带，不打孔）", "箱体", 0, 0, 0, W, D, TW, "#c8a273",
     "不打任何孔：漏水时水不会顺着孔泡坏密度板。内侧刷 2 遍防水漆（MDF 遇水会膨胀）。")
-box("密度板顶板 12mm（展示盒自带，所有开孔都在这里）", "箱体", 0, 0, H - TW, W, D, TW, "#c8a273",
+TOP_OX, TOP_OY = (W - P["box"]["top_w"]) / 2, (D - P["box"]["top_d"]) / 2   # 顶板比亚克力外框大，居中（2026-12-17 实测 265）
+box("密度板顶板 12mm（展示盒自带，所有开孔都在这里）", "箱体", TOP_OX, TOP_OY, H - TW, P["box"]["top_w"], P["box"]["top_d"], TW, "#c8a273",
     "开孔：灯板散热片、排气风扇、进气管、后右角一个穿线孔（所有线和管从这里进出，用硅胶塞密封）。"
     "孔壁刷防水漆（顶部湿气大）。原装饰灯拆掉或留作夜灯。", hole_in="wood_top", hole="board")
 box("前门（单层亚克力 2.5mm，合页单开门）", "箱体", 0, -TA, Z_IN_BOTTOM, W, TA, Z_IN_TOP - Z_IN_BOTTOM, "#9fd3ff",
@@ -189,7 +190,20 @@ LP = L["plate"]
 box("灯板散热铝板 200×200×3mm（4 个吊架挂在顶板下）", "光", CX - LP["w"] / 2, CY - LP["d"] / 2, Z_IN_TOP - LP["air_gap"] - LP["t"], LP["w"], LP["d"], LP["t"],
     "#b0b7bf", "2026-12-12 人定：灯吊在箱子里面，顶板不开灯孔。铝板把灯板的热摊开；铝板上面留 15mm 空隙，热空气顺着空隙流到后右角的排气扇排走。"
     "吊架用木螺丝拧在顶板下面，不穿透顶板。")
-box("LED 植物灯板（拧在铝板下面）", "光", CX - L["w"] / 2, CY - L["d"] / 2, Z_LAMP_BOTTOM, L["w"], L["d"], L["t"],
+# 4 个灯板吊架（cad/parts/lamp_hanger.py 出打印件；这里画外形：翼板 + 竖板 + 托片的外包盒）
+HG = LP["hanger"]
+HG_SPAN = HG["tab_in"] + HG["gap"] - 1 + HG["web_t"] + HG["flange_out"]       # 垂直于板边的总长（托片伸进铝板 12）
+Z_PLATE_TOP = Z_IN_TOP - LP["air_gap"]
+PX0, PX1, PY0, PY1 = CX - LP["w"] / 2, CX + LP["w"] / 2, CY - LP["d"] / 2, CY + LP["d"] / 2
+HANGERS = {"前": (CX - HG["w"] / 2, PY0 - HG_SPAN + 12, HG["w"], HG_SPAN),
+           "后": (CX - HG["w"] / 2, PY1 - 12, HG["w"], HG_SPAN),
+           "左": (PX0 - HG_SPAN + 12, CY - HG["w"] / 2, HG_SPAN, HG["w"]),
+           "右": (PX1 - 12, CY - HG["w"] / 2, HG_SPAN, HG["w"])}
+for side, (hx, hy, hw, hd) in HANGERS.items():
+    box(f"灯板吊架·{side}（3D 打印 PETG / ASA）", "光", hx, hy, Z_PLATE_TOP, hw, hd, LP["air_gap"], "#ff9f43",
+        "翼板用 2 颗 ST3.5×12 木螺丝从下面拧进顶板（不穿透）；托片压在铝板边上，M3×10 从铝板下面穿上来拧进托片的六角螺母槽。"
+        "装法：顶板拆下来翻过来放桌上，先拧 4 个吊架，再把铝板（已装好灯板）放到托片上拧 M3，最后整块顶板装回去。")
+cyl("LED 植物灯板（拧在铝板下面）", "光", CX, CY, Z_LAMP_BOTTOM, L["w"], L["t"],
     "#fff2a8", "固定高度，苗小时调暗。灯的热量全留在箱里：冬天帮加热，夏天靠排气扇排走（见 sim/out/thermal_report.md）。")
 FAN_Y = D - TA - 25
 box("循环风扇 40mm（后左低处，斜对前门吹）", "气流", 12, FAN_Y, Z_LID_TOP + 30, 40, 15, 40, "#7fd1b9",
@@ -198,23 +212,48 @@ box("循环风扇 40mm（后左低处，斜对前门吹）", "气流", 12, FAN_Y
 box(f"暖风 PTC 恒温发热片（约 {HT['ptc_w']}W，风扇出风口前）", "加热", 12, FAN_Y - 12, Z_LID_TOP + 30, 40, 10, 40, "#ff7043",
     "冷了就开：风扇吹过 PTC 变成暖风，暖空气、也吹暖前门防雾。PTC 到一定温度会自己限流，比电热丝安全。"
     "固件保证“PTC 开时风扇一定开”；另串温度保险丝。可选现成的“12V PTC 暖风模块”（风扇和发热片一体，第 4 步查）。")
-box("排气风扇 40mm（顶板右侧偏后、穿线孔前面）", "气流", W - 60, D - 120, H - TW, 40, 40, TW, "#7fd1b9",
-    "2026-12-12 从后右角往前挪 60mm，把后右角让给 Ø50 穿线孔：竖线槽上到顶直接拐进孔，顶上不用绕。湿度或 CO₂ 过高、或箱内太热时运行。热湿空气往上走，从顶部排出最顺；正好抽走灯板铝板上面那层热空气。", hole_in="wood_top")
+# 2026-12-17 人定：排气扇挪到后左角（穿线孔留在后右角）。保留顶板 LED 时孔要在板边 7.5–47mm 那一圈里 → 孔中心离两边各 27.5（顶板坐标）
+EXH_X, EXH_Y = TOP_OX + 27.5 - 20, TOP_OY + P["box"]["top_d"] - 27.5 - 20
+box("排气风扇 40mm（顶板后左角，放在顶板上面，盖住 Ø35 孔）", "气流", EXH_X, EXH_Y, H, 40, 40, 10, "#7fd1b9",
+    "2026-12-12 从后右角往前挪 60mm，把后右角让给 Ø50 穿线孔：竖线槽上到顶直接拐进孔，顶上不用绕。湿度或 CO₂ 过高、或箱内太热时运行。热湿空气往上走，从顶部排出最顺；正好抽走灯板铝板上面那层热空气。", hole_in="wood_top", hole="Ø35 圆孔（风扇 40×40 盖住孔，用 35mm 开孔器）")
+box("排气扇罩（3D 打印，格栅 + 单向挡板，罩住风扇）", "气流", EXH_X - 4, EXH_Y - 4, H + 10, 48, 48, 16, "#5fb8a0",
+    "风扇往上吹开挡板；风扇停时挡板靠自重落下盖严，箱子就密封。罩子四角用木螺丝拧在顶板上面，风扇夹在罩子和顶板之间。PETG / ASA。")
+cyl("进气管管帽（3D 打印，夹过滤棉）", "气流", 25, 25, H, 28, 14, "#5fb8a0",
+    "套在进气管露出顶板的那头，里面夹一片过滤棉，挡灰挡虫。")
 cyl("进气管（顶板前左开孔，管子伸到箱内下部）", "气流", 25, 25, Z_LID_TOP + 10, 20, Z_IN_TOP - Z_LID_TOP - 10 + TW, "#7fd1b9",
     "排气时房间空气从这里进。管口在箱内下部，进来的冷空气先经过风扇和 PTC 被加热，不会直接从顶部短路到排气扇。"
     "2026-12-12：透明亚克力管 Ø20；上端管帽夹过滤棉，不用手动盖——排气扇罩里有单向挡板，风扇停时挡板落下，箱子就密封。灯板铝板前左角也切掉 35×35 让开这根管。", opacity=0.6, hole_in="wood_top")
-cyl(f"穿线孔 Ø{CC['grommet_d']} + 桌面穿线孔盖（顶板后右角，正对竖线槽）", "箱体", W - 35, D - 35, H - TW, CC["grommet_d"], TW, "#555555",
+CHX, CHY = TOP_OX + P["box"]["top_w"] - 27.5, TOP_OY + P["box"]["top_d"] - 27.5    # 穿线孔：后右角，离两边各 27.5（顶板坐标）
+cyl(f"穿线孔 Ø{CC['grommet_d']} + 桌面穿线孔盖（顶板后右角，正对竖线槽）", "箱体", CHX, CHY, H - TW, CC["grommet_d"], TW, "#555555",
     "所有线（加热垫、PTC、风扇、传感器）和管（气管、吹气管、排水管）从这一个孔进出，沿右后角整齐走下来，藏在植物后面。"
     "标准件：家具用 50mm 穿线孔盖（2026-12-12 从 35 改大：要过 14 根线 + 3 根管，约 350mm²），缺口用电工密封胶泥堵住。",
     hole_in="wood_top")
-box("箱内温湿度 + CO₂ 传感器（吊在顶板下，冠层高度）", "传感器", W - 55, CY - 20, Z_LID_TOP + 200, 40, 40, 50, "#ffd24d",
-    "用硬线从顶板吊下来，位于冠层高度、右前方；带孔遮光罩防灯直射；离吹气口和暖风最远，测到的是混合后的空气。", hole_in="wood_top", hole="Ø4 吊线孔")
+box("箱内温湿度 + CO₂ 传感器（吊在顶板下，冠层高度）", "传感器", W - 55, 85, Z_LID_TOP + 200, 40, 40, 50, "#ffd24d",
+    "用硬线从顶板吊下来，位于冠层高度、右前方；带孔遮光罩防灯直射；离吹气口和暖风最远，测到的是混合后的空气。"
+    "2026-12-17 出顶板图时发现：吊线孔原来在铝板范围里（线会穿过铝板），也挨着右边吊架，挪到铝板右边外面，吊线挂在传感器右侧。")
+cyl("传感器吊线（从顶板到传感器，走铝板和右壁之间）", "传感器", W - 15, 105, Z_LID_TOP + 250, 4, Z_IN_TOP - Z_LID_TOP - 250 + TW, "#ffd24d",
+    "铝板右边到右壁有 25mm，吊线在中间，两边各约 12mm。", hole_in="wood_top", hole="Ø4 吊线孔")
 CAM_Z = H + 14
 CAM_W, CAM_D, CAM_H = 60, 54, 64     # 小鸟外壳（cad/parts/bird.py，2026-12-12），里面装微雪 ESP32-S3-CAM-OV5640 + 3020 喇叭
-box("树枝支架（顶板前沿，3D 打印）", "箱体", CX - 22, -75, H, 44, 113, 14, "#8a5a3b",
-    "底座 2 颗木螺丝拧在顶板上，树枝伸出约 55mm 托住小鸟；不连前门，开门时门从下方转过，摄像头角度不变。Type-C 线在树枝里的槽走回顶板。")
-box("小鸟（微雪 ESP32-S3-CAM-OV5640 + 3020 喇叭，站在树枝支架前端）", "传感器", CX - CAM_W / 2, -82, CAM_Z, CAM_W, CAM_D, CAM_H, "#f6c344",
-    "自带 ESP32，自己连 Wi-Fi 上传，只拉一根 5V 线。向下约 35° 透过前门拍整株和后板网格；遮光罩防反光；在箱外，避开高湿。")
+# 小鸟和树枝支架用打印件的真实形状（cad/parts/bird.py 的 STL，压缩后嵌进 3D 预览）。
+# 小鸟坐标：原点 = 小鸟底面中心，+y 朝植物（朝箱内），树枝底座在 y 108–142。
+BIRD_O = (CX, TOP_OY - 100, H + 14)   # 2026-12-17 树枝加长 50mm（cad/camera_view.py）：顶板前沿在小鸟坐标 y = +100
+
+
+def bird_part(name, group, lo, hi, pieces, color, why):
+    """lo / hi：零件在小鸟坐标里的外形范围（来自 STL，2026-12-12 生成）；pieces：[(STL 名, 颜色)]"""
+    ox, oy, oz = BIRD_O
+    box(name, group, ox + lo[0], oy + lo[1], oz + lo[2], hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2], color, why)
+    parts[-1]["mesh"] = dict(origin=BIRD_O, pieces=[dict(stl=f"cad/out/bird/{n}.stl", color=c) for n, c in pieces])
+
+
+bird_part("树枝支架（顶板前沿，3D 打印）", "箱体", (-17, -21, -16), (72, 142, 0.8), [("perch", "#8a5a3b")], "#8a5a3b",
+          "底座 2 颗木螺丝拧在顶板上，树枝从小鸟右边绕过来托住它（2026-12-17：加长 50mm、改成 L 形，不挡镜头视线，cad/camera_view.py 逐条视线检查）；不连前门，开门时门从下方转过，摄像头角度不变。Type-C 线在树枝里的槽走回顶板。")
+bird_part("小鸟（微雪 ESP32-S3-CAM-OV5640 + 3020 喇叭，站在树枝支架前端）", "传感器", (-33.5, -45.2, -3), (33.5, 26.6, 69.9),
+          [("bird_back", "#f6c344"), ("bird_front", "#f6c344"), ("beak", "#e8893c"), ("eye_left", "#1a1a1a"),
+           ("eye_right", "#1a1a1a"), ("crest", "#3f9a4f")], "#f6c344",
+          "自带 ESP32，自己连 Wi-Fi 上传，只拉一根 5V 线。面朝植物、背对人：胸口的摄像头向下约 55° 透过前门拍整株和后板网格，背上的喇叭朝人说话。"
+          "打印件见 cad/out/bird/（cad/parts/bird.py）。")
 
 
 # ================= 检查 =================
@@ -246,11 +285,46 @@ def checks() -> list[tuple[str, bool, str]]:
     area = sum(math.pi * dd * dd / 4 for _, dd in CC["items"])
     fill = area / (CC["inner_x"] * CC["inner_y"])
     res.append(("竖线槽装得下所有线和管", fill <= CC["fill_max"], f"{len(CC['items'])} 根，约 {area:.0f} mm²，占槽内 {CC['inner_x']}×{CC['inner_y']} 的 {fill:.0%}（≤ {CC['fill_max']:.0%}）"))
-    gfill = area / (math.pi * (CC["grommet_d"] - 10) ** 2 / 4)
-    res.append(("顶板穿线孔过得去", gfill <= 0.5, f"按穿线孔盖内口约 Ø{CC['grommet_d'] - 10} 算，占 {gfill:.0%}（≤ 50%，缺口用胶泥堵）"))
-    gx, gy, gr = W - 35, D - 35, CC["grommet_d"] / 2
-    edge = min(W - gx - gr, D - gy - gr)
-    fan_gap = (gy - gr) - (D - 120 + 40)
+    gfill = area / (math.pi * CC["grommet_inner"] ** 2 / 4)
+    res.append(("顶板穿线孔过得去", gfill <= 0.5, f"穿线孔盖 Ø{CC['grommet_d']}、内口 Ø{CC['grommet_inner']}（实测），占 {gfill:.0%}（≤ 50%，缺口用胶泥堵）"))
+    gx, gy, gr = CHX, CHY, CC["grommet_d"] / 2
+    edge = min(TOP_OX + P["box"]["top_w"] - gx - gr, TOP_OY + P["box"]["top_d"] - gy - gr)
+    fan_gap = ((gx - EXH_X - 20) ** 2 + (gy - EXH_Y - 20) ** 2) ** 0.5 - gr - 35 / 2
+    # 顶板下面：传感器吊线、穿线孔不压铝板，吊架不挨吊线（2026-12-17 出顶板图时加）
+    wire = next(p for p in parts if p["name"].startswith("传感器吊线"))
+    wire_gap = min(wire["cx"] - PX1, (W - TA) - wire["cx"])
+    hr = HANGERS["右"]
+    wire_hg = min(abs(wire["cy"] - hr[1]), abs(wire["cy"] - (hr[1] + hr[3])))
+    chB = LP["chamfer_back_right"]
+    hole_plate = ((gx + gy) - (PX1 + PY1 - chB)) / 2 ** 0.5 - gr        # 穿线孔边到铝板后右斜边
+    ex, ey, er = EXH_X + 20, EXH_Y + 20, 35 / 2                          # 排气扇 Ø35 孔
+    def circle_box(cx, cy, r, b):
+        nx, ny = min(max(cx, b[0]), b[0] + b[2]), min(max(cy, b[1]), b[1] + b[3])
+        return ((cx - nx) ** 2 + (cy - ny) ** 2) ** 0.5 - r
+    exh_hg = min(circle_box(ex, ey, er, b) for b in HANGERS.values())
+    res.append(("顶板下面不打架（吊线、穿线孔、排气孔、吊架、铝板）", wire_gap >= 8 and wire_hg >= 5 and hole_plate >= 0 and exh_hg >= 2,
+                f"吊线离铝板 / 右壁 {wire_gap:.1f} mm（≥ 8），离右吊架 {wire_hg:.1f} mm（≥ 5）；穿线孔离铝板斜边 {hole_plate:.1f} mm（≥ 0）；"
+                f"排气孔离最近的吊架 {exh_hg:.1f} mm（≥ 2）"))
+    # 保留顶板自带 LED 胶带时：每个孔都要在 LED 外边以外、亚克力内面以内（板边 7.5–47mm 那一圈）
+    led = P["box"].get("top_led_from_edge")
+    if led:
+        x0, y0 = TOP_OX, TOP_OY
+        x1, y1 = x0 + P["box"]["top_w"], y0 + P["box"]["top_d"]
+        bad = []
+        for p in parts:
+            if p.get("hole_in") != "wood_top" or p.get("hole") == "board":
+                continue
+            if p["shape"] == "cyl":
+                cx, cy = p["cx"], p["cy"]
+                r = p["dia"] / 2
+            else:
+                cx, cy, r = p["x"] + p["w"] / 2, p["y"] + p["d"] / 2, 35 / 2
+            wall = min(cx - r - x0, x1 - cx - r, cy - r - y0, y1 - cy - r)
+            inside_led = (x0 + led - 1 < cx + r and cx - r < x1 - led + 1) and (y0 + led - 1 < cy + r and cy - r < y1 - led + 1)
+            if wall < 7.5 + 1 or inside_led:
+                bad.append(p["name"].split("（")[0])
+        res.append(("顶板开孔不碰自带 LED 胶带和亚克力壁", not bad,
+                    f"孔都在板边 8.5–{led - 1}mm 那一圈里" if not bad else "碰到：" + "、".join(bad)))
     res.append(("穿线孔离板边、排气扇够远", edge >= 10 and fan_gap >= 5, f"离板边 {edge:.0f} mm（≥ 10），离排气扇 {fan_gap:.0f} mm（≥ 5）"))
     # KSD301 / 保险丝在水箱后面露出的那条加热垫上：不能被上大下小的桶壁压到
     tank_half_at = (R.get("bottom_w", R["w"])) / 2 + (R["w"] - R.get("bottom_w", R["w"])) / 2 * 12 / (R["h"] + R["lid_t"])
@@ -278,10 +352,30 @@ def checks() -> list[tuple[str, bool, str]]:
     return res
 
 
+def add_sight() -> None:
+    """3D 预览里画小鸟的镜头和视线（2026-12-17 人问“摄像头在哪、怎么对准”）：
+    黑点 = 镜头（小鸟胸口，cad/parts/bird.py cam_frame()）；黑线 = 镜头朝向；绿色扇面 = 拍整株要的视线范围
+    （上边 = 看到植株最远最高点，下边 = 看到最近最低点；和 cad/camera_view.py 同一套算法）。视场角待查，不画视场。"""
+    import math
+    import re
+    tilt = float(re.search(r"^CAM_TILT = ([\d.]+)", (HERE / "parts/bird.py").read_text(encoding="utf-8"), re.M).group(1))
+    bird = next(p for p in parts if p["name"].startswith("小鸟"))
+    pick = lambda k: next(p for p in parts if p["name"].startswith(k))
+    lens = (0.0, 20.8, 20.0)                       # 小鸟坐标
+    o = bird["mesh"]["origin"]
+    ly, lz = o[1] + lens[1], o[2] + lens[2]
+    cup, lamp, lid = pick("定植杯"), pick("LED 植物灯板"), pick("水箱盖")
+    top_z = lamp["z"] - 140
+    ang = lambda y, z: math.degrees(math.atan2(lz - z, y - ly))
+    bird["mesh"]["sight"] = dict(lens=lens, tilt=tilt, lo=round(ang(cup["cy"] + 80, top_z), 1),
+                                 hi=round(ang(cup["cy"] - 80, lid["z"]), 1), reach=round(260 - ly, 1))
+
+
 def main() -> int:
     out = HERE / "out"
     out.mkdir(exist_ok=True)
     results = checks()
+    add_sight()
     data = {"params": P, "parts": parts, "checks": [dict(name=n, ok=o, detail=d) for n, o, d in results]}
     try:
         import assembly                     # 第 6 步：分步装配数据（需要 pyyaml）
@@ -290,7 +384,16 @@ def main() -> int:
         data["assembly"] = []
     (out / "layout.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
     template = (HERE / "viewer_template.html").read_text(encoding="utf-8")
-    (out / "layout.html").write_text(template.replace("/*__LAYOUT__*/null", json.dumps(data, ensure_ascii=False)),
+    # 打印件的真实形状只放进网页（layout.json 保持小）；STL 不在（没生成过）就还是画方块
+    import mesh_lite
+    meshes = {}
+    for p in parts:
+        for pc in p.get("mesh", {}).get("pieces", []):
+            f = HERE.parent / pc["stl"]
+            if f.exists() and pc["stl"] not in meshes:
+                meshes[pc["stl"]] = mesh_lite.pack(f, 1.0)
+    data_html = dict(data, meshes=meshes)
+    (out / "layout.html").write_text(template.replace("/*__LAYOUT__*/null", json.dumps(data_html, ensure_ascii=False)),
                                      encoding="utf-8")
     sys.stdout.reconfigure(encoding="utf-8")
     print(f"零件 {len(parts)} 个")

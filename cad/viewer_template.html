@@ -32,7 +32,7 @@
   <div id="view"><div id="tip"></div></div>
   <div id="side">
     <h1>aiplant 箱体布局</h1>
-    <div class="muted">方块和圆柱表示零件，尺寸为设计值或模块库数据。拖动旋转，滚轮缩放，悬停或点击零件看设计理由。</div>
+    <div class="muted">方块和圆柱表示零件，尺寸为设计值或模块库数据；小鸟和树枝支架是打印件的真实形状。拖动旋转，滚轮缩放，悬停或点击零件看设计理由。</div>
     <h2>分步装配</h2>
     <div id="asm">
       <button id="asmToggle">开始装配</button><button id="asmPrev" disabled>上一步</button><button id="asmNext" disabled>下一步</button><button id="asmReplay" disabled>重放</button>
@@ -91,8 +91,55 @@ const grid = new THREE.GridHelper(800, 16, 0xcccccc, 0xe3e3e3); grid.position.se
 // 坐标换算：设计坐标 (x 右, y 后, z 上) -> three (x, y 上, z 前)
 const meshes = [];
 const byGroup = {};
+// 打印件的真实形状（layout.py 用 cad/mesh_lite.py 压缩后嵌进来）：顶点 int16（0.1mm），设计坐标 → three 坐标
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer;
+function meshGeo(stl) {
+  const m = DATA.meshes && DATA.meshes[stl];
+  if (!m) return null;
+  const q = new Int16Array(b64(m.v)), v = new Float32Array(q.length);
+  for (let i = 0; i < q.length; i += 3) { v[i] = q[i] / 10; v[i + 1] = q[i + 2] / 10; v[i + 2] = -q[i + 1] / 10; }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(v, 3));
+  g.setIndex(new THREE.BufferAttribute(m.i32 ? new Uint32Array(b64(m.f)) : new Uint16Array(b64(m.f)), 1));
+  g.computeVertexNormals();
+  return g;
+}
 for (const p of DATA.parts) {
   let geo, pos, rot = null;
+  const real = p.mesh ? p.mesh.pieces.map(pc => [meshGeo(pc.stl), pc.color]).filter(x => x[0]) : [];
+  if (real.length) {
+    const o = p.mesh.origin;
+    const mk = ([g, c]) => new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: c, roughness: 0.55 }));
+    const m = mk(real[0]);
+    real.slice(1).forEach(x => { const k = mk(x); k.userData = p; m.add(k); });
+    m.position.set(o[0], o[2], -o[1]);
+    m.userData = p;
+    const sg = p.mesh.sight;
+    if (sg) {
+      // 镜头 + 视线（小鸟坐标 → three：x, z, -y），挂在小鸟下面，装配动画时一起动
+      const L = new THREE.Vector3(sg.lens[0], sg.lens[2], -sg.lens[1]);
+      const dir = a => new THREE.Vector3(0, -Math.sin(a * Math.PI / 180), -Math.cos(a * Math.PI / 180));
+      const lensM = new THREE.Mesh(new THREE.SphereGeometry(3.5, 16, 12), new THREE.MeshStandardMaterial({ color: 0x000000, roughness: 0.1 }));
+      lensM.position.copy(L); lensM.userData = p; m.add(lensM);
+      const R = sg.reach / Math.cos(sg.lo * Math.PI / 180);
+      const fan = [];
+      for (let k = 0; k <= 16; k++) {
+        const a = sg.lo + (sg.hi - sg.lo) * k / 16, r = sg.reach / Math.cos(a * Math.PI / 180);
+        fan.push(L.clone().add(dir(a).multiplyScalar(Math.min(r, 520))));
+      }
+      const fv = [];
+      for (let k = 0; k < 16; k++) fv.push(...L.toArray(), ...fan[k].toArray(), ...fan[k + 1].toArray());
+      const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.Float32BufferAttribute(fv, 3));
+      const fanM = new THREE.Mesh(fg, new THREE.MeshBasicMaterial({ color: 0x3fbf5f, transparent: true, opacity: 0.18, side: THREE.DoubleSide, depthWrite: false }));
+      fanM.userData = p; m.add(fanM);
+      const aim = new THREE.BufferGeometry().setFromPoints([L, L.clone().add(dir(sg.tilt).multiplyScalar(Math.min(sg.reach / Math.cos(sg.tilt * Math.PI / 180), 520)))]);
+      const aimL = new THREE.Line(aim, new THREE.LineBasicMaterial({ color: 0x111111 })); m.add(aimL);
+      p.why += `<br><b>镜头</b>在胸口（黑点），往下 ${sg.tilt}°（黑线）；绿色扇面 = 拍整株要的视线 ${Math.round(sg.lo)}°–${Math.round(sg.hi)}°。`;
+    }
+    scene.add(m); meshes.push(m);
+    (byGroup[p.group] ||= []).push(m);
+    continue;
+  }
   if (p.shape === 'box') {
     geo = new THREE.BoxGeometry(p.w, p.h, p.d);
     pos = [p.x + p.w / 2, p.z + p.h / 2, -(p.y + p.d / 2)];

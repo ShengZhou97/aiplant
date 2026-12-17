@@ -130,7 +130,7 @@ def render(parts, steps, bom) -> str:
         if s.get("holes"):
             L += ["", "| 开孔（从这块板的前左角量孔中心） | 离左边 mm | 离前边 mm | 大小 mm |", "|---|---|---|---|"]
             for h in holes(parts, s["holes"]):
-                L.append(f"| {h['name'].split('（')[0]} | {h['x']:.0f} | {h['y']:.0f} | {h['size']} |")
+                L.append(f"| {h['name'].split('（')[0]} | {h['x']:g} | {h['y']:g} | {h['size']} |")
         L += ["", f"**检查：** {s['check']}", ""]
     return "\n".join(L) + "\n"
 

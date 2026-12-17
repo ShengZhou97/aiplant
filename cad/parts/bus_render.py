@@ -8,6 +8,8 @@ import base64
 import json
 import pathlib
 import subprocess
+import tempfile
+import time
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / "cad/out/bus"
@@ -112,9 +114,17 @@ def main():
     print(f"写出 {page.relative_to(ROOT)}")
     for view in ("front", "rear", "inside"):
         png = ROOT / f"docs/bus_{view}.png"
-        subprocess.run([str(EDGE), "--headless=new", "--hide-scrollbars", "--use-angle=swiftshader", "--enable-unsafe-swiftshader",
+        png.unlink(missing_ok=True)
+        subprocess.run([str(EDGE), "--headless", "--hide-scrollbars", f"--user-data-dir={pathlib.Path(tempfile.mkdtemp(prefix='aiplant-edge-'))}",  # 单独的配置：人的 Edge 开着时截图不会悄悄失败
+                         "--use-angle=swiftshader", "--enable-unsafe-swiftshader",
                         "--virtual-time-budget=60000", f"--window-size={W},{H}", f"--screenshot={png}", page.as_uri() + "#" + view],
                        check=True, timeout=300, capture_output=True)
+        for _ in range(120):               # Edge 有时把截图交给后台进程做，命令先返回：等文件出来
+            if png.exists() and png.stat().st_size > 0:
+                break
+            time.sleep(1)
+        if not png.exists():
+            raise SystemExit(f"❌ {png.name} 没生成（Edge 截图失败）")
         print(f"写出 {png.relative_to(ROOT)}")
 
 

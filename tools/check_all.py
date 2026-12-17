@@ -24,6 +24,8 @@ ROOT = Path(__file__).resolve().parent.parent
 STEPS = [
     ("3D 布局 + 干涉检查", "cad/layout.py", False, []),
     ("分步装配 ↔ BOM 数量", "cad/assembly.py", True, []),
+    ("顶板开孔图", "cad/top_board.py", True, ["--no-png"]),
+    ("小鸟摄像头视线", "cad/camera_view.py", False, ["--check"]),
     ("BOM 检查", "tools/bom_report.py", True, []),
     ("采购表 + 立创 csv", "tools/purchase.py", True, []),
     ("控制板连接表", "hardware/circuit/netlist.py", False, []),
