@@ -7415,7 +7415,7 @@ SOT-23-5_L2.9-W1.6-P0.95-LS2.8-BL
 PARTTYPE
 UCC27517ADBVR
 DESCRIPTION
-驱动配置:低边;负载类型:IGBT；MOSFET;驱动通道数:1;灌电流(IOL):4A;拉电流(IOH):4A;工作电压:4.5V~18V;上升时间(tr):8ns;下降时间(tf):7ns;
+驱动配置:低边;负载类型:IGBT；MOSFET;驱动通���数:1;灌电流(IOL):4A;拉电流(IOH):4A;工作电压:4.5V~18V;上升时间(tr):8ns;下降时间(tf):7ns;
 Component Kind
 Standard
 Footprint

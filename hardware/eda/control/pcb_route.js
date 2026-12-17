@@ -50,7 +50,8 @@ const job = await eda.pcb_Document.startAutoRouting({
     classes,
     pours: [{ layer: 2, net: 'GND' }, { layer: 1, net: 'GND' }],
     keepExisting: true,
-    rules: { clearance: 10, padClearance: 10, edge: 25 },
+    // 过孔 0.81 / 0.3mm（2oz 焊环 ≥ 0.254mm，2026-12-17）；单位 mil
+    rules: { clearance: 10, padClearance: 10, edge: 25, via: { d: 31.89, h: 11.81 } },
   },
 });
 const sleep = ms => new Promise(r => setTimeout(r, ms));

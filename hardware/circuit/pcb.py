@@ -200,11 +200,18 @@ def layout() -> dict[str, tuple]:
 #  PTC 约 4A（启动约 8A）、加热垫约 2.5A；自动布线会把地走成细线、用 0.3mm 过孔，扛不住
 # ======================================================================
 
+# 过孔尺寸（2026-12-17 人定加大）：下单选 2oz 铜，嘉立创 2oz 的焊环要 ≥ 0.254mm（jlcpcb.com/capabilities/pcb-capabilities）；
+# EDA 规则里过孔孔径最小 0.3mm → 普通过孔 0.3 / 0.81（焊环 0.255），大电流过孔 0.45 / 1.0（焊环 0.275）
+VIA_H, VIA_D = 0.30, 0.81
+BIG_VIA_H, BIG_VIA_D = 0.45, 1.0
+RING_MIN = 0.254
+
+
 def power_copper(P) -> dict:
     """大电流铜，按 1oz 铜、温升 10°C 的线宽表（1A≈0.7mm，2A≈1.5mm，3A≈2.5mm）：
     - 12V 母线：顶层 + 底层各 3mm，沿板子下边连所有 12V 端子（PTC 约 4A + 加热垫约 2.5A 都从这里过）
     - PTC、加热垫的负载回路：MOS 散热焊盘 → 端子，3mm / 2.5mm 直线
-    - 源极地：顶层宽铜 + 4 个 0.5mm 大过孔 → 底层 2.5mm 地线回 12V 输入端子
+    - 源极地：顶层宽铜 + 4 个 1.0mm 大过孔 → 底层 2.5mm 地线回 12V 输入端子
     - 5V 降压：开关环路（输入电容、1 脚、2 脚、续流二极管、电感、输出电容）全部手画
     """
     tracks, vias = [], []
@@ -222,7 +229,7 @@ def power_copper(P) -> dict:
     qx, qy, _ = P["PTC.Q"]
     px = qx + 1.2
     for dy in (-5.5, -4.0):
-        vias.append({"net": "PTC_LS", "x": px, "y": qy + dy, "hole": 0.5, "dia": 1.0})
+        vias.append({"net": "PTC_LS", "x": px, "y": qy + dy, "hole": BIG_VIA_H, "dia": BIG_VIA_D})
     tracks.append({"net": "PTC_LS", "layer": 2, "w": 2.5, "pts": [(px, qy - 4.0), (px, 9.0), (P["PTC.J"][0] + 2.5, 7.5), (P["PTC.J"][0] + 2.5, 6)]})
     for name in ("HEAT", "PTC"):
         x, y, _ = P[f"{name}.Q"]
@@ -230,7 +237,7 @@ def power_copper(P) -> dict:
         tracks.append({"net": "GND", "layer": 1, "w": 2.2, "pts": [(sx, sy), (sx - 4.1, sy)]})
         for dx in (-3.9, -2.4):
             for dy in (-0.7, 0.7):
-                vias.append({"net": "GND", "x": round(sx + dx, 2), "y": round(sy + dy, 2), "hole": 0.5, "dia": 1.0})
+                vias.append({"net": "GND", "x": round(sx + dx, 2), "y": round(sy + dy, 2), "hole": BIG_VIA_H, "dia": BIG_VIA_D})
     hx = P["HEAT.Q"][0] - 2.27 - 3.15
     gy = P["PTC.Q"][1] + 3.29
     jx = P["in.J"][0] + 2.5
@@ -259,9 +266,9 @@ def power_copper(P) -> dict:
     tracks.append({"net": "5V", "layer": 1, "w": 1.5, "pts": [(co_p[0], l2[1]), co_p]})
     for dx in (-2.0, 0.0, 2.0):                     # 散热焊盘（地）下面打过孔到底层地，帮芯片散热
         for dy in (1.5, 4.0):
-            vias.append({"net": "GND", "x": ux + dx, "y": uy + dy, "hole": 0.4, "dia": 0.8})
-    vias.append({"net": "GND", "x": d_a[0] + 2.2, "y": d_a[1], "hole": 0.4, "dia": 0.8})
-    vias.append({"net": "GND", "x": cin_n[0] - 1.8, "y": d_a[1], "hole": 0.4, "dia": 0.8})
+            vias.append({"net": "GND", "x": ux + dx, "y": uy + dy, "hole": VIA_H, "dia": VIA_D})
+    vias.append({"net": "GND", "x": d_a[0] + 2.2, "y": d_a[1], "hole": VIA_H, "dia": VIA_D})
+    vias.append({"net": "GND", "x": cin_n[0] - 1.8, "y": d_a[1], "hole": VIA_H, "dia": VIA_D})
     return {"tracks": tracks, "vias": vias}
 
 
@@ -286,9 +293,9 @@ def stitching(placed, cu, keep) -> list[dict]:
         ok = all(not (b[0] - 0.8 < x < b[2] + 0.8 and b[1] - 0.8 < y < b[3] + 0.8) for c in placed for b in c["cy"])
         ok &= all(math.dist((x, y), h) > 4.5 for h in HOLES)
         ok &= all(not (k[0] - 1 < x < k[2] + 1 and k[1] - 1 < y < k[3] + 1) for k in keep)
-        ok &= all(_seg_rect_gap(a, b, (x, y, x, y)) > t["w"] / 2 + 0.4 + 0.3 for t in cu["tracks"] for a, b in zip(t["pts"], t["pts"][1:]))
+        ok &= all(_seg_rect_gap(a, b, (x, y, x, y)) > t["w"] / 2 + 0.4 + VIA_D / 2 for t in cu["tracks"] for a, b in zip(t["pts"], t["pts"][1:]))
         if ok:
-            out.append({"net": "GND", "x": x, "y": y, "hole": 0.3, "dia": 0.6})
+            out.append({"net": "GND", "x": x, "y": y, "hole": VIA_H, "dia": VIA_D})
     return out
 
 
@@ -355,6 +362,8 @@ def check_copper(placed, cu) -> list[str]:
             g = _seg_rect_gap((v["x"], v["y"]), (v["x"], v["y"]), r) - v["dia"] / 2
             if net != v["net"] and g < 0.3:
                 errors.append(f"过孔 {v['x']},{v['y']} 离 {ref}.{p['n']}（{net}）只有 {g:.2f}mm")
+        if (v["dia"] - v["hole"]) / 2 < RING_MIN - 1e-9 or v["hole"] < 0.3 - 1e-9:
+            errors.append(f"过孔 {v['x']},{v['y']} 孔 {v['hole']} / 焊盘 {v['dia']}：焊环 < {RING_MIN}mm 或孔 < 0.3mm（2oz 不够）")
     return errors
 
 

@@ -37,15 +37,15 @@ parts:
   - { ref: L, value: "33µH 3A", package: "贴片 12.5×12.5", lcsc: C169375, class: extended, qty: 1,
       why: "LM2596 降压电感：数据手册 12V 进 5V 出、负载 ≤ 3A 选 33µH；顺络 SWRB1207S-330MT 额定 3A，5V 实际约 1.5A" }
   # ---- 二极管 ----
-  - { ref: D, value: 1N5819W, package: SOD-123, lcsc: C2905650, class: extended, qty: 4,
-      why: "续流：气泵、振动马达；风扇转速线保护 2 个（风扇侧电压进不来）" }
+  - { ref: D, value: 1N5819W, package: SOD-123, lcsc: C2905650, buy_lcsc: C8598, class: extended, qty: 4,
+      why: "续流：气泵、振动马达；风扇转速线保护 2 个（风扇侧电压进不来）。2026-12-17 下单换 C8598 长电 B5819W（同 SOD-123、40V 1A；起订 20 个 ¥0.1441，原件起订 50）" }
   - { ref: D, value: SS34, package: SMA, lcsc: C8678, class: basic, qty: 2,
       why: "3A 肖特基：LM2596 降压续流、蠕动泵续流（泵约 2A，1N5819W 只有 1A）" }
   - { ref: D, value: SMBJ15A, package: SMB, lcsc: C357961, class: extended, qty: 1,
       why: "12V 输入防浪涌" }
   # ---- MOSFET 和驱动 ----
-  - { ref: Q, value: AO3400A, package: SOT-23, lcsc: C700953, class: extended, qty: 5, bom: mos-driver,
-      why: "小电流低边开关：灯、气泵、振动马达；两个风扇的 PWM 线开漏" }
+  - { ref: Q, value: AO3400A, package: SOT-23, lcsc: C700953, buy_lcsc: C20917, class: extended, qty: 5, bom: mos-driver,
+      why: "小电流低边开关：灯、气泵、振动马达；两个风扇的 PWM 线开漏。2026-12-17 下单换 C20917 AOS 原厂（现货，起订 5 个 ¥0.4794；原件是订货款、1–3 个工作日）" }
   - { ref: Q, value: AOD4184A, package: TO-252, lcsc: C99124, class: extended, qty: 3, bom: mos-power,
       why: "大电流低边开关：PTC（约 4A，启动约 8A）、加热垫（约 2.5A）、蠕动泵（约 2A）。认准厂家 AOS" }
   - { ref: U, value: UCC27517A, package: SOT-23-5, lcsc: C2653784, class: extended, qty: 3, bom: gate-driver,
@@ -64,8 +64,8 @@ parts:
       why: "螺丝端子：12V 输入、灯、加热垫、PTC、蠕动泵、气泵" }
   - { ref: J, value: XH-4A, package: "插件 2.5mm", lcsc: C2904944, class: extended, qty: 10,
       why: "箱内 I²C 传感器、箱外温湿度、TVOC、CO₂（UART）、泵控制线束（使能、栅极、方向、地）、屏幕 2 个（8 根线）、两个风扇（地、12V、PWM、转速）" }
-  - { ref: J, value: XH-3A, package: "插件 2.5mm", lcsc: C2908601, class: extended, qty: 2,
-      why: "水温探头、漏水检测" }
+  - { ref: J, value: XH-3A, package: "插件 2.5mm", lcsc: C2908601, buy_lcsc: C144394, class: extended, qty: 2,
+      why: "水温探头、漏水检测。2026-12-17 下单换 C144394 JST B3B-XH-A（原厂，起订 10 个 ¥0.2926；原件起订 50）" }
   - { ref: J, value: XH-2A, package: "插件 2.5mm", lcsc: C158012, class: extended, qty: 5,
       why: "低水位浮球、触摸电极、振动马达、摄像头 5V。C158012 = JST B2B-XH-A" }
   - { ref: J, value: "1×22 排母 2.54mm", package: "插件 2.54mm", lcsc: C56435446, class: extended, qty: 2,

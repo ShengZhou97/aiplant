@@ -35,3 +35,10 @@ cad/out/bus/*.step
 docs/purchase/datasheet/
 cad/out/bird/render.html
 cad/out/bus/render.html
+
+# 个人照片和由照片画的丝印线稿：只在本机，不提交（人定 2026-12-17）
+photo/
+hardware/eda/control/art/
+
+# 下单文件夹（含个人丝印图案的 Gerber）：只在本机
+order/

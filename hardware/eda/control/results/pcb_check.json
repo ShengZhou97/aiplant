@@ -3,9 +3,14 @@
   "drc": 0,
   "drcByType": {},
   "ratlines": 0,
+  "viaSizes": {
+   "1.00/0.45mm": 10,
+   "0.81/0.30mm": 169
+  },
+  "minRingMm": 0.254,
   "unroutedNets": [],
-  "tracks": 1065,
-  "vias": 172,
+  "tracks": 1078,
+  "vias": 179,
   "netlistDiff": []
  },
  "drc": []

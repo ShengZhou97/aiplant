@@ -26,6 +26,15 @@ for (const d of items) {
   const k = `${d.errorType ?? ''}:${d.ruleName ?? d.errorObjType ?? ''}`;
   counts[k] = (counts[k] ?? 0) + 1;
 }
-return { summary: { drc: items.length, drcByType: counts, ratlines: rat.length,
+// 过孔尺寸统计（mil）：2oz 要求焊环 ≥ 0.254mm（10mil）
+const viaSizes = {};
+let minRing = Infinity;
+for (const v of vias) {
+  const d = v.getState_Diameter?.(), h = v.getState_HoleDiameter?.();
+  const k = `${(d * 0.0254).toFixed(2)}/${(h * 0.0254).toFixed(2)}mm`;
+  viaSizes[k] = (viaSizes[k] ?? 0) + 1;
+  minRing = Math.min(minRing, (d - h) / 2 * 0.0254);
+}
+return { summary: { drc: items.length, drcByType: counts, ratlines: rat.length, viaSizes, minRingMm: +minRing.toFixed(3),
                     unroutedNets: [...new Set(rat)].slice(0, 40), tracks: lines.length, vias: vias.length },
          drc: Array.isArray(drc) ? drc.slice(0, 200) : drc, netlist };
