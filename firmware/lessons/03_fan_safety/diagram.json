@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "author": "aiplant",
+  "editor": "wokwi",
+  "parts": [
+    { "id": "esp", "type": "board-esp32-s3-devkitc-1", "top": 0, "left": 0, "attrs": {} },
+    { "id": "rPtc", "type": "wokwi-resistor", "top": 60, "left": -130, "attrs": { "value": "220" } },
+    { "id": "ledPtc", "type": "wokwi-led", "top": -20, "left": -170, "attrs": { "color": "red", "label": "PTC" } },
+    { "id": "rFan", "type": "wokwi-resistor", "top": 140, "left": -130, "attrs": { "value": "220" } },
+    { "id": "ledFan", "type": "wokwi-led", "top": 100, "left": -170, "attrs": { "color": "blue", "label": "风扇PWM线(反相)" } },
+    { "id": "sw", "type": "wokwi-slide-switch", "top": 260, "left": 200, "attrs": { "value": "0" } }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+    [ "esp:1", "rPtc:2", "red", [] ],
+    [ "rPtc:1", "ledPtc:A", "red", [] ],
+    [ "ledPtc:C", "esp:GND.1", "black", [] ],
+    [ "esp:7", "rFan:2", "blue", [] ],
+    [ "rFan:1", "ledFan:A", "blue", [] ],
+    [ "ledFan:C", "esp:GND.1", "black", [] ],
+    [ "sw:1", "esp:38", "green", [] ],
+    [ "sw:2", "esp:39", "green", [] ],
+    [ "sw:3", "esp:GND.2", "black", [] ]
+  ]
+}
