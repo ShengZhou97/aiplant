@@ -11,7 +11,7 @@
 
 | # | 测什么 | 怎么测 | 要看到 | 结果 |
 |---|---|---|---|---|
-| 0.1 | 控制板 Flash 多大 | `.venv\Scripts\python -m esptool --port COMx flash_id` | `16MB`。不是的话改 `platformio.ini` 的 `flash_size` | |
+| 0.1 | 控制板 Flash 多大 | `.venv\Scripts\pio pkg exec -p tool-esptoolpy -- esptool.py --port COMx flash_id` | `16MB`。不是的话改 `platformio.ini` 的 `flash_size` | |
 | 0.2 | 小鸟 Flash 和 PSRAM | 同上；再刷 `bird`，看串口 | `16MB`；串口**没有**“没有 PSRAM”；摄像头初始化“好了” | |
 | 0.3 | 自测在真板上 | `pio run -e selftest -t upload`，看串口 | `全部通过`（和 Wokwi 一样） | |
 
