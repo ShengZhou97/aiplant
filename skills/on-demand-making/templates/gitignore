@@ -1,0 +1,6 @@
+# 下单文件夹、个人照片：只在本机
+order/
+photo/
+# Python
+__pycache__/
+.venv/

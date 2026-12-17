@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>按需造物 workflow：从一句需求到做出来的小设备</title>
+<!-- 由 tools/workflow_page.py 从 docs/workflow.md 生成，不要手改 -->
+<style>
+:root{--bg:#0a1834;--bg2:#0e2248;--panel:rgba(17,40,79,.62);--line:rgba(120,176,255,.20);--cyan:#3fd0ff;--mag:#ff6fcf;
+--lime:#7ee787;--amber:#ffc04d;--red:#ff6b81;--txt:#dde8f7;--dim:#8ea4c3;
+--sans:"HarmonyOS Sans SC","Noto Sans SC","Microsoft YaHei UI","Microsoft YaHei","PingFang SC",sans-serif;
+--num:Bahnschrift,"DIN Alternate","Segoe UI",sans-serif;--mono:"Cascadia Code","JetBrains Mono",Consolas,monospace}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:linear-gradient(180deg,var(--bg2),var(--bg) 900px) fixed;color:var(--txt);
+font:15px/1.8 var(--sans);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+background:radial-gradient(1100px 600px at 80% -10%,rgba(63,208,255,.14),transparent 60%),
+radial-gradient(800px 500px at -10% 40%,rgba(255,111,207,.07),transparent 60%),
+linear-gradient(rgba(120,176,255,.045) 1px,transparent 1px) 0 0/44px 44px,
+linear-gradient(90deg,rgba(120,176,255,.045) 1px,transparent 1px) 0 0/44px 44px}
+a{color:var(--cyan);text-decoration:none}
+a:hover{text-decoration:underline}
+code{font-family:var(--mono);font-size:.84em;color:#bfe9ff;background:rgba(63,208,255,.08);border:1px solid rgba(63,208,255,.18);padding:0 .35em;border-radius:4px}
+strong{color:#fff;font-weight:700}
+
+/* ── 顶部 ── */
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center;padding:52px 6vw 10px}
+.tag{font:600 12px var(--num);letter-spacing:.32em;color:var(--cyan)}
+.tag:before{content:"";display:inline-block;width:8px;height:8px;margin-right:10px;background:var(--lime);border-radius:50%;box-shadow:0 0 10px var(--lime);animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.25}}
+.tag em{font-style:normal;color:var(--dim);margin-left:14px;letter-spacing:.12em}
+h1{margin:14px 0 12px;font-size:clamp(28px,3.6vw,46px);line-height:1.25;font-weight:800;letter-spacing:.01em;
+background:linear-gradient(90deg,#fff 0%,#bfe9ff 45%,var(--cyan) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.intro{color:var(--dim);font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:26px 0 0}
+.stat{padding:12px 16px;background:var(--panel);border:1px solid var(--line);border-radius:10px;position:relative;overflow:hidden}
+.stat:after{content:"";position:absolute;left:0;top:0;height:2px;width:100%;background:linear-gradient(90deg,var(--cyan),transparent)}
+.stat b{display:block;font:600 34px/1.1 var(--num);color:#fff}
+.stat span{font-size:13px;color:var(--dim)}
+.cover{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 60px -20px rgba(0,0,0,.6),0 0 0 6px rgba(63,208,255,.04)}
+.cover img{display:block;width:100%}
+.cover span{position:absolute;left:12px;bottom:10px;font:12px var(--sans);color:#3b3b3b;background:rgba(255,255,255,.75);padding:2px 10px;border-radius:20px}
+
+/* ── 流水线（保留第一版的动画）── */
+.pipe{padding:10px 6vw 0}
+.pipe-head{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin:34px 0 4px}
+.pipe-head h2{margin:0;font:600 15px var(--num);letter-spacing:.24em;color:var(--cyan);border:0;padding:0}
+.legend{display:flex;gap:8px;flex-wrap:wrap}
+.legend button{font:13px var(--sans);color:var(--txt);background:transparent;border:1px solid var(--line);border-radius:20px;padding:3px 12px;cursor:pointer}
+.legend button i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.legend button.on{border-color:var(--cyan);background:rgba(63,208,255,.1)}
+.pipe-tip{font-size:12px;color:var(--dim)}
+.pipeline{position:relative;display:grid;grid-template-columns:repeat(11,minmax(88px,1fr));gap:6px;padding:26px 4px 14px;overflow-x:auto}
+.pipeline:before{content:"";position:absolute;left:3%;right:3%;top:60px;height:2px;background:linear-gradient(90deg,var(--mag),var(--cyan),var(--mag),var(--cyan));opacity:.5}
+.pipeline:after{content:"";position:absolute;top:57px;left:3%;width:90px;height:8px;border-radius:8px;background:radial-gradient(closest-side,#fff,var(--cyan),transparent);animation:flow 5s linear infinite;filter:blur(1px)}
+@keyframes flow{from{left:3%}to{left:94%}}
+.node{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;text-align:center;color:var(--txt);transition:.25s}
+.node:hover{text-decoration:none;transform:translateY(-4px)}
+.ring{width:68px;height:68px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0b1d3d;border:2px solid var(--c);
+box-shadow:0 0 16px -4px var(--c),inset 0 0 14px -6px var(--c);color:#fff;position:relative}
+.ring-ico{width:22px;height:22px;color:var(--c)}
+.ring span{font:600 13px/1 var(--num);margin-top:3px}
+.node.ok .ring:after{content:"✓";position:absolute;right:-4px;top:-4px;width:20px;height:20px;border-radius:50%;background:var(--lime);color:#06231a;font-size:12px;font-weight:700;display:grid;place-items:center}
+.node.wip .ring{animation:pulse 1.8s infinite}
+.node.todo .ring{opacity:.5;border-style:dashed}
+@keyframes pulse{50%{box-shadow:0 0 28px 0 var(--c),inset 0 0 16px -4px var(--c)}}
+.node.ai{--c:var(--cyan)} .node.human{--c:var(--mag)} .node.both{--c:var(--amber)}
+.nname{margin-top:10px;font-size:13px;font-weight:700;line-height:1.35}
+.nown{font-size:11px;color:var(--c)}
+.node.dim{opacity:.18;filter:grayscale(1)}
+.tip{display:none;position:absolute;top:120px;width:250px;left:50%;transform:translateX(-50%);z-index:9;text-align:left;font-size:12px;line-height:1.65;
+padding:10px 12px;background:#0d2146;border:1px solid var(--c);border-radius:8px;box-shadow:0 12px 30px -8px rgba(0,0,0,.6)}
+.tip b{display:block;color:var(--c);font-size:11px;letter-spacing:.12em;margin-top:4px}
+.node:hover .tip{display:block}
+
+/* ── 布局 ── */
+.layout{display:grid;grid-template-columns:240px 1fr;gap:36px;padding:30px 6vw 80px}
+nav{position:sticky;top:20px;align-self:start;max-height:calc(100vh - 40px);overflow:auto;padding-right:6px;font-size:13px}
+nav a{display:flex;gap:10px;align-items:baseline;padding:5px 10px;color:var(--dim);border-left:2px solid transparent;text-decoration:none!important}
+nav a i{font:normal 12px var(--num);color:var(--cyan);opacity:.7;min-width:18px}
+nav a.lv2{margin-top:10px;color:var(--txt);font-weight:700}
+nav a.lv3{padding-left:22px}
+nav a.on{color:#fff;border-left-color:var(--cyan);background:linear-gradient(90deg,rgba(63,208,255,.12),transparent)}
+main{min-width:0}
+section{margin-bottom:56px}
+h2{display:flex;align-items:center;gap:14px;font-size:24px;font-weight:800;margin:0 0 18px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.h2-no{font:600 14px var(--num);color:#04172e;background:var(--cyan);padding:2px 9px;border-radius:4px}
+h3{font-size:18px}
+p{margin:10px 0}
+blockquote{margin:0 0 16px;padding:12px 16px;border-left:3px solid var(--mag);background:rgba(255,111,207,.05);color:var(--dim);font-size:14px}
+ul{padding-left:20px} li{margin:4px 0}
+pre{font-family:var(--mono);background:#061229;border:1px solid var(--line);border-radius:8px;padding:14px 16px;color:var(--lime);overflow:auto}
+.prompt{color:var(--mag)}
+
+/* ── 表格 ── */
+.tbl-wrap{overflow-x:auto;margin:12px 0 18px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:700;font-size:13px;color:var(--cyan);background:rgba(63,208,255,.07);padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:rgba(63,208,255,.04)}
+table.kv thead{display:none}
+table.kv td:first-child{width:96px;font-weight:700;color:var(--cyan);white-space:nowrap}
+table.rules td:first-child{color:#fff;white-space:nowrap}
+.tbl-wrap:has(table.pit){border-color:rgba(255,107,129,.35);background:rgba(60,14,34,.35)}
+table.pit th{color:var(--red);background:rgba(255,107,129,.08);border-color:rgba(255,107,129,.25)}
+table.pit td:last-child{color:#c9f7d2}
+.pit-label{font-weight:700;color:var(--red);margin-top:20px}
+.pit-label:before{content:"⚠ "}
+.pit-note{border-left:3px solid var(--red);padding:6px 0 6px 14px;background:rgba(255,107,129,.05)}
+.pit-note strong:first-child{color:var(--red)}
+
+/* ── 图片：文字准确，图片直观 ── */
+.figs{display:grid;gap:14px;margin:14px 0 20px}
+.figs.grid{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.figs.single{max-width:900px}
+.figs.side{grid-template-columns:1fr;align-content:start;margin:12px 0 18px}
+figure{margin:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel);cursor:zoom-in;transition:.2s}
+figure:hover{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(63,208,255,.12)}
+figure img{display:block;width:100%;height:auto}
+figure.photo img{background:#f6f8fb}
+figcaption{padding:8px 12px;font-size:12.5px;line-height:1.6;color:var(--dim);border-top:1px solid var(--line)}
+.step-top{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}
+.lightbox{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:rgba(4,12,28,.92);padding:4vh 4vw;cursor:zoom-out}
+.lightbox.on{display:flex}
+.lightbox img{max-width:100%;max-height:84vh;border-radius:8px;background:#f6f8fb}
+.lightbox div{color:var(--txt);font-size:14px;max-width:900px;text-align:center}
+
+/* ── 步骤卡 ── */
+.step{position:relative;margin:26px 0;padding:22px 24px 12px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.step:before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:3px;background:var(--c)}
+.step.ai{--c:var(--cyan)} .step.human{--c:var(--mag)} .step.both{--c:var(--amber)}
+.step.pending{opacity:.75;border-style:dashed}
+.step header{display:flex;gap:18px;align-items:center;margin-bottom:8px}
+.step-ico{width:52px;height:52px;border-radius:12px;display:grid;place-items:center;border:1px solid var(--c);color:var(--c);background:rgba(255,255,255,.02)}
+.step-ico .ico{width:28px;height:28px}
+.step-no{font:600 11px var(--num);letter-spacing:.3em;color:var(--c);line-height:1}
+.step-no b{display:block;font-size:38px;letter-spacing:0;color:#fff;margin-top:4px}
+.step h3{margin:0 0 6px;font-size:22px;font-weight:800}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font-size:12px;padding:1px 10px;border-radius:20px;border:1px solid var(--line);color:var(--dim)}
+.chip.own{border-color:var(--c);color:var(--c)}
+.step.hide{display:none}
+
+/* ── 七类坑 ── */
+.cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.cat{position:relative;padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);transition:.25s}
+.cat:hover{border-color:var(--cyan);transform:translateY(-3px)}
+.cat-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.cat-ico{width:34px;height:34px;color:var(--cyan)}
+.cat-no{font:600 28px var(--num);color:rgba(63,208,255,.25)}
+.cat h4{margin:0 0 10px;font-size:16px;color:#fff}
+.cat-ex,.cat-rule{font-size:13px;margin-top:8px}
+.cat span{display:inline-block;font-size:11px;font-weight:700;padding:0 6px;margin-right:8px;border-radius:3px}
+.cat-ex span{color:#2a0610;background:var(--red)} .cat-rule span{color:#06231a;background:var(--lime)}
+
+footer{padding:22px 6vw 40px;color:var(--dim);font-size:12px;border-top:1px solid var(--line)}
+@media (max-width:1100px){.hero{grid-template-columns:1fr}.step-top{grid-template-columns:1fr}}
+@media (max-width:900px){.layout{grid-template-columns:1fr}nav{display:none}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div>
+    <div class="tag">AIPLANT · ON-DEMAND MAKING · WORKFLOW<em>REV 2026-12-17</em></div>
+    <h1>按需造物 workflow：从一句需求到做出来的小设备</h1>
+    <div class="intro">2026-12-17 写。拿 aiplant（桌面水培番茄箱）从 12-08 到 12-17 的真实记录复盘出来：git log 全部 29 次提交、<br><a href="devlog.md" target="_blank">devlog.md</a>、<a href="status.md" target="_blank">status.md</a>、<a href="build/build-log.md" target="_blank">build/build-log.md</a>、<a href="step9-build.md" target="_blank">step9-build.md</a>、</div>
+    <div class="stats"><div class="stat"><b data-n="11">11</b><span>个步骤</span></div><div class="stat"><b data-n="5">5</b><span>个人工拍板关口</span></div><div class="stat"><b data-n="15">15</b><span>项一键全检</span></div><div class="stat"><b data-n="12">12</b><span>条规矩</span></div><div class="stat"><b data-n="41">41</b><span>个真实踩坑</span></div><div class="stat"><b data-n="16">16</b><span>张图</span></div></div>
+  </div>
+  <div class="cover"><img src="cover.png" alt="aiplant 整机渲染"><span>案例 1 · aiplant 桌面番茄箱</span></div>
+</header>
+<div class="pipe">
+  <div class="pipe-head"><h2>// PIPELINE</h2>
+    <div class="legend">
+      <button data-f="all" class="on"><i style="background:#fff"></i>全部</button>
+      <button data-f="human"><i style="background:var(--mag)"></i>人负责</button>
+      <button data-f="ai"><i style="background:var(--cyan)"></i>AI 负责</button>
+      <button data-f="both"><i style="background:var(--amber)"></i>人 + AI</button>
+    </div>
+    <span class="pipe-tip">鼠标放在圆圈上看产出和关口，点击跳到这一步</span></div>
+  <div class="pipeline"><a class="node both ok" href="#step-1" data-owner="both"><div class="ring"><svg class="ring-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8 10h8M8 13h5"/></svg><span>01</span></div><div class="nname">想法讨论（头脑风暴）</div><div class="nown">人 + AI</div><div class="tip"><b>产出</b>讨论记录（不逐轮提交）<b>关口</b>—</div></a><a class="node human ok" href="#step-2" data-owner="human"><div class="ring"><svg class="ring-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M7.5 12.5l3 3 6-7"/></svg><span>02</span></div><div class="nname">定方案</div><div class="nown">人</div><div class="tip"><b>产出</b><code>docs/design.md</code> + 头脑风暴总结<b>关口</b>人确认，提交一次</div></a><a class="node ai ok" href="#step-3" data-owner="ai"><div class="ring"><svg class="ring-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/></svg><span>03</span></div><div class="nname">设计</div><div class="nown">AI</div><div class="tip"><b>产出</b>尺寸表、3D 布局、计算、电路框图<b>关口</b>布局检查、热计算全过</div></a><a class="node ai ok" href="#step-4" data-owner="ai"><div class="ring"><svg class="ring-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg><span>04</span></div><div class="nname">BOM 与选型</div><div class="nown">AI</div><div class="tip"><b>产出</b>BOM、模块库、对比报告<b>关口</b>每行有真实货源、每个数有出处</div></a><a class="node ai ok" href="#step-5" data-owner="ai"><div class="ring"><svg class="ring-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9a8 8 0 0 1 14-3l2 2M20 15a8 8 0 0 1-14 3l-2-2"/><path d="M20 4v4h-4M4 20v-4h4"/></svg><span>05</span></div><div class="nname">按真实零件改设计</div><div class="nown">AI</div><div class="tip"><b>产出</b>改过的设计<b>关口</b>第 3 步检查重新全过</div></a><a class="node ai ok" href="#step-6" data-owner="ai"><div class="ring"><svg class="ring-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="1.5"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>06</span></div><div class="nname">装配、电路板、采购资料</div><div class="nown">AI</div><div class="tip"><b>产出</b>装配说明 + 动画、原理图、PCB、采购表、安全表<b>关口</b>装配↔BOM 对账、DRC 0、网表 0 差异</div></a><a class="node human wip" href="#step-7" data-owner="human"><div class="ring"><svg class="ring-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>07</span></div><div class="nname">人工审查</div><div class="nown">人</div><div class="tip"><b>产出</b>审查记录<b>关口</b>人签字</div></a><a class="node human ok" href="#step-8" data-owner="human"><div class="ring"><svg class="ring-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2.5l2.2 11h10.6L21 7H6.3"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg><span>08</span></div><div class="nname">下单</div><div class="nown">人</div><div class="tip"><b>产出</b>订单、实付价<b>关口</b>都下单了</div></a><a class="node human wip" href="#step-9" data-owner="human"><div class="ring"><svg class="ring-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6.5a4 4 0 0 0-5.2 5.2L3 18l3 3 6.3-6.3a4 4 0 0 0 5.2-5.2l-2.6 2.6-2.3-.4-.4-2.3z"/></svg><span>09</span></div><div class="nname">搭建</div><div class="nown">人（AI 带着做、记录）</div><div class="tip"><b>产出</b>搭建记录、实测数<b>关口</b>上电并通过安全检查</div></a><a class="node ai todo" href="#step-10" data-owner="ai"><div class="ring"><svg class="ring-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg><span>10</span></div><div class="nname">数据分析、和设计对比</div><div class="nown">AI</div><div class="tip"><b>产出</b>实测 vs 设计报告<b>关口</b>—</div></a><a class="node human todo" href="#step-11" data-owner="human"><div class="ring"><svg class="ring-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h12l-2.5 4L17 12H5"/></svg><span>11</span></div><div class="nname">验收</div><div class="nown">人</div><div class="tip"><b>产出</b>验收表更新<b>关口</b>人签字</div></a></div>
+</div>
+<div class="layout">
+  <nav><a href="#sec-0" class="lv2"><i>0</i>一页看懂</a><a href="#sec-1" class="lv2"><i>1</i>贯穿每一步的规矩</a><a href="#sec-2" class="lv2"><i>2</i>每一步详细说明</a><a href="#step-1" class="lv3"><i>01</i>想法讨论</a><a href="#step-2" class="lv3"><i>02</i>定方案</a><a href="#step-3" class="lv3"><i>03</i>设计</a><a href="#step-4" class="lv3"><i>04</i>BOM 与选型</a><a href="#step-5" class="lv3"><i>05</i>按真实零件改设计</a><a href="#step-6" class="lv3"><i>06</i>装配、电路板、采购资料</a><a href="#step-7" class="lv3"><i>07</i>人工审查</a><a href="#step-8" class="lv3"><i>08</i>下单</a><a href="#step-9" class="lv3"><i>09</i>搭建</a><a href="#step-10" class="lv3"><i>10</i>数据分析、和设计对比</a><a href="#step-11" class="lv3"><i>11</i>验收</a><a href="#sec-14" class="lv2"><i>3</i>回退规则</a><a href="#sec-15" class="lv2"><i>4</i>把这次的坑归成七类（写 skill 时变成规则）</a><a href="#sec-16" class="lv2"><i>5</i>aiplant 的真实时间线（给评分用）</a><a href="#sec-17" class="lv2"><i>6</i>现在还没做到的（skill 化时要补）</a></nav>
+  <main>
+<section id="sec-0"><h2><span class="h2-no">00</span>一页看懂</h2>
+<p class=""><strong>一句话</strong>：人给一句需求 → 人和 AI 聊清楚边界 → AI 设计、选型、出装配和采购资料，每一步都有检查脚本把关 → 人审查、下单、动手搭 → AI 拿运行数据和设计对比 → 人验收。</p>
+<p class=""><strong>关于“9 步”和“11 步”</strong>：最早（12-08 上午）人定的是 9 步（想法讨论 → 定方案 → 设计 → BOM → 按实物优化 → 装配 → 下单 → 搭建 → 验证）。 同一天细化成 <strong>11 步、每步只有一个负责方</strong>：把“人工审查”单独拿出来当第 7 步，把“验证”拆成 AI 分析（第 10 步）和人签字（第 11 步）。 仓库里 status.md、提交信息里说的“第 9 步搭建”都按 11 步编号，所以这里也用 11 步。</p>
+<div class="tbl-wrap"><table class="overview"><thead><tr><th>#</th><th>步骤</th><th>负责</th><th>主要产出</th><th>关口（过了才能进下一步）</th><th>aiplant 状态</th></tr></thead><tbody><tr><td>1</td><td>想法讨论（头脑风暴）</td><td>人 + AI</td><td>讨论记录（不逐轮提交）</td><td>—</td><td><span class="st ok">✅</span> 12-08</td></tr><tr><td>2</td><td>定方案</td><td><strong>人</strong></td><td><code>docs/design.md</code> + 头脑风暴总结</td><td>人确认，提交一次</td><td><span class="st ok">✅</span> 12-08</td></tr><tr><td>3</td><td>设计</td><td>AI</td><td>尺寸表、3D 布局、计算、电路框图</td><td>布局检查、热计算全过</td><td><span class="st ok">✅</span> 12-08 起</td></tr><tr><td>4</td><td>BOM 与选型</td><td>AI</td><td>BOM、模块库、对比报告</td><td>每行有真实货源、每个数有出处</td><td><span class="st ok">✅</span> 12-08 起</td></tr><tr><td>5</td><td>按真实零件改设计</td><td>AI</td><td>改过的设计</td><td>第 3 步检查重新全过</td><td><span class="st ok">✅</span> 12-08</td></tr><tr><td>6</td><td>装配、电路板、采购资料</td><td>AI</td><td>装配说明 + 动画、原理图、PCB、采购表、安全表</td><td>装配↔BOM 对账、DRC 0、网表 0 差异</td><td><span class="st ok">✅</span> 12-09–12-12</td></tr><tr><td>7</td><td>人工审查</td><td><strong>人</strong></td><td>审查记录</td><td>人签字</td><td><span class="st wip">🟡</span> 物理部分做过</td></tr><tr><td>8</td><td>下单</td><td><strong>人</strong></td><td>订单、实付价</td><td>都下单了</td><td><span class="st ok">✅</span> 12-17</td></tr><tr><td>9</td><td>搭建</td><td><strong>人</strong>（AI 带着做、记录）</td><td>搭建记录、实测数</td><td>上电并通过安全检查</td><td><span class="st wip">🟡</span> 12-17 开始</td></tr><tr><td>10</td><td>数据分析、和设计对比</td><td>AI</td><td>实测 vs 设计报告</td><td>—</td><td><span class="st todo">⬜</span></td></tr><tr><td>11</td><td>验收</td><td><strong>人</strong></td><td>验收表更新</td><td>人签字</td><td><span class="st todo">⬜</span></td></tr></tbody></table></div>
+<p class=""><strong>一键全检</strong>（任何设计改动后跑）：</p>
+<pre><span class="prompt">PS&gt;</span> .venv\Scripts\python tools\check_all.py --check</pre>
+<p class="">2026-12-17 跑的结果：13 步全部通过（布局 20 项、装配 25 步、BOM 78 行、连接表 103 个器件 / 64 个网络、PCB 103/103、pytest 45 个）。</p>
+</section>
+<section id="sec-1"><h2><span class="h2-no">01</span>贯穿每一步的规矩</h2>
+<div class="figs grid"><figure class="diagram"><img src="img/workflow/split.svg" alt="人和 AI 怎么分工" loading="lazy"><figcaption>人和 AI 怎么分工</figcaption></figure><figure class="diagram"><img src="img/workflow/dataflow.svg" alt="设计只写在数据文件里：脚本生成图、表和检查，一键全检把关" loading="lazy"><figcaption>设计只写在数据文件里：脚本生成图、表和检查，一键全检把关</figcaption></figure></div>
+<p class="">这些规矩都是这次吃过亏才定下来的，后面每一步都要遵守。括号里是出处。</p>
+<div class="tbl-wrap"><table class="rules"><thead><tr><th>规矩</th><th>具体怎么做</th><th>为什么（这次的实例）</th></tr></thead><tbody><tr><td><strong>AI 不猜数</strong></td><td>每个数字都要有来源（数据手册页码、商品页、人实测、计算脚本）；查不到写“待查”，并写清<strong>到货怎么量</strong></td><td>CO₂ 传感器估 60 元，实际 150 元；以为 C2913202 是 N8R8，查回来是 N16R8（devlog 12-08）</td></tr><tr><td><strong>电子料先找立创</strong></td><td>芯片、阻容、插座只从立创商城 / 嘉立创EDA 库选；整机件（泵、电源、灯）先在立创搜一次，没有再淘宝</td><td>微雪 2.4 寸屏写进了模块库，人却买不到（12-09 定规矩）</td></tr><tr><td><strong>标准件优先，多方查尺寸</strong></td><td>先在普通网页查这类东西最常见的规格（2–3 个来源），设计反过来按标准件改；淘宝只让人去核对</td><td>开孔器、孔盖、定植杯都有标准尺寸，按标准买便宜好换（process.md）</td></tr><tr><td><strong>先问人有什么，再加零件</strong></td><td>加零件前问“你有没有 / 店里有哪几款”；第一句先说它解决什么问题</td><td>让人“到货看有没有气石”，其实气泵自带；人问“亚克力管有什么用”（workflow-automation 第三、四节）</td></tr><tr><td><strong>先量再做</strong></td><td>打印、开孔、焊接前，先量实物，和设计数字对一遍；对不上先改设计、跑全检，再动手</td><td>顶板实际 265，设计按 255 → 开孔会整体偏 5mm（build-log 07:11）</td></tr><tr><td><strong>下载、付款、下单只能人做</strong></td><td>AI 只出下单文件夹和配单表；不绕过淘宝验证码，不批量抓取</td><td>打开商品链接遇到验证码，没绕过，改用人给的尺寸（devlog 12-08）</td></tr><tr><td><strong>好看，但不拿安全换</strong></td><td>每个选择都考虑外观（一根电源线、藏线、统一配色）；220V、食品接触、过热永远优先</td><td>220V 鱼缸加热棒不能进有水的箱子 → 12V 加热垫；电源隔仓必须阻燃料</td></tr><tr><td><strong>设计只写在数据文件里</strong></td><td>尺寸在 <code>cad/params.json</code>，零件在 <code>hardware/bom.yaml</code>，电路在 <code>hardware/circuit/*.yaml</code>；图、表、检查都由脚本生成</td><td>改一处，所有下游一起更新；改漏了脚本会报 <span class="st bad">❌</span></td></tr><tr><td><strong>说“没问题”之前要有检查数据</strong></td><td>网表 0 差异、DRC 0、预览图看过；工具输出的文件要确认真的生成了</td><td>Edge 截图悄悄失败、命令却先返回（build-log 14:57）</td></tr><tr><td><strong>允许回退</strong></td><td>后面发现前面的错，退回出错那一步改，再从那一步往下重跑检查</td><td>搭建时发现镜头角度错 → 回到第 3 步改小鸟设计、重出 STL</td></tr><tr><td><strong>commit 只在人开口时做</strong></td><td>人说“git 一下”才提交；头脑风暴不逐轮提交，定方案时提交一次</td><td>人定（12-08）</td></tr><tr><td><strong>每块做完“理一遍”</strong></td><td>路线表 + 固定表 + BOM + 到货要测什么 + 跑全检</td><td>理水路、气路时才发现 BOM 漏了进气管</td></tr></tbody></table></div>
+</section>
+<section id="sec-2"><h2><span class="h2-no">02</span>每一步详细说明</h2>
+<p class="">每一步按同样的格式写：<strong>输入 → 输出 → 负责 → 关口 → 检查脚本 → 这次的坑</strong>。</p>
+<article class="step both" id="step-1"><header><div class="step-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8 10h8M8 13h5"/></svg></div><div class="step-no">STEP<b>01</b></div><div class="step-title"><h3>想法讨论</h3><div class="chips"><span class="chip own">人 + AI</span><span class="chip"><span class="st ok">✅</span> 12-08</span></div></div></header><div class="step-body">
+<div class="step-top"><div><div class="tbl-wrap"><table class="kv"><thead><tr><th>项</th><th>内容</th></tr></thead><tbody><tr><td>输入</td><td>人的一句需求（aiplant：“桌上种番茄，AI 帮着管”）；人的预算、地方、手上有的工具（3D 打印机、烙铁、保险丝座）</td></tr><tr><td>输出</td><td>聊天里的讨论；不逐轮写文件</td></tr><tr><td>负责</td><td>人和 AI 一起</td></tr><tr><td>关口</td><td>无；聊到能回答“做什么、不做什么、多少钱、放哪里、谁用”就进第 2 步</td></tr><tr><td>AI 要做的</td><td>对每个想法给 2–3 个方案和代价；<strong>主动问边界问题</strong>：预算、尺寸、安全、人每天会怎么用、人手上有什么</td></tr></tbody></table></div></div><div class="figs side"><figure class="diagram"><img src="img/workflow/brief.svg" alt="一句需求要先问清这五件事，才能进第 2 步" loading="lazy"><figcaption>一句需求要先问清这五件事，才能进第 2 步</figcaption></figure></div></div>
+<p class="pit-label"><strong>这次的坑</strong></p>
+<div class="tbl-wrap"><table class="pit"><thead><tr><th>发生了什么</th><th>后来怎么防</th></tr></thead><tbody><tr><td>先想 4 株、50×35×80cm，对桌面太大</td><td>第一轮就问“放哪里、多大能接受”</td></tr><tr><td>加了对照组，后来发现 AI 用照片判断可能不准，对照也看不出区别 → 取消，目标改成“种出能吃的番茄”</td><td>目标写成<strong>人能验收的结果</strong>，不写“AI 比人强”这类说不清的话</td></tr><tr><td>AI 估 CO₂ 传感器 60 元，实际 150 元</td><td>讨论阶段的价格一律标“估”，预算表加“实付”列</td></tr></tbody></table></div>
+</div></article>
+<article class="step human" id="step-2"><header><div class="step-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M7.5 12.5l3 3 6-7"/></svg></div><div class="step-no">STEP<b>02</b></div><div class="step-title"><h3>定方案</h3><div class="chips"><span class="chip own">人</span><span class="chip"><span class="st ok">✅</span> 12-08</span></div></div></header><div class="step-body">
+<div class="step-top"><div><div class="tbl-wrap"><table class="kv"><thead><tr><th>项</th><th>内容</th></tr></thead><tbody><tr><td>输入</td><td>第 1 步的讨论</td></tr><tr><td>输出</td><td><code>docs/design.md</code>（方案）、<code>docs/acceptance.md</code>（验收表：每个目标怎么测、什么算过）、devlog 里的头脑风暴总结</td></tr><tr><td>负责</td><td><strong>人</strong>拍板（AI 起草）</td></tr><tr><td>关口</td><td>人确认 → 提交一次</td></tr><tr><td>检查</td><td>人工：验收表每一条都有“验收方法”和“通过标准”</td></tr></tbody></table></div></div><div class="figs side"><figure class="photo"><img src="cover.png" alt="方案定下来以后的整机渲染：展示盒 + 番茄巴士控制盒 + 小鸟摄像头" loading="lazy"><figcaption>方案定下来以后的整机渲染：展示盒 + 番茄巴士控制盒 + 小鸟摄像头</figcaption></figure></div></div>
+<p class="pit-note"><strong>这次的坑</strong>：方案改了 v1 → v1.1 → v1.3（加屏幕和关怀、取消对照组）。这是正常的；关键是每次改都写进 design.md 和 devlog，不在聊天里丢掉。</p>
+</div></article>
+<article class="step ai" id="step-3"><header><div class="step-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/></svg></div><div class="step-no">STEP<b>03</b></div><div class="step-title"><h3>设计</h3><div class="chips"><span class="chip own">AI</span><span class="chip"><span class="st ok">✅</span> 12-08 起</span></div></div></header><div class="step-body">
+<div class="step-top"><div><div class="tbl-wrap"><table class="kv"><thead><tr><th>项</th><th>内容</th></tr></thead><tbody><tr><td>输入</td><td>design.md、acceptance.md；人给的实物尺寸（展示盒、水桶……）</td></tr><tr><td>输出</td><td><code>cad/params.json</code>（所有尺寸）、<code>cad/layout.py</code> → 3D 预览网页 + 检查；<code>sim/thermal.py</code> → 热计算报告；<code>hardware/circuit/system.yaml</code>（引脚、功率预算、安全联锁）；<code>docs/step3-design.md</code>（每个设计为什么这样）</td></tr><tr><td>负责</td><td>AI</td></tr><tr><td>关口</td><td>布局检查全过、热计算全过、每个零件写了设计理由</td></tr><tr><td>检查脚本</td><td><code>cad/layout.py</code>（现在 20 项：灯距、水量、干涉、开孔只在顶板、填充率……）、<code>sim/thermal.py --check</code>、<code>pytest tests/test_layout.py tests/test_thermal.py tests/test_pins.py</code></td></tr></tbody></table></div></div><div class="figs side"><figure class="photo"><img src="water_path.png" alt="水路：一根食品级硅胶管，蠕动泵正转补水、反转排水；高水位浮球硬件停泵" loading="lazy"><figcaption>水路：一根食品级硅胶管，蠕动泵正转补水、反转排水；高水位浮球硬件停泵</figcaption></figure><figure class="photo"><img src="air_path.png" alt="气路：增氧、吹气、换气、循环 4 路" loading="lazy"><figcaption>气路：增氧、吹气、换气、循环 4 路</figcaption></figure></div></div>
+<p class="pit-label"><strong>这次的坑</strong></p>
+<div class="tbl-wrap"><table class="pit"><thead><tr><th>发生了什么</th><th>怎么发现的</th><th>后来怎么防</th></tr></thead><tbody><tr><td>灯离植株只有 71mm（要 ≥ 100）；营养液只有 3.8L</td><td>布局检查第一次跑就抓到</td><td><span class="st ok">✅</span> 这正是检查脚本的作用：<strong>每个设计要求都写成一条检查</strong></td></tr><tr><td>原设计“加热营养液、热量再暖空气”，算下来营养液最多给空气 14W，要 36–43W</td><td>写热计算时发现</td><td>关键物理量一律算出来，不靠直觉；改成 PTC 暖风</td></tr><tr><td>普通鱼缸加热棒是 220V，不能进有水的箱子</td><td>AI 自查</td><td>安全规则：箱内只走 12V</td></tr><tr><td>两个 AHT20 地址都是 0x38</td><td>查数据手册</td><td>引脚 / 地址冲突写进 <code>test_pins.py</code></td></tr><tr><td>展示盒“25×25×60”到底是内径还是外径？先假定外径，商家确认是内径</td><td>人问商家</td><td>params 存<strong>内径</strong>，外形由程序加板厚算；尺寸含义不明就标“待确认”</td></tr><tr><td>人嫌要加的板子太多（保温板、底座、托板……）</td><td>人审 3D 图</td><td>设计要从“人装起来麻不麻烦”出发；第 3 步结束让人看 3D 图</td></tr><tr><td>2.5mm 亚克力开大孔容易裂</td><td>AI 查资料</td><td>检查“亚克力、底板都不开孔，孔只在顶板”</td></tr><tr><td>3D 预览白屏（字段改名后读到 NaN）</td><td>人打开网页</td><td>视角按零件包围盒算；改名不再白屏</td></tr></tbody></table></div>
+</div></article>
+<article class="step ai" id="step-4"><header><div class="step-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg></div><div class="step-no">STEP<b>04</b></div><div class="step-title"><h3>BOM 与选型</h3><div class="chips"><span class="chip own">AI</span><span class="chip"><span class="st ok">✅</span> 12-08 起</span></div></div></header><div class="step-body">
+<div class="step-top"><div><div class="tbl-wrap"><table class="kv"><thead><tr><th>项</th><th>内容</th></tr></thead><tbody><tr><td>输入</td><td>第 3 步设计；人手上已有的东西；立创商城、厂家资料、人在淘宝看到的商品页</td></tr><tr><td>输出</td><td><code>hardware/bom.yaml</code> → <code>docs/bom.md</code>；模块库 <code>library/modules/*.yaml</code>（每个数带 <code>source</code>）；对比报告 <code>library/modules/compare/*.md</code>；淘宝件的搜索词 + 必看参数 + 不要买的款</td></tr><tr><td>负责</td><td>AI 查、整理；人挑方向（对比报告里有取舍的地方）、去淘宝核对</td></tr><tr><td>关口</td><td>每行 BOM 有真实货源（立创 C 编号 + 有货，或人核对过的商品页）；每个关键参数有出处；查不到的标“待查” + 到货怎么量</td></tr><tr><td>检查脚本</td><td><code>tools/bom_report.py</code>（来源、状态、链接）、<code>pytest tests/test_library_bom.py</code>（模块库格式、每个数有出处）</td></tr></tbody></table></div></div><div class="figs side"><figure class="photo"><img src="net_cup.png" alt="标准件优先：45 号定植杯、2.5cm 育苗海绵、Ø5 吸水绳，每样写清买多少、到货先量什么" loading="lazy"><figcaption>标准件优先：45 号定植杯、2.5cm 育苗海绵、Ø5 吸水绳，每样写清买多少、到货先量什么</figcaption></figure></div></div>
+<p class="pit-label"><strong>这次的坑</strong></p>
+<div class="tbl-wrap"><table class="pit"><thead><tr><th>发生了什么</th><th>后来怎么防</th></tr></thead><tbody><tr><td>型号凭记忆写错（C2913202 以为 N8R8，实为 N16R8）</td><td>型号一律按立创 C 编号用工具查回来，不凭记忆</td></tr><tr><td>模块库里写了微雪 2.4 寸屏，人买不到</td><td>没有现货来源不能标“已选”</td></tr><tr><td>BOM 漏了进气管（3D 里有，BOM 没有）</td><td>“理一遍”时把 3D 里每个实物对到 BOM 行；装配检查对账</td></tr><tr><td>让人“到货看有没有气石”，其实气泵自带；过滤棉人没有</td><td>加零件前先问人有没有</td></tr><tr><td>计泡器画得和真实商品不一样</td><td>画之前先找真实商品图，想象的标“示意”</td></tr><tr><td>人给了水桶真实尺寸后，检查马上发现 8L 桶口比展示盒内径宽</td><td>每类零件先给人一张“要看哪几个数”的清单</td></tr><tr><td>ESP32-S3 八线 PSRAM 板 GPIO33–37 都不能用（原来只避开 35–37）</td><td>人下载数据手册，AI 从原文核对；引脚规则写进测试</td></tr></tbody></table></div>
+</div></article>
+<article class="step ai" id="step-5"><header><div class="step-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9a8 8 0 0 1 14-3l2 2M20 15a8 8 0 0 1-14 3l-2-2"/><path d="M20 4v4h-4M4 20v-4h4"/></svg></div><div class="step-no">STEP<b>05</b></div><div class="step-title"><h3>按真实零件改设计</h3><div class="chips"><span class="chip own">AI</span><span class="chip"><span class="st ok">✅</span> 12-08</span></div></div></header><div class="step-body">
+<div class="step-top"><div><div class="tbl-wrap"><table class="kv"><thead><tr><th>项</th><th>内容</th></tr></thead><tbody><tr><td>输入</td><td>第 4 步查到的真实参数（触点电流、启动电流、尺寸、引脚）</td></tr><tr><td>输出</td><td>改过的 params / system.yaml / layout；<code>docs/step5-optimize.md</code>（改了哪些、为什么）</td></tr><tr><td>负责</td><td>AI</td></tr><tr><td>关口</td><td>第 3 步的全部检查重新通过</td></tr><tr><td>检查脚本</td><td>同第 3 步 + <code>tools/check_all.py</code></td></tr></tbody></table></div></div><div class="figs side"><figure class="photo"><img src="pump_switch.png" alt="按真实零件改：方向开关换成四刀双掷，补水档的泵开关信号必须经过高水位浮球（浮球触点只有 0.5A，不串泵电源）" loading="lazy"><figcaption>按真实零件改：方向开关换成四刀双掷，补水档的泵开关信号必须经过高水位浮球（浮球触点只有 0.5A，不串泵电源）</figcaption></figure></div></div>
+<p class="pit-label"><strong>这次的坑</strong></p>
+<div class="tbl-wrap"><table class="pit"><thead><tr><th>发生了什么</th><th>后来怎么防</th></tr></thead><tbody><tr><td>高水位浮球触点只有 0.5A，原来直接串在泵电源里</td><td>每个开关、继电器、MOSFET 都核对额定电流 ≥ 实际电流</td></tr><tr><td>GPIO20 复位时带 USB 上拉，如果读泵栅极，开机时泵可能自己转</td><td>改读方向开关；<strong>加测试防回退</strong>（<code>test_pins.py</code>）</td></tr><tr><td>选了 DFN 封装 MOSFET，后来人说只能用烙铁</td><td>选封装前先问人能焊什么（烙铁 / 热风枪 / 嘉立创贴片）</td></tr><tr><td>想把高水位信号挪到 PCF8574，它的弱上拉会读错甚至抬高泵栅极</td><td>安全信号不进 IO 扩展；先给人看方案再改（eda-workflow 第 2 节）</td></tr></tbody></table></div>
+</div></article>
+<article class="step ai" id="step-6"><header><div class="step-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="1.5"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg></div><div class="step-no">STEP<b>06</b></div><div class="step-title"><h3>装配、电路板、采购资料</h3><div class="chips"><span class="chip own">AI</span><span class="chip"><span class="st ok">✅</span> 12-09–12-12</span></div></div></header><div class="step-body">
+<p class="">这一步最长，分四块：装配、电路（原理图 → PCB）、采购、安全表。电路这一段的细节见 <a href="eda-workflow.md" target="_blank">eda-workflow.md</a>。</p>
+<div class="step-top"><div><div class="tbl-wrap"><table class="kv"><thead><tr><th>项</th><th>内容</th></tr></thead><tbody><tr><td>输入</td><td>第 5 步的设计和 BOM</td></tr><tr><td>输出</td><td><strong>装配</strong>：<code>cad/assembly.yaml</code> → <code>docs/assembly.md</code> + 3D 分步动画、开孔表、<code>cad/top_board.py</code> 顶板图；<strong>电路</strong>：<code>netlist.json</code>、<code>docs/wiring.md</code>、EDA 原理图和 PCB、Gerber、<code>docs/board-review.md</code>；<strong>采购</strong>：<code>docs/purchase.md</code>、<code>lcsc-bom.csv</code>、<code>lcsc-mall-bom.csv</code>；<strong>安全</strong>：<code>docs/safety-checklist.md</code></td></tr><tr><td>负责</td><td>AI</td></tr><tr><td>关口</td><td>装配用料 = BOM 数量；原理图网表和连接表 0 处不同；PCB DRC 0、飞线 0、网表一致；人看过 Gerber 预览图</td></tr><tr><td>检查脚本</td><td><code>cad/assembly.py</code>、<code>hardware/circuit/netlist.py</code>、<code>schematic.py</code>、<code>pcb.py</code>、<code>tools/purchase.py</code>、<code>tools/board_review.py</code>、<code>pytest tests/test_netlist.py tests/test_assembly_purchase.py</code>；EDA 里 <code>draw.py</code>、<code>pcb_run.py --step all</code>（要人登录，不在一键全检里）</td></tr></tbody></table></div></div><div class="figs side"><figure class="photo"><img src="schematic_v3_P1.png" alt="原理图第 1 页：按功能块排版、块内画真实导线" loading="lazy"><figcaption>原理图第 1 页：按功能块排版、块内画真实导线</figcaption></figure><figure class="photo"><img src="pcb_3d_top.png" alt="控制板 PCB 3D：150×100mm 两层，DRC 0、网表一致" loading="lazy"><figcaption>控制板 PCB 3D：150×100mm 两层，DRC 0、网表一致</figcaption></figure><figure class="photo"><img src="bus_front.png" alt="番茄巴士控制盒（3D 打印），屏幕当挡风玻璃" loading="lazy"><figcaption>番茄巴士控制盒（3D 打印），屏幕当挡风玻璃</figcaption></figure></div></div>
+<p class="pit-label"><strong>这次的坑</strong></p>
+<div class="tbl-wrap"><table class="pit"><thead><tr><th>发生了什么</th><th>怎么发现的</th><th>后来怎么防</th></tr></thead><tbody><tr><td>第一版原理图“太像 AI”：每个引脚一段短线加标签</td><td>人看图</td><td>按功能块排版、块内画真实导线（<code>schematic.py</code>）</td></tr><tr><td>电容旋转 90° 后电源和地接反，一次报 101 个错</td><td>画前坐标连通检查</td><td>画之前先在 Python 里按坐标重算连通关系，必须和连接表一致</td></tr><tr><td>第一次自动布线地线走成 0.3mm、大电流走细过孔；人说布线“有点菜”</td><td>人看图</td><td>布线前先学布线规则；大电流铜先手画锁定，再自动布线</td></tr><tr><td>底层丝印镜像了两次（字反了）；XH 插座外壳伸出板边</td><td><strong>看 3D 图</strong>，DRC 不管</td><td>每次都导出 3D / 预览图给人看，DRC 过了不等于对</td></tr><tr><td>极速布线把线压在相邻焊盘上</td><td>DRC</td><td>加修补步骤：删掉有间距错误的线，用常规引擎重布</td></tr><tr><td>2oz 铜要求焊环 ≥ 0.254mm，原过孔只有 0.152</td><td>人问“外层铜厚是什么”，AI 去查嘉立创工艺页</td><td>下单参数（铜厚等）一定对照工厂工艺页；<code>pcb.py</code> 加焊环检查</td></tr><tr><td>云端工程：客户端没登录导入返回 false；源数据接口的导线不存云端</td><td>试错</td><td>记进 eda-workflow 第 4 节；改用画布接口补画，失败自动重试</td></tr><tr><td>“35°C 温控器”改掉后好几处文档还留着；进气管写“平时盖住”但排气扇是自动开的</td><td>人读文档</td><td>改设计后全文搜旧值；每个需要人动手的步骤问“多久一次、忘了会怎样”</td></tr><tr><td>立创换编号后采购表位号错</td><td>人上传配单时</td><td>修 bug + 加测试</td></tr><tr><td>热计算报告还是旧水箱的数</td><td>一键全检 <code>--check</code> 第一次跑</td><td>生成物过期也算失败</td></tr></tbody></table></div>
+</div></article>
+<article class="step human" id="step-7"><header><div class="step-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div><div class="step-no">STEP<b>07</b></div><div class="step-title"><h3>人工审查</h3><div class="chips"><span class="chip own">人</span><span class="chip"><span class="st wip">🟡</span> 物理部分做过</span></div></div></header><div class="step-body">
+<div class="tbl-wrap"><table class="kv"><thead><tr><th>项</th><th>内容</th></tr></thead><tbody><tr><td>输入</td><td>第 3–6 步全部产出；AI 整理的审查稿（<code>review-physics.md</code>、<code>board-review.md</code>）</td></tr><tr><td>输出</td><td>审查记录：通过，或退回哪一步、为什么</td></tr><tr><td>负责</td><td><strong>人</strong></td></tr><tr><td>关口</td><td>人签字</td></tr><tr><td>清单</td><td>装配动画逐步看过；计算结果合理；对比报告的取舍选好了；总价在预算内；安全表逐项看过</td></tr></tbody></table></div>
+<p class="pit-note"><strong>这次的坑</strong>：人问“冬天可能 0°C”→ AI 一算：PTC 要 68W，电源不够 → 人定贴可拆 XPS。<strong>人的一个问题改了设计</strong>，这说明审查稿要把“按什么条件算的”写在最前面，方便人提出不同条件。 另外，审查没有一次做完整：搭建时人又发现了几处设计问题（见第 9 步）。以后第 7 步要按清单逐项签，特别是<strong>每个靠视线 / 空间关系的东西都要出图看</strong>。</p>
+</div></article>
+<article class="step human" id="step-8"><header><div class="step-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2.5l2.2 11h10.6L21 7H6.3"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg></div><div class="step-no">STEP<b>08</b></div><div class="step-title"><h3>下单</h3><div class="chips"><span class="chip own">人</span><span class="chip"><span class="st ok">✅</span> 12-17</span></div></div></header><div class="step-body">
+<div class="step-top"><div><div class="tbl-wrap"><table class="kv"><thead><tr><th>项</th><th>内容</th></tr></thead><tbody><tr><td>输入</td><td>AI 出的下单文件夹（Gerber、预览图、配单表、检查记录、下单说明），文件夹名带时间</td></tr><tr><td>输出</td><td>订单；实付价回填模块库 / BOM</td></tr><tr><td>负责</td><td><strong>人</strong>付款下单；AI 只准备文件</td></tr><tr><td>关口</td><td>所有零件都下单了</td></tr><tr><td>检查</td><td>下单前在 EDA 里重跑 DRC / 网表；<code>tools/lcsc_mall_bom.py</code> 配单表</td></tr></tbody></table></div></div><div class="figs side"><figure class="photo"><img src="pcb_v3_bottom.png" alt="下单的控制板底面：插座用途印在底层丝印，翻过来就能看" loading="lazy"><figcaption>下单的控制板底面：插座用途印在底层丝印，翻过来就能看</figcaption></figure></div></div>
+<p class="pit-note"><strong>这次的坑</strong>：出过 3 版下单文件夹（0325 作废、0448 作废、0558 用了）。作废的要在文件夹里标“作废”，免得人传错。立创按起订量给数量，3 个起订量大的换同规格型号，省了约 15 元。个人照片和带图案的 Gerber 不进 git（人定）。</p>
+</div></article>
+<article class="step both" id="step-9"><header><div class="step-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6.5a4 4 0 0 0-5.2 5.2L3 18l3 3 6.3-6.3a4 4 0 0 0 5.2-5.2l-2.6 2.6-2.3-.4-.4-2.3z"/></svg></div><div class="step-no">STEP<b>09</b></div><div class="step-title"><h3>搭建</h3><div class="chips"><span class="chip own">人做</span><span class="chip"><span class="st wip">🟡</span> 12-17 开始</span></div></div></header><div class="step-body">
+<div class="step-top"><div><div class="tbl-wrap"><table class="kv"><thead><tr><th>项</th><th>内容</th></tr></thead><tbody><tr><td>输入</td><td><code>docs/assembly.md</code>、<code>docs/step9-build.md</code>（先后顺序、哪些能同时做）、到货清点表 <code>docs/build/arrival-check.md</code></td></tr><tr><td>输出</td><td><code>docs/build/build-log.md</code>（每条：时间、步骤、实测数、问题 → 处理）；实测数写回模块库和 params</td></tr><tr><td>负责</td><td><strong>人</strong>动手；AI 核对、改设计、记录</td></tr><tr><td>关口</td><td>上电并通过 <code>safety-checklist.md</code></td></tr><tr><td>检查脚本</td><td><code>tools/arrival_check.py</code>、每次改设计后 <code>tools/check_all.py</code></td></tr><tr><td>五条规矩</td><td>先测再装；一次只加一样；电分三级、220V 最后；每块做完理一遍；出问题拍照（step9-build 第 1 节）</td></tr></tbody></table></div></div><div class="figs side"><figure class="photo"><img src="top_board.png" alt="顶板开孔图：按实测 265×265 重算，避开自带 LED 胶带和亚克力" loading="lazy"><figcaption>顶板开孔图：按实测 265×265 重算，避开自带 LED 胶带和亚克力</figcaption></figure><figure class="photo"><img src="camera_view.png" alt="小鸟摄像头视线：左边原设计 35° 被顶板挡住，右边改 55° 整株可见" loading="lazy"><figcaption>小鸟摄像头视线：左边原设计 35° 被顶板挡住，右边改 55° 整株可见</figcaption></figure><figure class="photo"><img src="bird_face.png" alt="小鸟摄像头外壳（3D 打印）" loading="lazy"><figcaption>小鸟摄像头外壳（3D 打印）</figcaption></figure></div></div>
+<p class="pit-label"><strong>这次的坑</strong>（12-17 一天就有这些，都在 build-log 里）</p>
+<div class="tbl-wrap"><table class="pit"><thead><tr><th>发生了什么</th><th>谁发现</th><th>后来怎么防</th></tr></thead><tbody><tr><td>顶板实际 265×265，设计按 255 算 → 开孔会整体偏 5mm</td><td>AI 让人先量</td><td><strong>先量再开孔</strong>：params 加 <code>top_w / top_d</code>，开孔表按实测重算</td></tr><tr><td>人已买 Ø35 孔盖，设计是 Ø50</td><td>人报</td><td>按人已有的重算填充率（内口 32 → 43%，≤ 50% 通过）</td></tr><tr><td>顶板自带 LED 胶带，开孔不是打到 LED 就是打到亚克力</td><td>人报</td><td>新检查“开孔不碰 LED 和亚克力”；排气扇挪到后左角</td></tr><tr><td>灯板吊装没有固定方案（3D 里是悬空的）</td><td><strong>人发现</strong></td><td>新打印件灯板吊架；以后 3D 里每个零件都要有“怎么固定”</td></tr><tr><td>传感器吊线孔落在铝板范围里；Ø50 孔压铝板角</td><td>出顶板图时 AI 发现</td><td>每个开孔都出俯视图核对</td></tr><tr><td>装配顺序：先开孔再刷漆（孔壁要刷）</td><td>人问</td><td>装配说明写清顺序、等待时间</td></tr><tr><td>小鸟摄像头朝 35°，正对着顶板 / 灯板，看不到番茄</td><td>人问“鸟怎么看番茄”→ AI 新写 <code>camera_view.py</code></td><td>视线检查进一键全检</td></tr><tr><td>树枝正好挡在镜头前，166 条视线挡了 151 条</td><td><strong>人发现</strong>（AI 漏算：之前只算了箱体遮挡）</td><td><code>camera_view.py</code> 改用<strong>真实网格</strong>（小鸟 + 树枝的 STL）逐条视线检查，现在 0/166 被挡</td></tr><tr><td>Edge 截图悄悄失败：人的 Edge 开着时截不出图；截图在后台进程完成、命令却先返回</td><td>AI 发现图没更新</td><td>用单独的 Edge 配置；<strong>等文件出来再继续，没生成就报错</strong></td></tr></tbody></table></div>
+</div></article>
+<article class="step ai pending" id="step-10"><header><div class="step-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg></div><div class="step-no">STEP<b>10</b></div><div class="step-title"><h3>数据分析、和设计对比</h3><div class="chips"><span class="chip own">AI</span><span class="chip"><span class="st todo">⬜</span></span></div></div></header><div class="step-body">
+<div class="tbl-wrap"><table class="kv"><thead><tr><th>项</th><th>内容</th></tr></thead><tbody><tr><td>输入</td><td>设备运行数据（温湿度、CO₂、水位、功率）、照片；设计时的计算（<code>sim/thermal.py</code>）</td></tr><tr><td>输出</td><td>实测 vs 设计对比报告；差得多的退回第 3 步（设计问题）或第 9 步（搭建问题）</td></tr><tr><td>负责</td><td>AI</td></tr><tr><td>关口</td><td>无（交给第 11 步）</td></tr></tbody></table></div>
+</div></article>
+<article class="step human pending" id="step-11"><header><div class="step-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h12l-2.5 4L17 12H5"/></svg></div><div class="step-no">STEP<b>11</b></div><div class="step-title"><h3>验收</h3><div class="chips"><span class="chip own">人</span><span class="chip"><span class="st todo">⬜</span></span></div></div></header><div class="step-body">
+<div class="tbl-wrap"><table class="kv"><thead><tr><th>项</th><th>内容</th></tr></thead><tbody><tr><td>输入</td><td>第 10 步报告、<code>docs/acceptance.md</code></td></tr><tr><td>输出</td><td>验收表每条的状态</td></tr><tr><td>负责</td><td><strong>人</strong></td></tr><tr><td>关口</td><td>人签字</td></tr></tbody></table></div>
+</div></article>
+</section>
+<section id="sec-14"><h2><span class="h2-no">03</span>回退规则</h2>
+<div class="figs single"><figure class="diagram"><img src="img/workflow/rollback.svg" alt="回退：后面发现前面的错，退回出错那一步改，再往下重跑检查" loading="lazy"><figcaption>回退：后面发现前面的错，退回出错那一步改，再往下重跑检查</figcaption></figure></div>
+<div class="tbl-wrap"><table class=""><thead><tr><th>在哪一步发现</th><th>什么问题</th><th>退回</th></tr></thead><tbody><tr><td>4</td><td>找不到符合设计的真实零件</td><td>3</td></tr><tr><td>5</td><td>真实零件装不下、接口不对</td><td>3（结构）或 4（换零件）</td></tr><tr><td>7</td><td>审查不通过</td><td>审查记录里写的那一步</td></tr><tr><td>9</td><td>搭建时发现设计错误</td><td>3–6 里出错的那一步；改完只对改动部分重新做第 7 步</td></tr><tr><td>10</td><td>实测和设计差太多</td><td>3（设计）或 9（搭建）</td></tr></tbody></table></div>
+<p class="">这次真实的回退：第 9 步发现镜头角度错 → 回第 3 步改 <code>bird.py</code>、重出 STL → 第 6 步改装配第 14 步 → 一键全检 13 步全过。</p>
+</section>
+<section id="sec-15"><h2><span class="h2-no">04</span>把这次的坑归成七类（写 skill 时变成规则）</h2>
+<div class="cat-grid"><div class="cat"><div class="cat-top"><svg class="cat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/></svg><div class="cat-no">01</div></div><h4>① 没量就算</h4><div class="cat-ex"><span>实例</span>顶板 255 vs 265；展示盒内径 / 外径</div><div class="cat-rule"><span>规则</span>动手前先量；尺寸含义不明标“待确认”</div></div><div class="cat"><div class="cat-top"><svg class="cat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.8-.9 1.4v.8M12 17h.01"/></svg><div class="cat-no">02</div></div><h4>② 凭记忆 / 估计</h4><div class="cat-ex"><span>实例</span>C2913202 型号；CO₂ 价格</div><div class="cat-rule"><span>规则</span>每个数要有来源，没有就标“待查” + 怎么量</div></div><div class="cat"><div class="cat-top"><svg class="cat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M10 9a2 2 0 1 1 2.6 1.9c-.4.2-.6.5-.6 1M12 14h.01"/></svg><div class="cat-no">03</div></div><h4>③ 没问人</h4><div class="cat-ex"><span>实例</span>气石、孔盖 Ø35、能不能焊 DFN</div><div class="cat-rule"><span>规则</span>加零件、选封装前先问人有什么、会什么</div></div><div class="cat"><div class="cat-top"><svg class="cat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><div class="cat-no">04</div></div><h4>④ 改一处忘别处</h4><div class="cat-ex"><span>实例</span>35°C 温控器、热计算报告过期、BOM 漏进气管</div><div class="cat-rule"><span>规则</span>设计只写在数据文件里；<code>check_all --check</code> 抓过期；3D 每个实物对 BOM</div></div><div class="cat"><div class="cat-top"><svg class="cat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l8.5 4.8v9.4L12 21.5l-8.5-4.8V7.3z"/><path d="M12 12l8.5-4.7M12 12v9.5M12 12L3.5 7.3"/></svg><div class="cat-no">05</div></div><h4>⑤ 检查用了简化模型</h4><div class="cat-ex"><span>实例</span>视线只算箱体不算树枝</div><div class="cat-rule"><span>规则</span>能用真实几何就用真实几何；检查要覆盖“自己挡自己”</div></div><div class="cat"><div class="cat-top"><svg class="cat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><div class="cat-no">06</div></div><h4>⑥ 只信 DRC / 只看一个视图</h4><div class="cat-ex"><span>实例</span>丝印镜像两次、插座出板边、灯板悬空</div><div class="cat-rule"><span>规则</span>每次都出图（3D、俯视、Gerber 预览）给人看</div></div><div class="cat"><div class="cat-top"><svg class="cat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg><div class="cat-no">07</div></div><h4>⑦ 工具悄悄失败</h4><div class="cat-ex"><span>实例</span>Edge 截图命令先返回；云端没登录返回 false</div><div class="cat-rule"><span>规则</span>每个工具调用后检查产物存在、是新的；失败要报错，不能当成功</div></div></div>
+</section>
+<section id="sec-16"><h2><span class="h2-no">05</span>aiplant 的真实时间线（给评分用）</h2>
+<div class="tbl-wrap"><table class=""><thead><tr><th>日期</th><th>做到哪</th><th>提交</th></tr></thead><tbody><tr><td>12-08</td><td>第 1–6 步草案：方案、设计 v0.1→v0.4.2、BOM 46 行、模块库 19 个、装配 23 步</td><td>19 次</td></tr><tr><td>12-09</td><td>第一版原理图、按功能块重画、PCB 两层布通、第 7 步物理审查</td><td>4 次</td></tr><tr><td>12-10–12-12</td><td>设计收拢（番茄巴士、水路气路、植物端、加热安全）、一键全检</td><td>2 次</td></tr><tr><td>12-17 凌晨</td><td>下单前：过孔加大、立创配单省钱、底面丝印；<strong>人下单</strong></td><td>2 次（含补提交封面图）</td></tr><tr><td>12-17 白天</td><td>第 9 步：搭建计划、展示盒组装、顶板开孔、小鸟视线</td><td>2 次</td></tr></tbody></table></div>
+<p class=""><strong>人发现的设计错误</strong>（AI 没先发现，人指出来的）：原理图太像 AI、布线太菜、板子太多太麻烦、计泡器画错、BOM 漏进气管（理一遍时）、气石多算、灯板悬空、树枝挡镜头、2oz 焊环（人的问题引出）、冬天 0°C 不够（人的问题引出）。第三块（评分）会用到这份清单。</p>
+</section>
+<section id="sec-17"><h2><span class="h2-no">06</span>现在还没做到的（skill 化时要补）</h2>
+<ul><li>第 10、11 步还没走过，没有真实数据。</li><li>一键全检里的脚本都是 aiplant 专用的（热计算、小鸟视线、顶板图）；通用部分（BOM 对账、网表对比、装配对账、到货清点）还没从 aiplant 目录里分出来（<a href="todo.md" target="_blank">todo.md</a> 第 2 条）。</li><li>嘉立创EDA 那一段要人登录，不在一键全检里。</li><li>还没有“过时文字检查”和“BOM 必填：为什么要 / 人有没有”（<a href="workflow-automation.md" target="_blank">workflow-automation.md</a> 第二节 2、3 条）。</li><li>一键全检还没接进提交前检查或 GitHub CI。</li></ul>
+</section>
+  </main>
+</div>
+<footer>由 tools/workflow_page.py 从 docs/workflow.md 生成 · 改内容请改 workflow.md 再重新生成 · 点图片可以放大</footer>
+<div class="lightbox"><img alt=""><div></div></div>
+<script>
+// 数字滚动
+const io0=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const b=e.target,n=+b.dataset.n;let t=0;
+  const tick=()=>{t+=1/40;b.textContent=Math.round(n*Math.min(1,1-Math.pow(1-t,3)));if(t<1)requestAnimationFrame(tick)};tick();io0.unobserve(b)}));
+document.querySelectorAll('.stat b').forEach(b=>io0.observe(b));
+// 左侧目录高亮
+const links=[...document.querySelectorAll('nav a')];
+const io2=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-20% 0px -70% 0px'});
+document.querySelectorAll('section[id],article[id]').forEach(el=>io2.observe(el));
+// 按负责人筛选
+document.querySelectorAll('.legend button').forEach(btn=>btn.onclick=()=>{
+  const f=btn.dataset.f;document.querySelectorAll('.legend button').forEach(b=>b.classList.toggle('on',b===btn));
+  document.querySelectorAll('.node').forEach(n=>n.classList.toggle('dim',f!=='all'&&n.dataset.owner!==f));
+  document.querySelectorAll('.step').forEach(s=>s.classList.toggle('hide',f!=='all'&&!s.classList.contains(f)));
+});
+// 点图片放大
+const lb=document.querySelector('.lightbox');
+document.querySelectorAll('figure').forEach(f=>f.onclick=()=>{lb.querySelector('img').src=f.querySelector('img').src;
+  lb.querySelector('div').textContent=f.querySelector('figcaption').textContent;lb.classList.add('on')});
+lb.onclick=()=>lb.classList.remove('on');
+document.addEventListener('keydown',e=>{if(e.key==='Escape')lb.classList.remove('on')});
+</script>
+</body>
+</html>

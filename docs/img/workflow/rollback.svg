@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 330" width="960" height="330" font-family="'HarmonyOS Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8fb4e6"/></marker><marker id="arA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ffc04d"/></marker></defs>
+<rect width="960" height="330" rx="14" fill="#0c1d3c"/>
+<text x="40" y="44" fill="#ffffff" font-size="20" font-weight="700" text-anchor="start">回退：后面发现前面的错，退回出错那一步改，再往下重跑检查</text>
+<text x="40" y="68" fill="#9fb6d6" font-size="13" font-weight="400" text-anchor="start">橙色是这次真实发生的：第 9 步发现小鸟镜头角度错 → 回第 3 步改设计 → 第 6 步改装配 → 一键全检全过。</text>
+<rect x="40" y="96" width="80" height="54" rx="9" fill="#11284f" stroke="#3fd0ff" stroke-width="1.5"/><text x="80.0" y="117.0" fill="#ffffff" font-size="16" font-weight="700" text-anchor="middle" dominant-baseline="middle">03</text><text x="80.0" y="137.0" fill="#9fb6d6" font-size="12" text-anchor="middle" dominant-baseline="middle">设计</text>
+<path d="M122 123L138 123" stroke="#8fb4e6" stroke-width="1.6" fill="none" marker-end="url(#ar)"/>
+<rect x="140" y="96" width="80" height="54" rx="9" fill="#11284f" stroke="#3fd0ff" stroke-width="1.5"/><text x="180.0" y="117.0" fill="#ffffff" font-size="16" font-weight="700" text-anchor="middle" dominant-baseline="middle">04</text><text x="180.0" y="137.0" fill="#9fb6d6" font-size="12" text-anchor="middle" dominant-baseline="middle">BOM</text>
+<path d="M222 123L238 123" stroke="#8fb4e6" stroke-width="1.6" fill="none" marker-end="url(#ar)"/>
+<rect x="240" y="96" width="80" height="54" rx="9" fill="#11284f" stroke="#3fd0ff" stroke-width="1.5"/><text x="280.0" y="117.0" fill="#ffffff" font-size="16" font-weight="700" text-anchor="middle" dominant-baseline="middle">05</text><text x="280.0" y="137.0" fill="#9fb6d6" font-size="12" text-anchor="middle" dominant-baseline="middle">按实物改</text>
+<path d="M322 123L338 123" stroke="#8fb4e6" stroke-width="1.6" fill="none" marker-end="url(#ar)"/>
+<rect x="340" y="96" width="80" height="54" rx="9" fill="#11284f" stroke="#3fd0ff" stroke-width="1.5"/><text x="380.0" y="117.0" fill="#ffffff" font-size="16" font-weight="700" text-anchor="middle" dominant-baseline="middle">06</text><text x="380.0" y="137.0" fill="#9fb6d6" font-size="12" text-anchor="middle" dominant-baseline="middle">装配/PCB</text>
+<path d="M422 123L438 123" stroke="#8fb4e6" stroke-width="1.6" fill="none" marker-end="url(#ar)"/>
+<rect x="440" y="96" width="80" height="54" rx="9" fill="#11284f" stroke="#ff6fcf" stroke-width="1.5"/><text x="480.0" y="117.0" fill="#ffffff" font-size="16" font-weight="700" text-anchor="middle" dominant-baseline="middle">07</text><text x="480.0" y="137.0" fill="#9fb6d6" font-size="12" text-anchor="middle" dominant-baseline="middle">审查</text>
+<path d="M522 123L538 123" stroke="#8fb4e6" stroke-width="1.6" fill="none" marker-end="url(#ar)"/>
+<rect x="540" y="96" width="80" height="54" rx="9" fill="#11284f" stroke="#ff6fcf" stroke-width="1.5"/><text x="580.0" y="117.0" fill="#ffffff" font-size="16" font-weight="700" text-anchor="middle" dominant-baseline="middle">08</text><text x="580.0" y="137.0" fill="#9fb6d6" font-size="12" text-anchor="middle" dominant-baseline="middle">下单</text>
+<path d="M622 123L638 123" stroke="#8fb4e6" stroke-width="1.6" fill="none" marker-end="url(#ar)"/>
+<rect x="640" y="96" width="80" height="54" rx="9" fill="#11284f" stroke="#ff6fcf" stroke-width="1.5"/><text x="680.0" y="117.0" fill="#ffffff" font-size="16" font-weight="700" text-anchor="middle" dominant-baseline="middle">09</text><text x="680.0" y="137.0" fill="#9fb6d6" font-size="12" text-anchor="middle" dominant-baseline="middle">搭建</text>
+<path d="M722 123L738 123" stroke="#8fb4e6" stroke-width="1.6" fill="none" marker-end="url(#ar)"/>
+<rect x="740" y="96" width="80" height="54" rx="9" fill="#11284f" stroke="#3fd0ff" stroke-width="1.5"/><text x="780.0" y="117.0" fill="#ffffff" font-size="16" font-weight="700" text-anchor="middle" dominant-baseline="middle">10</text><text x="780.0" y="137.0" fill="#9fb6d6" font-size="12" text-anchor="middle" dominant-baseline="middle">数据分析</text>
+<path d="M822 123L838 123" stroke="#8fb4e6" stroke-width="1.6" fill="none" marker-end="url(#ar)"/>
+<rect x="840" y="96" width="80" height="54" rx="9" fill="#11284f" stroke="#ff6fcf" stroke-width="1.5"/><text x="880.0" y="117.0" fill="#ffffff" font-size="16" font-weight="700" text-anchor="middle" dominant-baseline="middle">11</text><text x="880.0" y="137.0" fill="#9fb6d6" font-size="12" text-anchor="middle" dominant-baseline="middle">验收</text>
+<path d="M168 151C168 191 54 191 54 155" stroke="#8fb4e6" stroke-width="1.3" fill="none" marker-end="url(#ar)" stroke-dasharray="5 4"/>
+<rect x="68.0" y="171.0" width="86" height="20" rx="10" fill="#0c1d3c" stroke="#36507a"/>
+<text x="111.0" y="185.0" fill="#a9bddb" font-size="12" font-weight="400" text-anchor="middle">找不到零件</text>
+<path d="M268 151C268 227 68 227 68 155" stroke="#8fb4e6" stroke-width="1.3" fill="none" marker-end="url(#ar)" stroke-dasharray="5 4"/>
+<rect x="139.0" y="198.0" width="58" height="20" rx="10" fill="#0c1d3c" stroke="#36507a"/>
+<text x="168.0" y="212.0" fill="#a9bddb" font-size="12" font-weight="400" text-anchor="middle">装不下</text>
+<path d="M468 151C468 263 190 263 190 155" stroke="#8fb4e6" stroke-width="1.3" fill="none" marker-end="url(#ar)" stroke-dasharray="5 4"/>
+<rect x="286.0" y="225.0" width="86" height="20" rx="10" fill="#0c1d3c" stroke="#36507a"/>
+<text x="329.0" y="239.0" fill="#a9bddb" font-size="12" font-weight="400" text-anchor="middle">审查不通过</text>
+<path d="M768 151C768 191 698 191 698 155" stroke="#8fb4e6" stroke-width="1.3" fill="none" marker-end="url(#ar)" stroke-dasharray="5 4"/>
+<rect x="697.0" y="171.0" width="72" height="20" rx="10" fill="#0c1d3c" stroke="#36507a"/>
+<text x="733.0" y="185.0" fill="#a9bddb" font-size="12" font-weight="400" text-anchor="middle">搭建问题</text>
+<path d="M792 151C792 301 90 301 90 155" stroke="#8fb4e6" stroke-width="1.3" fill="none" marker-end="url(#ar)" stroke-dasharray="5 4"/>
+<rect x="405.0" y="253.5" width="72" height="20" rx="10" fill="#0c1d3c" stroke="#36507a"/>
+<text x="441.0" y="267.5" fill="#a9bddb" font-size="12" font-weight="400" text-anchor="middle">设计问题</text>
+<path d="M692 151C692 347 104 347 104 155" stroke="#ffc04d" stroke-width="2.4" fill="none" marker-end="url(#arA)"/>
+<rect x="248.0" y="284.0" width="300" height="28" rx="14" fill="#2a1f0b" stroke="#ffc04d"/>
+<text x="398.0" y="303.0" fill="#ffc04d" font-size="13" font-weight="700" text-anchor="middle">这次：第 9 步发现镜头被挡 → 回第 3 步</text>
+</svg>

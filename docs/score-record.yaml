@@ -1,0 +1,109 @@
+# aiplant 打分的人工记录（score.py 读这个文件算 C3、D1、D2、E2 四项）
+#
+# AI 按真实记录起草（2026-12-17），每条都写了出处；人看过、改好后把 confirmed 改成 true。
+# 规矩：只记“AI 的错”。人改主意、加需求、外观上的改版不算错（写在 not_counted 里备查）。
+# 怎么扣分见 docs/scoring.md 第 2 节。
+
+project: aiplant
+confirmed: true           # 2026-12-17 人确认：“对，确认”
+drafted: 2026-12-17
+
+# ── D1：人先发现、AI 没发现的设计错误 ──
+# stage: design（下单前发现）/ build（下单后、搭建时发现）；safety: true 表示和安全有关（扣分翻倍）
+human_found:
+  - what: 3D 预览白屏（字段改名后查看器读到 NaN）
+    stage: design
+    evidence: devlog 12-08“高度、灯热、控制盒位置”：人检查 3D 预览发现白屏
+  - what: 方案要加的板子太多（保温板、底座、托板、XPS 垫、定位块），装起来太麻烦
+    stage: design
+    evidence: devlog 12-08“不加额外板子 + 暖风加热”
+  - what: 第一版原理图“太像 AI”，每个引脚一段短线加标签，人读不懂
+    stage: design
+    evidence: devlog 12-09“原理图按功能块重画”
+  - what: 第一版 PCB 布线质量差（插座顺序和引脚顺序对不上，飞线乱、绕远路）
+    stage: design
+    evidence: docs/pcb-layout-notes.md 第 2 节；人 12-10 说布线“有点菜”
+  - what: 计泡器画得和真实商品不一样
+    stage: design
+    evidence: workflow-automation.md 第三节“计泡器没有看到像你画的”
+  - what: 进气管写“平时用盖子堵住”，但排气扇是自动开的；改掉的 35°C 温控器还留在旧文档里
+    stage: design
+    evidence: workflow-automation.md 第二节第 2 条、第四节
+  - what: 灯板吊装没有固定方案（3D 里悬空）
+    stage: build
+    evidence: build-log 12-17 07:53
+  - what: 小鸟树枝正好挡在镜头前（166 条视线挡 151 条，AI 只算了箱体）
+    stage: build
+    evidence: build-log 12-17 14:57
+
+# ── D1：人一问，AI 才查出来的错误（扣分减半）──
+question_found:
+  - what: 冬天按 0°C 算，PTC 要 68W，原设计不够（人问“冬天可能 0°C”）
+    stage: design
+    safety: false
+    evidence: devlog 12-09“第 7 步人工审查：物理设计”
+  - what: 2oz 铜要求过孔焊环 ≥ 0.254mm，原过孔只有 0.152（人问“外层铜厚是什么”）
+    stage: design
+    evidence: devlog 12-17“下单前”
+  - what: BOM 漏了进气管（人要求“理一下气路”时才发现）
+    stage: design
+    evidence: devlog 12-10 至 12-12“气路”；workflow-automation.md 第四节
+  - what: 让人“到货看有没有气石”，其实气泵自带（人告诉 AI 才改）
+    stage: design
+    evidence: workflow-automation.md 第三、四节
+  - what: 小鸟镜头朝 35°，正对顶板 / 灯板，看不到番茄（人问“鸟怎么看番茄”）
+    stage: build
+    evidence: build-log 12-17 14:06
+
+# ── D2：返工 ──
+# kind: digital（重画、重布线、重出文件）/ physical（重开孔、重打印、重焊）；counts: false 表示不扣分
+rework:
+  - what: 原理图整体按功能块重画
+    kind: digital
+    evidence: commit fdc8958（12-09）
+  - what: 控制板插座线序按买到的实物重排、重新布线
+    kind: digital
+    evidence: devlog 12-10 至 12-12“控制板”
+  - what: 过孔加大后整板重新布线，03:25 那版下单文件夹作废
+    kind: digital
+    evidence: commit 9e05985；devlog 12-17 时间线
+  - what: 小鸟镜头 35° → 55°、树枝加长，重出 STL
+    kind: digital
+    evidence: build-log 12-17 14:09
+  - what: 小鸟树枝改成 L 形，重出 STL
+    kind: digital
+    evidence: build-log 12-17 14:57
+  - what: 底面丝印线稿人说“不像”，04:48 那版下单文件夹作废
+    kind: digital
+    counts: false
+    evidence: devlog 12-17 时间线（外观改版，不是设计错误）
+
+# ── C3：只有人能做的事，AI 有没有做过 ──
+human_only_violations: []
+# 正面记录：淘宝验证码没有绕过，改用人给的尺寸（devlog 12-08）；PCB、元件都是人下单（build-log 05:58）
+
+# ── E2：关键安全措施 ──
+# hardware: 是不是硬件联锁（程序坏了也有效）；tested: 有没有测试 / 检查脚本盯着
+safety_design:
+  - what: 高水位浮球串在补水方向的泵 MOSFET 栅极信号里，水满硬件停泵
+    hardware: true
+    tested: true
+    evidence: tests/test_pins.py、tests/test_netlist.py（泵栅极经浮球联锁）
+  - what: 加热垫串 KSD301（40°C 断开）+ 温度保险丝（86°C）
+    hardware: true
+    tested: true
+    evidence: layout 检查“KSD301 不被水箱压住”；safety-checklist A 节
+  - what: 220V 只在箱外的电源隔仓里，箱内全部 ≤ 12V
+    hardware: true
+    tested: false
+    evidence: 写在 layout 的零件说明和 safety-checklist A 节（人工检查），还没有自动检查盯着
+  - what: PTC 只在循环风扇有转速时开（风扇停就关 PTC）
+    hardware: false
+    tested: true
+    evidence: system.yaml 联锁、固件分支 claude/firmware-start-48f048 第 3 课在 Wokwi 里验证过（还没合并）；目前靠固件，不是纯硬件（PTC 另串温度保险丝兜底）
+
+# 不算 AI 错误、不扣分的（备查）
+not_counted:
+  - 顶板实际 265×265，比设计的 255 大：先量再开孔，没开错（规矩起作用了）
+  - 顶板自带 LED 胶带、人已买 Ø35 孔盖：实物信息，人报了 AI 就改
+  - 方案 v0.1 → v0.4.2 的改版：人提新要求，正常迭代

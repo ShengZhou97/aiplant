@@ -1,0 +1,13 @@
+# BOM（第 4 步）。每一行是“要买 / 要打印 / 已有的一种东西”。字段说明见 skill 的 reference/project-layout.md。
+# 规矩：电子料先找立创（记 C 编号和日期）；没有真实货源不能标 chosen；查不到的参数写“待查”+ 到货怎么量。
+items:
+  - id: example
+    name: 示例零件（删掉这一行）
+    qty: 1
+    why: 解决什么问题
+    need: 必须满足的参数
+    have: ask          # yes / no / ask（还没问人）
+    buy: lcsc          # lcsc / taobao / print / have
+    source: 待查       # 立创 C 编号 + 日期，或人核对过的商品页（店名、日期、链接）
+    status: todo       # todo / research / candidate / chosen
+    measure: 到货量什么、合格范围

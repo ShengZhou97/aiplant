@@ -34,6 +34,7 @@ STEPS = [
     ("热计算报告", "sim/thermal.py", True, ["--write"]),
     ("控制板审核图", "tools/board_review.py", True, []),
     ("到货清点表", "tools/arrival_check.py", True, []),
+    ("workflow 网页", "tools/workflow_page.py", True, []),
 ]
 
 

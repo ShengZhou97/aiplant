@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" width="960" height="360" font-family="'HarmonyOS Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8fb4e6"/></marker><marker id="arA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ffc04d"/></marker></defs>
+<rect width="960" height="360" rx="14" fill="#0c1d3c"/>
+<text x="40" y="44" fill="#ffffff" font-size="20" font-weight="700" text-anchor="start">设计只写在数据文件里，图、表、检查都由脚本生成</text>
+<text x="40" y="68" fill="#9fb6d6" font-size="13" font-weight="400" text-anchor="start">改一个数 → 重新生成 → 一键全检。改漏了会报 ❌，不会出现“原理图改了、接线表没改”。</text>
+<rect x="40" y="100" width="200" height="56" rx="9" fill="#11284f" stroke="#ff6fcf" stroke-width="1.5"/><text x="140.0" y="122.0" fill="#ffffff" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="middle">cad/params.json</text><text x="140.0" y="142.0" fill="#9fb6d6" font-size="12" text-anchor="middle" dominant-baseline="middle">所有尺寸</text>
+<path d="M244 128L300 128" stroke="#8fb4e6" stroke-width="1.6" fill="none" marker-end="url(#ar)"/>
+<rect x="304" y="100" width="240" height="56" rx="9" fill="#11284f" stroke="#3fd0ff" stroke-width="1.5"/><text x="424.0" y="122.0" fill="#ffffff" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="middle">layout.py · assembly.py</text><text x="424.0" y="142.0" fill="#9fb6d6" font-size="12" text-anchor="middle" dominant-baseline="middle">3D 布局、装配对账</text>
+<path d="M548 128L604 128" stroke="#8fb4e6" stroke-width="1.6" fill="none" marker-end="url(#ar)"/>
+<rect x="608" y="100" width="200" height="56" rx="9" fill="#11284f" stroke="#7ee787" stroke-width="1.5"/><text x="708.0" y="128.0" fill="#ffffff" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="middle">3D 预览 + 20 项检查</text>
+<path d="M812 128C850 128 840 216 868 216" stroke="#8fb4e6" stroke-width="1.4" fill="none"/>
+<rect x="40" y="176" width="200" height="56" rx="9" fill="#11284f" stroke="#ff6fcf" stroke-width="1.5"/><text x="140.0" y="198.0" fill="#ffffff" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="middle">hardware/bom.yaml</text><text x="140.0" y="218.0" fill="#9fb6d6" font-size="12" text-anchor="middle" dominant-baseline="middle">每个零件</text>
+<path d="M244 204L300 204" stroke="#8fb4e6" stroke-width="1.6" fill="none" marker-end="url(#ar)"/>
+<rect x="304" y="176" width="240" height="56" rx="9" fill="#11284f" stroke="#3fd0ff" stroke-width="1.5"/><text x="424.0" y="198.0" fill="#ffffff" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="middle">bom_report · purchase</text><text x="424.0" y="218.0" fill="#9fb6d6" font-size="12" text-anchor="middle" dominant-baseline="middle">BOM、采购表</text>
+<path d="M548 204L604 204" stroke="#8fb4e6" stroke-width="1.6" fill="none" marker-end="url(#ar)"/>
+<rect x="608" y="176" width="200" height="56" rx="9" fill="#11284f" stroke="#7ee787" stroke-width="1.5"/><text x="708.0" y="204.0" fill="#ffffff" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="middle">装配说明 · 立创下单表</text>
+<path d="M812 204C850 204 840 216 868 216" stroke="#8fb4e6" stroke-width="1.4" fill="none"/>
+<rect x="40" y="252" width="200" height="56" rx="9" fill="#11284f" stroke="#ff6fcf" stroke-width="1.5"/><text x="140.0" y="274.0" fill="#ffffff" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="middle">circuit/*.yaml</text><text x="140.0" y="294.0" fill="#9fb6d6" font-size="12" text-anchor="middle" dominant-baseline="middle">引脚、器件</text>
+<path d="M244 280L300 280" stroke="#8fb4e6" stroke-width="1.6" fill="none" marker-end="url(#ar)"/>
+<rect x="304" y="252" width="240" height="56" rx="9" fill="#11284f" stroke="#3fd0ff" stroke-width="1.5"/><text x="424.0" y="274.0" fill="#ffffff" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="middle">netlist · schematic · pcb</text><text x="424.0" y="294.0" fill="#9fb6d6" font-size="12" text-anchor="middle" dominant-baseline="middle">连接表、原理图、PCB</text>
+<path d="M548 280L604 280" stroke="#8fb4e6" stroke-width="1.6" fill="none" marker-end="url(#ar)"/>
+<rect x="608" y="252" width="200" height="56" rx="9" fill="#11284f" stroke="#7ee787" stroke-width="1.5"/><text x="708.0" y="280.0" fill="#ffffff" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="middle">嘉立创EDA · Gerber</text>
+<path d="M812 280C850 280 840 216 868 216" stroke="#8fb4e6" stroke-width="1.4" fill="none"/>
+<circle cx="900" cy="216" r="34" fill="#0f2f2a" stroke="#7ee787" stroke-width="2"/>
+<text x="900" y="212" fill="#7ee787" font-size="13" font-weight="700" text-anchor="middle">一键</text>
+<text x="900" y="230" fill="#7ee787" font-size="13" font-weight="700" text-anchor="middle">全检 ✓</text>
+<text x="40" y="342" fill="#ff6fcf" font-size="12" font-weight="400" text-anchor="start">人改的</text>
+<text x="304" y="342" fill="#3fd0ff" font-size="12" font-weight="400" text-anchor="start">AI 写的脚本</text>
+<text x="608" y="342" fill="#7ee787" font-size="12" font-weight="400" text-anchor="start">自动生成</text>
+</svg>
