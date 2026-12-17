@@ -6,6 +6,7 @@
 
 #include <Arduino.h>
 #include "test_m3m4.h"
+#include "test_m5.h"
 #include "safety.h"
 #include "plant_clock.h"
 #include "talk_gate.h"
@@ -197,6 +198,9 @@ void setup() {
   testClimate();
   testRecipe();
   testController();
+  testMqtt();
+  testJson();
+  testMessages();
   Serial.printf("\n结果：%d 项通过，%d 项失败 %s\n", passed, failed, failed ? "❌" : "✅ 全部通过");
 }
 

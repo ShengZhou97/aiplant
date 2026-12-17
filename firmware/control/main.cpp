@@ -19,6 +19,9 @@
 #include "plant_clock.h"
 #include "controller.h"
 #include "aiplant_config.h"
+#include "net.h"
+#include "store.h"
+#include "messages.h"
 
 #ifndef AIPLANT_SIM
 #define AIPLANT_SIM 0
@@ -39,6 +42,9 @@ static SafetyInputs in;
 static Outputs out;
 static uint32_t faults = 0;
 static bool muted = false;
+static msg::Outdoor outdoor;          // 电脑发来的室外 PM2.5、温度（C5，给关怀提醒用）
+static bool birdOnline = false;       // 小鸟在不在线（C6）
+static uint32_t touchesToday = 0;
 
 RTC_NOINIT_ATTR static uint32_t rtcMagic;
 RTC_NOINIT_ATTR static uint16_t rtcMinute;
@@ -204,6 +210,95 @@ static void logEvents(uint32_t ev) {
   if (ev & Controller::EV_RH_LOW) Serial.println("[事件] 太干了（湿度低于下限）");
 }
 
+// ======================= 通信（M5）=======================
+static void sendEvent(const char* name) {
+  char b[96]; size_t n = msg::buildEvent(b, sizeof b, name, millis() / 1000);
+  if (n) net::send("event", b, n);
+}
+
+static void handleCommand(const msg::Command& c, uint32_t now) {
+  const Readings& r = sensors::get();
+  switch (c.cmd) {
+    case msg::Cmd::TOPUP: ctrl.requestTopup(); break;
+    case msg::Cmd::DRAIN_CONFIRM:   // 方向开关必须已经拨到排水档：人得在箱子旁边
+      if (!ctrl.startDrain(r)) sendEvent("drain_refused");
+      break;
+    case msg::Cmd::TIME: plantClock.sync(now, (uint16_t)c.minute); break;
+    case msg::Cmd::FLOWERING: ctrl.recipe.flowering = c.flag; store::requestSave(ctrl.recipe); break;
+    case msg::Cmd::MUTE: muted = true; break;
+    default: sendEvent("cmd_unknown"); break;
+  }
+  Serial.printf("[网络] 命令：%s\n", msg::cmdName(c.cmd));
+}
+
+static void comm(uint32_t now, uint32_t ev, uint16_t minute) {
+  static uint32_t lastTelemetry = 0, lastSync = 0, lastFaults = 0;
+  static bool synced = false, lastTalk = false, lastTouched = false;
+  static int lastMinute = -1;
+  const Readings& r = sensors::get();
+
+  // 每天的触摸次数（F20）
+  if (r.touched && !lastTouched) touchesToday++;
+  lastTouched = r.touched;
+  if (lastMinute >= 0 && minute < lastMinute && lastMinute - minute > 720) touchesToday = 0;
+  lastMinute = minute;
+
+  // 收
+  static net::InMsg m;
+  while (net::receive(m)) {
+    switch (m.kind) {
+      case net::Kind::RECIPE: {
+        const char* err = "";
+        if (msg::applyRecipe(m.payload, m.len, ctrl.recipe, err)) {
+          store::requestSave(ctrl.recipe); sendEvent("recipe_ok");
+          Serial.printf("[网络] 新配方 版本 %u\n", (unsigned)ctrl.recipe.version);
+        } else { sendEvent("recipe_rejected"); Serial.printf("[网络] 配方被拒：%s\n", err); }
+        break;
+      }
+      case net::Kind::CMD: handleCommand(msg::parseCommand(m.payload, m.len), now); break;
+      case net::Kind::OUTDOOR: msg::parseOutdoor(m.payload, m.len, outdoor); break;
+      case net::Kind::BIRD_STATE: birdOnline = strcmp(m.payload, "online") == 0; break;
+    }
+  }
+
+  // 联网对时（Q12 ③）：第一次对上马上挪，以后每小时对一次
+  if (net::enabled() && (!synced || now - lastSync >= 3600000UL)) {
+    uint16_t real;
+    if (net::localMinute(real)) { plantClock.sync(now, real); synced = true; lastSync = now; }
+  }
+
+  // 按住说话（F41）：按下发 talk_start，松开发 talk_stop。录音闸门在小鸟那边（S20–S22）
+  if (r.btn_talk != lastTalk) {
+    char b[64];
+    int n = snprintf(b, sizeof b, "{\"v\":%d,\"cmd\":\"%s\"}", msg::VERSION, r.btn_talk ? "talk_start" : "talk_stop");
+    net::sendToBird("cmd", b, n);
+    lastTalk = r.btn_talk;
+  }
+
+  // 发事件
+  if (ev & Controller::EV_LIGHT_ON) sendEvent("light_on");
+  if (ev & Controller::EV_LIGHT_OFF) sendEvent("light_off");
+  if (ev & Controller::EV_TOPUP_DONE) sendEvent("topup_done");
+  if (ev & Controller::EV_DRAIN_DONE) sendEvent("drain_done");
+  if (ev & Controller::EV_VIBRATED) sendEvent("vibrated");
+  if (ev & Controller::EV_RH_LOW) sendEvent("rh_low");
+  if (faults != lastFaults) { sendEvent("faults_changed"); lastFaults = faults; }
+
+  // 每 10 秒发一次遥测（临时：电脑画曲线够用）
+  if (now - lastTelemetry >= 10000) {
+    lastTelemetry = now;
+    msg::Status st;
+    st.faults = faults; st.latched = safety.latched(); st.state = stateName(state);
+    st.minute = minute; st.clock_mode = plantClock.mode(); st.recipe_version = ctrl.recipe.version;
+    st.rh_limit = ctrl.rhLimit(); st.topup_ml_today = ctrl.topupMlToday();
+    st.touches_today = touchesToday; st.uptime_s = now / 1000;
+    static char b[768];
+    size_t n = msg::buildTelemetry(b, sizeof b, r, out, st);
+    if (n) net::send("telemetry", b, n);
+  }
+  store::tick(now);
+}
+
 // ======================= setup / loop =======================
 void setup() {
   hw::allOff();                  // S10：第一件事，所有负载关
@@ -220,6 +315,9 @@ void setup() {
 
   hw::beginOutputs();
   sensors::begin();
+  if (store::loadRecipe(ctrl.recipe)) Serial.printf("用闪存里的配方（版本 %u）\n", (unsigned)ctrl.recipe.version);
+  else Serial.println("用出厂默认配方");
+  net::begin();
 
   uint32_t now = millis();
   esp_reset_reason_t why = esp_reset_reason();
@@ -258,6 +356,7 @@ void loop() {
     hw::apply(out, now);
     updateState();
     logEvents(ev);
+    comm(now, ev, minute);
     rtcMagic = RTC_MAGIC; rtcMinute = minute; rtcMode = plantClock.mode();
   }
 
