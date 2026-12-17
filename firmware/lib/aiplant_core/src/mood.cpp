@@ -1,4 +1,5 @@
 #include "mood.h"
+#include <stdio.h>
 
 Mood MoodEngine::update(const MoodInputs& in) {
   uint32_t now = in.now_ms;
@@ -43,11 +44,33 @@ const char* moodText(Mood m) {
   return "";
 }
 
-// 阈值：临时，人看了再调。PM2.5 的 75 出处：GB 3095-2012 二级 24 小时平均浓度限值 75 µg/m³
+// PM2.5 阈值出处：GB 3095-2012 环境空气质量标准，24 小时平均浓度限值：一级 35、二级 75 µg/m³。
+// 其他阈值：临时（AI 定），人看了再调。
 const char* careMessage(const CareInputs& in) {
-  if (in.room_ok && in.room_c < 15) return "你那边冷，加件衣服";     // F25：你那边 < 15°C
-  if (in.outdoor_ok && in.pm25 > 75) return "外面空气差，少开窗";
-  if (in.room_ok && in.room_rh < 35) return "屋里太干了，多喝水";        // F25：空气 < 35%
-  if (in.days_untouched >= 3) return "好几天没摸我了";                   // 临时：3 天
+  if (in.room_ok && in.room_c < 15) return "你那边冷，加件衣服";     // F25：你那边 < 15°C（设计稿）
+  if (in.pm_ok && in.pm25 > 75) return "外面空气差，少开窗";            // 超过二级限值
+  if (in.room_ok && in.room_rh < 35) return "屋里太干了，多喝水";        // F25：空气 < 35%（设计稿）
+  if (in.days_untouched >= 3) return "好久没见你了";                     // 设计稿的话；3 天：临时
+  // 空气好：只在上午 10 点那一个小时说（临时），不然整天都挂着这句
+  if (in.pm_ok && in.pm25 <= 35 && in.minute >= 600 && in.minute < 660) {
+    if (in.out_t_ok && in.out_c < 10) return "空气好，开窗十分钟";      // 设计稿：冬天“开 10 分钟就关”；10°C：临时
+    return "外面空气好，开开窗";
+  }
   return "";
+}
+
+const char* chooseHeadline(const HeadlineInputs& in) {
+  if (in.drain_prompt) return "按翻页键确认排水";
+  if (in.draining) return "正在排水";
+  if (in.co2_high) return "吹够啦，歇一下";                 // F12：CO₂ 超过 1500 ppm
+  if (in.greeting && in.greeting[0]) return in.greeting;
+  if (in.note && in.note[0]) return in.note;
+  if (in.care && in.care[0]) return in.care;
+  return moodText(in.mood);
+}
+
+bool formatDate(char* out, unsigned cap, int month, int day, int wday) {
+  static const char* W[7] = {"日", "一", "二", "三", "四", "五", "六"};
+  if (month < 1 || month > 12 || day < 1 || day > 31 || wday < 0 || wday > 6) return false;
+  return snprintf(out, cap, "%d月%d日 周%s", month, day, W[wday]) < (int)cap;
 }

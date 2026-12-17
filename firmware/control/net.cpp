@@ -18,7 +18,7 @@
 namespace net {
 
 static bool enabled_ = false;
-static char tRecipe[48], tCmd[48], tOutdoor[48], tBirdState[48];
+static char tRecipe[48], tCmd[48], tOutdoor[48], tBirdState[48], tSchedule[48], tNote[48];
 __attribute__((unused)) static char tState[48];   // 没有 secrets.h 时用不到
 
 #if AIPLANT_HAS_SECRETS
@@ -34,12 +34,14 @@ bool begin() {
   msg::topic(tOutdoor, sizeof tOutdoor, AIPLANT_DEVICE_ID, "outdoor");
   msg::topic(tState, sizeof tState, AIPLANT_DEVICE_ID, "state");
   msg::topic(tBirdState, sizeof tBirdState, AIPLANT_BIRD_ID, "state");
+  msg::topic(tSchedule, sizeof tSchedule, AIPLANT_DEVICE_ID, "schedule");
+  msg::topic(tNote, sizeof tNote, AIPLANT_DEVICE_ID, "note");
   aiplink::Config c;
   c.ssid = AIPLANT_WIFI_SSID; c.pass = AIPLANT_WIFI_PASS;
   c.host = AIPLANT_MQTT_HOST; c.port = AIPLANT_MQTT_PORT;
   c.client_id = AIPLANT_DEVICE_ID;
   c.state_topic = tState;
-  c.subs[0] = tRecipe; c.subs[1] = tCmd; c.subs[2] = tOutdoor; c.subs[3] = tBirdState; c.nsubs = 4;
+  c.subs[0] = tRecipe; c.subs[1] = tCmd; c.subs[2] = tOutdoor; c.subs[3] = tBirdState; c.subs[4] = tSchedule; c.subs[5] = tNote; c.nsubs = 6;
   c.tz = AIPLANT_TZ; c.ntp = AIPLANT_NTP_SERVER;
   enabled_ = aiplink::begin(c);
 #ifdef AIPLANT_OTA_PASS
@@ -55,6 +57,7 @@ bool enabled() { return enabled_; }
 bool wifiOk() { return enabled_ && aiplink::wifiOk(); }
 bool mqttOk() { return enabled_ && aiplink::mqttOk(); }
 bool localMinute(uint16_t& m) { return enabled_ && aiplink::localMinute(m); }
+bool localDate(int& mo, int& d, int& w) { return enabled_ && aiplink::localDate(mo, d, w); }
 
 bool send(const char* suffix, const char* payload, size_t n, bool retain) {
   if (!enabled_) return false;
@@ -83,6 +86,8 @@ bool receive(InMsg& m) {
   else if (!strcmp(raw.topic, tCmd)) m.kind = Kind::CMD;
   else if (!strcmp(raw.topic, tOutdoor)) m.kind = Kind::OUTDOOR;
   else if (!strcmp(raw.topic, tBirdState)) m.kind = Kind::BIRD_STATE;
+  else if (!strcmp(raw.topic, tSchedule)) m.kind = Kind::SCHEDULE;
+  else if (!strcmp(raw.topic, tNote)) m.kind = Kind::NOTE;
   else return false;
   size_t n = raw.len < sizeof m.payload - 1 ? raw.len : sizeof m.payload - 1;
   memcpy(m.payload, raw.payload, n); m.payload[n] = 0; m.len = (uint16_t)n;

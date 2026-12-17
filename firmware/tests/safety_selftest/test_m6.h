@@ -37,5 +37,5 @@ static void testCare() {
   ci.room_c = 20; ci.room_rh = 30;
   check("关怀：空气 < 35% 提醒（F25）", strstr(careMessage(ci), "干") != nullptr);
   ci.room_rh = 50; ci.days_untouched = 3;
-  check("关怀：3 天没摸", strstr(careMessage(ci), "摸") != nullptr);
+  check("关怀：3 天没摸 → 好久没见你了（设计稿的话）", strstr(careMessage(ci), "好久没见") != nullptr);
 }

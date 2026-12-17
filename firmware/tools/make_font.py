@@ -4,7 +4,10 @@
 用到的字不到两百个，挑出来只要几 KB（课程第 35 课）。
 
 用法（在 firmware 文件夹里）：
-    .venv\\Scripts\\python tools\\make_font.py 字体文件.bdf
+    .venv\\Scripts\\python tools\\make_font.py 字体文件.bdf --gb2312
+
+加 --gb2312：再放进 GB2312 的全部常用字（约 7000 个，约 230 KB），电脑发来的任何常用字都能显示。
+不加：只放源代码里用到的字（几 KB）。
 
 字体文件：待人定（下载前要问人）。要求：BDF 格式、12 像素左右、开源许可允许嵌入固件（比如 OFL）。
 会扫描下面 SOURCES 里所有 "..." 字符串，把里面的字（加上全部 ASCII）放进去。
@@ -18,8 +21,22 @@ SOURCES = ["lib/aiplant_core/src/mood.cpp", "lib/aiplant_core/src/safety.cpp", "
 OUT = ROOT / "control" / "font_data.h"
 
 
-def wanted_chars() -> set[int]:
+def gb2312_chars() -> set[int]:
+    """GB2312 里的全部字符（6763 个汉字 + 标点符号等）。电脑发来的日程、提醒可能用到任何常用字。"""
+    out = set()
+    for hi in range(0xA1, 0xF8):
+        for lo in range(0xA1, 0xFF):
+            try:
+                out.add(ord(bytes([hi, lo]).decode("gb2312")))
+            except UnicodeDecodeError:
+                pass
+    return out
+
+
+def wanted_chars(with_gb2312: bool) -> set[int]:
     chars = set(range(0x20, 0x7F))
+    if with_gb2312:
+        chars |= gb2312_chars()
     for f in SOURCES:
         text = (ROOT / f).read_text(encoding="utf-8")
         for s in re.findall(r'"((?:[^"\\]|\\.)*)"', text):
@@ -64,7 +81,7 @@ def main():
     if len(sys.argv) < 2:
         sys.exit(__doc__)
     glyphs, ascent, descent = parse_bdf(Path(sys.argv[1]))
-    want = sorted(wanted_chars())
+    want = sorted(wanted_chars("--gb2312" in sys.argv))
     if ascent is None:
         sys.exit("字体文件里没有 FONT_ASCENT")
     H = ascent + descent                              # 一行的高度 = 基线以上 + 基线以下（g、y 的尾巴）
@@ -97,12 +114,14 @@ def main():
         out_glyphs.append((cp, cell_w, off))
     lines = [
         "// 由 tools/make_font.py 自动生成，不要手改。",
-        f"// 字体：{Path(sys.argv[1]).name}；{len(out_glyphs)} 个字；缺 {len(missing)} 个：{''.join(missing)}",
+        f"// 字体：{Path(sys.argv[1]).name}；{len(out_glyphs)} 个字；缺 {len(missing)} 个"
+        + (f"：{''.join(missing)}" if len(missing) <= 200 else "（太多不列出）"),
         "#pragma once",
         "#include <stdint.h>",
         "namespace font {",
         f"constexpr int H = {H};",
         "struct Glyph { uint32_t cp; uint8_t w; uint32_t off; };",
+        "// 放在闪存里，不占内存（const 数组在 ESP32 上默认就在闪存）",
         f"constexpr int COUNT = {len(out_glyphs)};",
         "static const Glyph glyphs[] = {",
         *[f"  {{0x{cp:04X}, {w}, {off}}}," for cp, w, off in out_glyphs],

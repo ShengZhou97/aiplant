@@ -42,8 +42,23 @@ const char* moodText(Mood m);   // 表情旁边那句话
 // ---------- 关怀提醒（F25）----------
 struct CareInputs {
   bool room_ok = false; float room_c = 0, room_rh = 0;   // 你那边（箱外传感器）
-  bool outdoor_ok = false; float pm25 = 0;              // 电脑发来的室外 PM2.5
+  bool pm_ok = false; float pm25 = 0;                   // 电脑发来的室外 PM2.5
+  bool out_t_ok = false; float out_c = 0;               // 电脑发来的室外温度
+  int minute = -1;                                      // 当地时间（一天第几分钟）；-1 = 不知道
   uint32_t days_untouched = 0;
 };
 // 返回一句提醒（UTF-8），没有就返回空字符串。多条同时满足时只说最要紧的一条
 const char* careMessage(const CareInputs& in);
+
+// 主页那一句话说什么（F8、F12、F25）。按要紧程度排：排水提示 > 正在排水 > 吹气太多 > 开关灯问候 > 电脑说的话 > 关怀 > 表情的话
+struct HeadlineInputs {
+  bool drain_prompt = false, draining = false, co2_high = false;
+  const char* greeting = "";   // 开关灯 1 分钟内
+  const char* note = "";       // 电脑发来的、还没过期的
+  const char* care = "";
+  Mood mood = Mood::HAPPY;
+};
+const char* chooseHeadline(const HeadlineInputs& in);
+
+// “12月17日 周四”。month 1–12，day 1–31，wday 0 = 周日。不合理就返回 false
+bool formatDate(char* out, unsigned cap, int month, int day, int wday);

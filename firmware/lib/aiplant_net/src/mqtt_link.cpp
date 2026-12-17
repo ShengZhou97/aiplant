@@ -37,6 +37,15 @@ bool localMinute(uint16_t& minute) {
   return true;
 }
 
+bool localDate(int& month, int& day, int& wday) {
+  time_t t = time(nullptr);
+  if (t < 1700000000) return false;
+  struct tm lt;
+  localtime_r(&t, &lt);
+  month = lt.tm_mon + 1; day = lt.tm_mday; wday = lt.tm_wday;
+  return true;
+}
+
 // ---------- 网络任务里用的 ----------
 static uint8_t txbuf[MAX_TOPIC + MAX_PAYLOAD + 16];
 static uint8_t rxbuf[MAX_TOPIC + MAX_PAYLOAD + 16];

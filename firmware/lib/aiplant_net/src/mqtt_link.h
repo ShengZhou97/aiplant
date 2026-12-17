@@ -33,5 +33,6 @@ bool receive(Msg& m);          // 取一条收到的消息
 bool wifiOk();
 bool mqttOk();
 bool localMinute(uint16_t& minute);   // NTP 对时成功后，当地时间是一天中第几分钟
+bool localDate(int& month, int& day, int& wday);   // 当地日期：月 1–12、日、星期（0 = 周日）
 
 }  // namespace aiplink

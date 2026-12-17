@@ -97,9 +97,30 @@ const char* cmdName(Cmd c) {
 bool parseOutdoor(const char* s, size_t n, Outdoor& o) {
   if (!versionOk(s, n)) return false;
   Outdoor t;
-  bool a = json::getNumber(s, n, "pm25", t.pm25), b = json::getNumber(s, n, "t_c", t.t_c);
-  if (!a && !b) return false;
+  t.pm_ok = json::getNumber(s, n, "pm25", t.pm25) && t.pm25 >= 0;
+  t.t_ok = json::getNumber(s, n, "t_c", t.t_c) && t.t_c > -60 && t.t_c < 60;
+  if (!t.pm_ok && !t.t_ok) return false;
   t.ok = true; o = t; return true;
+}
+
+bool parseSchedule(const char* s, size_t n, Schedule& out) {
+  if (!versionOk(s, n)) return false;
+  Schedule t;
+  const char* keys[4] = {"s1", "s2", "s3", "s4"};
+  for (int i = 0; i < 4; i++)
+    if (json::getString(s, n, keys[i], t.item[t.n], sizeof t.item[0]) && t.item[t.n][0]) t.n++;
+  out = t;   // 空日程也接受（表示“今天没有”）
+  return true;
+}
+
+bool parseNote(const char* s, size_t n, Note& out) {
+  if (!versionOk(s, n)) return false;
+  Note t;
+  if (!json::getString(s, n, "text", t.text, sizeof t.text)) return false;
+  float ttl;
+  if (json::getNumber(s, n, "ttl_s", ttl)) { if (ttl < 0 || ttl > 86400) return false; t.ttl_s = (uint32_t)ttl; }
+  json::getBool(s, n, "celebrate", t.celebrate);
+  out = t; return true;
 }
 
 }  // namespace msg

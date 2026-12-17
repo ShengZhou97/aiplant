@@ -54,6 +54,9 @@ static OtaGuard otaGuard;   // M8：升级后的试用期
 static uint32_t lastTouchMs = 0;            // 最后一次被摸（关怀：好几天没摸）
 static const char* greeting = "";           // 开灯 / 关灯时说的话（F8），显示 1 分钟
 static uint32_t greetingUntil = 0;
+static msg::Schedule schedule;              // 电脑发来的日程（F23）
+static msg::Note note;                      // 电脑发来的一句话（TVOC、里程碑、花）
+static uint32_t noteUntil = 0;
 
 RTC_NOINIT_ATTR static uint32_t rtcMagic;
 RTC_NOINIT_ATTR static uint16_t rtcMinute;
@@ -267,6 +270,10 @@ static void comm(uint32_t now, uint32_t ev, uint16_t minute) {
       }
       case net::Kind::CMD: handleCommand(msg::parseCommand(m.payload, m.len), now); break;
       case net::Kind::OUTDOOR: msg::parseOutdoor(m.payload, m.len, outdoor); break;
+      case net::Kind::SCHEDULE: msg::parseSchedule(m.payload, m.len, schedule); break;
+      case net::Kind::NOTE:
+        if (msg::parseNote(m.payload, m.len, note)) noteUntil = now + note.ttl_s * 1000UL;
+        break;
       case net::Kind::BIRD_STATE: birdOnline = strcmp(m.payload, "online") == 0; break;
     }
   }
@@ -327,15 +334,28 @@ static void screen(uint32_t now, uint32_t ev, uint16_t minute) {
   mi.now_ms = now; mi.faults = faults; mi.light_on = ctrl.lightOn(); mi.touched = r.touched;
   mi.co2_ok = r.co2_ok; mi.co2_ppm = r.co2_ppm; mi.water_low = r.water_low;
   mi.air_ok = r.air_in_ok; mi.air_c = r.air_in_c; mi.air_target = ctrl.airTarget();
+  bool noteOn = note.text[0] && (int32_t)(noteUntil - now) > 0;
+  mi.milestone = noteOn && note.celebrate;            // 里程碑：表情庆祝
   Mood m = moodEngine.update(mi);
   if (moodEngine.blowDetected()) sendEvent("blow");   // F13：吹气了，电脑画 CO₂ 曲线时标出来
   CareInputs ci;
   ci.room_ok = r.air_out_ok; ci.room_c = r.air_out_c; ci.room_rh = r.rh_out;
-  ci.outdoor_ok = outdoor.ok; ci.pm25 = outdoor.pm25;
+  ci.pm_ok = outdoor.pm_ok; ci.pm25 = outdoor.pm25; ci.out_t_ok = outdoor.t_ok; ci.out_c = outdoor.t_c;
+  ci.minute = plantClock.mode() == 2 ? minute : -1;
   ci.days_untouched = (now - lastTouchMs) / 86400000UL;
+  HeadlineInputs hi;
+  hi.drain_prompt = !r.dir_refill && !ctrl.isDraining(); hi.draining = ctrl.isDraining();
+  hi.co2_high = (faults & W_CO2_HIGH) != 0;
+  hi.greeting = (int32_t)(greetingUntil - now) > 0 ? greeting : "";
+  hi.note = noteOn ? note.text : "";
+  hi.care = careMessage(ci); hi.mood = m;
+  static char date[32];
+  int mo, d, wd;
+  if (!(net::localDate(mo, d, wd) && formatDate(date, sizeof date, mo, d, wd))) date[0] = 0;
   ui::State s;
   s.minute = minute; s.clock_mode = plantClock.mode(); s.mood = m;
-  s.care = (int32_t)(greetingUntil - now) > 0 ? greeting : careMessage(ci);
+  s.headline = chooseHeadline(hi); s.headline_warn = hi.drain_prompt || hi.co2_high;
+  s.date = date; s.schedule = &schedule;
   s.r = &r; s.faults = faults; s.latched = safety.latched();
   s.drain_prompt = !r.dir_refill && !ctrl.isDraining(); s.draining = ctrl.isDraining(); s.muted = muted;
   s.net_enabled = net::enabled(); s.wifi = net::wifiOk(); s.mqtt = net::mqttOk(); s.bird = birdOnline;

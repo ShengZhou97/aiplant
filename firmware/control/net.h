@@ -10,7 +10,7 @@
 
 namespace net {
 
-enum class Kind : uint8_t { RECIPE, CMD, OUTDOOR, BIRD_STATE };
+enum class Kind : uint8_t { RECIPE, CMD, OUTDOOR, BIRD_STATE, SCHEDULE, NOTE };
 struct InMsg { Kind kind; uint16_t len; char payload[512]; };
 
 // 启动网络任务。没有 secrets.h 就什么都不做，返回 false
@@ -27,6 +27,7 @@ bool wifiOk();
 bool mqttOk();
 // 联网对时拿到的“当地时间是一天中第几分钟”。还没对上返回 false
 bool localMinute(uint16_t& minute);
+bool localDate(int& month, int& day, int& wday);
 
 const char* deviceId();
 

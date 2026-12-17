@@ -13,7 +13,7 @@ static const uint16_t BG = rgb(16, 24, 20), FG = rgb(235, 240, 230), DIM = rgb(1
                       LEAF = rgb(120, 200, 110), WARN = rgb(240, 170, 60), BAD = rgb(230, 80, 70), INK = rgb(20, 40, 25);
 
 static int page = 0;
-constexpr int PAGES = 3;
+constexpr int PAGES = 4;   // 主页、日程、读数、故障
 void nextPage() { page = (page + 1) % PAGES; }
 
 // ---------- 文字：UTF-8 → 码位 → 点阵 ----------
@@ -103,11 +103,39 @@ static void text2x(int x, int y, const char* s, uint16_t fg, uint16_t bg) {
 }
 
 // 主页那句话：放得下就放大 2 倍、居中；放不下就用原大小（课程第 35 课）
+// 从 s 开始，宽度不超过 maxw 的那一段在哪里结束（不切开一个字）
+static const char* fitEnd(const char* s, int maxw) {
+  int w = 0;
+  const char* p = s;
+  while (*p) {
+    const char* q = p;
+    uint32_t cp = nextCp(q);
+    const font::Glyph* g = findGlyph(cp);
+    int cw = g ? g->w : (cp == ' ' ? 4 : (cp < 0x80 ? 8 : font::H));
+    if (w + cw > maxw) break;
+    w += cw; p = q;
+  }
+  return p;
+}
+
+// 画 s 的前 n 个字节（一行）
+static void textN(int x, int y, const char* s, const char* end, uint16_t fg) {
+  char buf[96];
+  size_t n = (size_t)(end - s) < sizeof buf - 1 ? (size_t)(end - s) : sizeof buf - 1;
+  memcpy(buf, s, n); buf[n] = 0;
+  text(x, y, buf, fg, BG);
+}
+
+// 主页那句话：放得下就放大 2 倍、居中；放不下就用原大小，最多两行（课程第 35 课）
 static void headline(int y, const char* s, uint16_t fg) {
   disp::fillRect(0, y, disp::W, 2 * font::H + 2, BG);
   int w = textWidth(s);
-  if (font::COUNT > 0 && 2 * w <= disp::W - 8) text2x((disp::W - 2 * w) / 2, y, s, fg, BG);
-  else text((disp::W - w) / 2 > 4 ? (disp::W - w) / 2 : 4, y + font::H / 2, s, fg, BG);
+  if (font::COUNT > 0 && 2 * w <= disp::W - 8) { text2x((disp::W - 2 * w) / 2, y, s, fg, BG); return; }
+  const char* e1 = fitEnd(s, disp::W - 16);
+  if (!*e1) { text((disp::W - w) / 2, y + font::H / 2, s, fg, BG); return; }
+  textN(8, y, s, e1, fg);
+  const char* e2 = fitEnd(e1, disp::W - 16);
+  textN(8, y + font::H + 2, e1, e2, fg);
 }
 
 // ---------- 表情（F24）----------
@@ -160,13 +188,16 @@ static void pageMain(const State& s) {
   if (changed(1, hashStr(s.clock_mode, t))) {
     int x = 40;
     for (const char* p = t; *p; p++) { segDigit(x, 12, *p == ':' ? 12 : 28, 46, 6, *p, s.clock_mode == 2 ? FG : DIM, BG); x += (*p == ':' ? 16 : 34); }
+  }
+  // 时间下面那一行：对上时 = 日期和星期（F23）；没对上 = 告诉你时间不可靠
+  const char* sub = s.clock_mode == 0 ? "时间未知" : s.clock_mode == 1 ? "估计时间" : s.date;
+  if (changed(0, hashStr(11, sub))) {
     disp::fillRect(0, 60, disp::W, font::H, BG);
-    text(84, 60, s.clock_mode == 0 ? "时间未知" : s.clock_mode == 1 ? "估计时间" : "", DIM, BG);
+    text((disp::W - textWidth(sub)) / 2, 60, sub, DIM, BG);
   }
   if (changed(2, (uint32_t)s.mood + 1)) face(s.mood);
-  // 一句话：提示优先，其次关怀，其次表情
-  const char* line = s.drain_prompt ? "按翻页键确认排水" : s.draining ? "正在排水" : (s.care[0] ? s.care : moodText(s.mood));
-  if (changed(3, hashStr(7, line))) headline(210, line, s.drain_prompt ? WARN : FG);
+  // 一句话：main 里按要紧程度选好了（chooseHeadline）
+  if (changed(3, hashStr(7 + s.headline_warn, s.headline))) headline(210, s.headline, s.headline_warn ? WARN : FG);
   // 你和植物的温湿度（F23）
   char a[16], b[16], w[16], room[16], rr[16];
   fmt1(a, sizeof a, r.air_in_ok, r.air_in_c, ""); fmt1(b, sizeof b, r.air_in_ok, r.rh_in, "%");
@@ -217,6 +248,25 @@ static void pageFaults(const State& s) {
   }
 }
 
+// 日程页（F23）：电脑发来的，最多 4 条
+static void pageSchedule(const State& s) {
+  uint32_t h = 13;
+  if (s.schedule) for (int i = 0; i < s.schedule->n; i++) h = hashStr(h, s.schedule->item[i]);
+  h = hashStr(h, s.date);
+  if (!changed(0, h)) return;
+  disp::fillRect(0, 0, disp::W, disp::H, BG);
+  text(10, 10, "今天的日程", FG, BG);
+  text(10 + textWidth("今天的日程") + 8, 10, s.date, DIM, BG);
+  if (!s.schedule || s.schedule->n == 0) { text(10, 50, s.mqtt ? "今天没有安排" : "电脑没连上，看不到日程", DIM, BG); return; }
+  for (int i = 0; i < s.schedule->n; i++) {
+    const char* p = s.schedule->item[i];
+    int y = 50 + i * 2 * (font::H + 6);
+    const char* e = fitEnd(p, disp::W - 20);
+    textN(10, y, p, e, FG);
+    if (*e) textN(18, y + font::H + 2, e, fitEnd(e, disp::W - 28), FG);   // 太长就折到第二行
+  }
+}
+
 void update(const State& s, uint32_t now) {
   static uint32_t last = 0;
   static int lastPage = -1;
@@ -224,7 +274,8 @@ void update(const State& s, uint32_t now) {
   last = now;
   if (page != lastPage) { disp::fillRect(0, 0, disp::W, disp::H, BG); for (auto& h : lastHash) h = 0xFFFFFFFF; lastPage = page; }
   if (page == 0) pageMain(s);
-  else if (page == 1) pageDetail(s);
+  else if (page == 1) pageSchedule(s);
+  else if (page == 2) pageDetail(s);
   else pageFaults(s);
 }
 

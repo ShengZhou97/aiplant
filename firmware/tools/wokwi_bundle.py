@@ -47,6 +47,7 @@ FILES = [
     "tests/safety_selftest/test_m6.h",
     "tests/safety_selftest/test_m7.h",
     "tests/safety_selftest/test_m8.h",
+    "tests/safety_selftest/test_gaps.h",
     "tests/safety_selftest/main.cpp",
 ]
 

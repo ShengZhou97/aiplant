@@ -98,9 +98,13 @@ inline bool getBool(const char* s, size_t n, const char* key, bool& out) {
 inline bool getString(const char* s, size_t n, const char* key, char* out, size_t cap) {
   const char* v; size_t vn;
   if (!find(s, n, key, v, vn) || vn < 2 || v[0] != '"') return false;
-  size_t o = 0;
-  for (size_t i = 1; i + 1 < vn && o + 1 < cap; i++) { if (v[i] == '\\') i++; out[o++] = v[i]; }
-  out[o] = 0; return true;
+  size_t o = 0, whole = 0;   // whole = 到哪里为止都是完整的字（一个汉字占 3 个字节，不能切一半）
+  for (size_t i = 1; i + 1 < vn && o + 1 < cap; i++) {
+    if (v[i] == '\\') i++;
+    out[o++] = v[i];
+    if (i + 2 >= vn || ((uint8_t)v[i + 1] & 0xC0) != 0x80) whole = o;   // 下一个字节不是“接着上一个字”的
+  }
+  out[whole] = 0; return true;
 }
 
 }  // namespace json

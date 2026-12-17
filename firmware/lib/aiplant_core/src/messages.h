@@ -36,7 +36,16 @@ struct Command { Cmd cmd = Cmd::NONE; int minute = -1; bool flag = false; };
 Command parseCommand(const char* json, size_t n);
 const char* cmdName(Cmd c);
 
-struct Outdoor { bool ok = false; float pm25 = 0, t_c = 0; };
+struct Outdoor { bool ok = false, pm_ok = false, t_ok = false; float pm25 = 0, t_c = 0; };
 bool parseOutdoor(const char* json, size_t n, Outdoor& out);
+
+// 日程（F23）：电脑发 {"v":1,"s1":"14:00 授粉","s2":"…"}，最多 4 条，保留消息。文字直接用 UTF-8，不用 \u 转义
+struct Schedule { uint8_t n = 0; char item[4][48] = {}; };
+bool parseSchedule(const char* json, size_t n, Schedule& out);
+
+// 电脑说的一句话（F25、验收 C3）：TVOC 升高、里程碑、“今天有 2 朵花等你”。
+// {"v":1,"text":"…","ttl_s":3600,"celebrate":true}：显示 ttl_s 秒（默认 1 小时）；celebrate = 表情庆祝（里程碑）
+struct Note { char text[64] = {}; uint32_t ttl_s = 3600; bool celebrate = false; };
+bool parseNote(const char* json, size_t n, Note& out);
 
 }  // namespace msg
