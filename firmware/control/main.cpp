@@ -22,6 +22,8 @@
 #include "net.h"
 #include "store.h"
 #include "messages.h"
+#include "ui.h"
+#include "mood.h"
 
 #ifndef AIPLANT_SIM
 #define AIPLANT_SIM 0
@@ -45,6 +47,10 @@ static bool muted = false;
 static msg::Outdoor outdoor;          // 电脑发来的室外 PM2.5、温度（C5，给关怀提醒用）
 static bool birdOnline = false;       // 小鸟在不在线（C6）
 static uint32_t touchesToday = 0;
+static MoodEngine moodEngine;
+static uint32_t lastTouchMs = 0;            // 最后一次被摸（关怀：好几天没摸）
+static const char* greeting = "";           // 开灯 / 关灯时说的话（F8），显示 1 分钟
+static uint32_t greetingUntil = 0;
 
 RTC_NOINIT_ATTR static uint32_t rtcMagic;
 RTC_NOINIT_ATTR static uint16_t rtcMinute;
@@ -97,8 +103,9 @@ static void handleButtons(const Readings& r, uint32_t now) {
   if (r.btn_mute && !resetDone && now - muteDownAt >= 3000) {
     safety.reset(); resetDone = true; Serial.println("已复位（按住静音 3 秒）");
   }
-  if (r.btn_page && !lastPage && !r.dir_refill && !ctrl.isDraining()) {
-    if (ctrl.startDrain(r)) Serial.println("开始排水（已确认）");
+  if (r.btn_page && !lastPage) {
+    if (!r.dir_refill && !ctrl.isDraining()) { if (ctrl.startDrain(r)) Serial.println("开始排水（已确认）"); }
+    else ui::nextPage();   // 平时：翻页
   }
   lastMute = r.btn_mute; lastPage = r.btn_page;
   if (faults == 0) muted = false;
@@ -299,6 +306,32 @@ static void comm(uint32_t now, uint32_t ev, uint16_t minute) {
   store::tick(now);
 }
 
+// ======================= 屏幕（M6）=======================
+static void screen(uint32_t now, uint32_t ev, uint16_t minute) {
+  const Readings& r = sensors::get();
+  if (r.touched) lastTouchMs = now;
+  if (ev & Controller::EV_LIGHT_ON) { greeting = "早上好"; greetingUntil = now + 60000; }
+  if (ev & Controller::EV_LIGHT_OFF) { greeting = "我要睡了，你也别熬夜"; greetingUntil = now + 60000; }
+  MoodInputs mi;
+  mi.now_ms = now; mi.faults = faults; mi.light_on = ctrl.lightOn(); mi.touched = r.touched;
+  mi.co2_ok = r.co2_ok; mi.co2_ppm = r.co2_ppm; mi.water_low = r.water_low;
+  mi.air_ok = r.air_in_ok; mi.air_c = r.air_in_c; mi.air_target = ctrl.airTarget();
+  Mood m = moodEngine.update(mi);
+  if (moodEngine.blowDetected()) sendEvent("blow");   // F13：吹气了，电脑画 CO₂ 曲线时标出来
+  CareInputs ci;
+  ci.room_ok = r.air_out_ok; ci.room_c = r.air_out_c; ci.room_rh = r.rh_out;
+  ci.outdoor_ok = outdoor.ok; ci.pm25 = outdoor.pm25;
+  ci.days_untouched = (now - lastTouchMs) / 86400000UL;
+  ui::State s;
+  s.minute = minute; s.clock_mode = plantClock.mode(); s.mood = m;
+  s.care = (int32_t)(greetingUntil - now) > 0 ? greeting : careMessage(ci);
+  s.r = &r; s.faults = faults; s.latched = safety.latched();
+  s.drain_prompt = !r.dir_refill && !ctrl.isDraining(); s.draining = ctrl.isDraining(); s.muted = muted;
+  s.net_enabled = net::enabled(); s.wifi = net::wifiOk(); s.mqtt = net::mqttOk(); s.bird = birdOnline;
+  s.air_target = ctrl.airTarget(); s.rh_limit = ctrl.rhLimit();
+  ui::update(s, now);
+}
+
 // ======================= setup / loop =======================
 void setup() {
   hw::allOff();                  // S10：第一件事，所有负载关
@@ -318,6 +351,7 @@ void setup() {
   if (store::loadRecipe(ctrl.recipe)) Serial.printf("用闪存里的配方（版本 %u）\n", (unsigned)ctrl.recipe.version);
   else Serial.println("用出厂默认配方");
   net::begin();
+  ui::begin();
 
   uint32_t now = millis();
   esp_reset_reason_t why = esp_reset_reason();
@@ -357,6 +391,7 @@ void loop() {
     updateState();
     logEvents(ev);
     comm(now, ev, minute);
+    screen(now, ev, minute);
     rtcMagic = RTC_MAGIC; rtcMinute = minute; rtcMode = plantClock.mode();
   }
 

@@ -1,0 +1,189 @@
+#include "ui.h"
+#include <Arduino.h>
+#include <math.h>
+#include "display.h"
+#include "font_data.h"
+#include "safety.h"
+
+namespace ui {
+
+using disp::rgb;
+static const uint16_t BG = rgb(16, 24, 20), FG = rgb(235, 240, 230), DIM = rgb(130, 150, 135),
+                      LEAF = rgb(120, 200, 110), WARN = rgb(240, 170, 60), BAD = rgb(230, 80, 70), INK = rgb(20, 40, 25);
+
+static int page = 0;
+constexpr int PAGES = 3;
+void nextPage() { page = (page + 1) % PAGES; }
+
+// ---------- 文字：UTF-8 → 码位 → 点阵 ----------
+static const font::Glyph* findGlyph(uint32_t cp) {
+  int lo = 0, hi = font::COUNT - 1;            // 码位排好序了，二分查找（课程第 35 课）
+  while (lo <= hi) {
+    int mid = (lo + hi) / 2;
+    if (font::glyphs[mid].cp == cp) return &font::glyphs[mid];
+    if (font::glyphs[mid].cp < cp) lo = mid + 1; else hi = mid - 1;
+  }
+  return nullptr;
+}
+static uint32_t nextCp(const char*& p) {
+  uint8_t c = *p++;
+  if (c < 0x80) return c;
+  int n = c >= 0xF0 ? 3 : c >= 0xE0 ? 2 : 1;
+  uint32_t cp = c & (0x3F >> n);
+  while (n-- && *p) cp = (cp << 6) | (*p++ & 0x3F);
+  return cp;
+}
+
+// 数码管数字（不需要字体）：7 段，用矩形画
+static void segDigit(int x, int y, int w, int h, int t, char ch, uint16_t fg, uint16_t bg) {
+  static const uint8_t SEG[10] = {0x3F, 0x06, 0x5B, 0x4F, 0x66, 0x6D, 0x7D, 0x07, 0x7F, 0x6F};   // gfedcba
+  disp::fillRect(x, y, w, h, bg);
+  if (ch == ':') { disp::fillRect(x + w / 2 - t / 2, y + h / 3, t, t, fg); disp::fillRect(x + w / 2 - t / 2, y + 2 * h / 3 - t, t, t, fg); return; }
+  if (ch == '.') { disp::fillRect(x + w / 2 - t / 2, y + h - t, t, t, fg); return; }
+  if (ch == '-') { disp::fillRect(x, y + h / 2 - t / 2, w, t, fg); return; }
+  if (ch < '0' || ch > '9') return;
+  uint8_t s = SEG[ch - '0'];
+  int hh = h / 2;
+  if (s & 0x01) disp::fillRect(x, y, w, t, fg);                     // a
+  if (s & 0x02) disp::fillRect(x + w - t, y, t, hh, fg);            // b
+  if (s & 0x04) disp::fillRect(x + w - t, y + hh, t, h - hh, fg);   // c
+  if (s & 0x08) disp::fillRect(x, y + h - t, w, t, fg);             // d
+  if (s & 0x10) disp::fillRect(x, y + hh, t, h - hh, fg);           // e
+  if (s & 0x20) disp::fillRect(x, y, t, hh, fg);                    // f
+  if (s & 0x40) disp::fillRect(x, y + hh - t / 2, w, t, fg);        // g
+}
+
+// 画一行字，返回画到的 x。字体里没有的字：数字用小数码管，其他画个小方框
+static int text(int x, int y, const char* s, uint16_t fg, uint16_t bg) {
+  const char* p = s;
+  while (*p) {
+    uint32_t cp = nextCp(p);
+    const font::Glyph* g = findGlyph(cp);
+    if (g) { disp::drawBitmap(x, y, g->w, font::H, font::bits + g->off, fg, bg); x += g->w; }
+    else if ((cp >= '0' && cp <= '9') || cp == '.' || cp == ':' || cp == '-') { segDigit(x + 1, y + 1, 6, font::H - 2, 2, (char)cp, fg, bg); x += 8; }
+    else if (cp == ' ') x += 4;
+    else { disp::fillRect(x + 1, y + 2, font::H - 2, font::H - 4, DIM); x += font::H; }
+    if (x > disp::W - 8) break;
+  }
+  return x;
+}
+
+// ---------- 表情（F24）----------
+static void face(Mood m) {
+  const int cx = 120, cy = 140, r = 62;
+  uint16_t skin = m == Mood::WORRIED ? WARN : m == Mood::THIRSTY ? rgb(200, 190, 90) : LEAF;
+  disp::fillRect(cx - r - 4, cy - r - 4, 2 * r + 8, 2 * r + 8, BG);
+  disp::fillCircle(cx, cy, r, skin);
+  // 眼睛
+  if (m == Mood::SLEEP) { disp::fillRect(cx - 32, cy - 14, 20, 4, INK); disp::fillRect(cx + 12, cy - 14, 20, 4, INK); }
+  else if (m == Mood::ITCHY || m == Mood::CELEBRATE) {   // 眯眼：^ ^
+    for (int i = 0; i < 8; i++) { disp::fillRect(cx - 30 + i, cy - 12 - i, 3, 3, INK); disp::fillRect(cx - 16 + i, cy - 20 + i, 3, 3, INK);
+                                  disp::fillRect(cx + 14 + i, cy - 12 - i, 3, 3, INK); disp::fillRect(cx + 28 + i, cy - 20 + i, 3, 3, INK); }
+  } else { disp::fillCircle(cx - 22, cy - 14, 7, INK); disp::fillCircle(cx + 22, cy - 14, 7, INK); }
+  // 嘴：用一串小圆点画抛物线。笑 = 往下弯，难受 = 往上弯
+  float bend = 0;
+  switch (m) {
+    case Mood::HAPPY: case Mood::CELEBRATE: bend = 14; break;
+    case Mood::ITCHY: bend = 18; break;
+    case Mood::COLD: case Mood::HOT: case Mood::THIRSTY: bend = -10; break;
+    case Mood::WORRIED: bend = -6; break;
+    default: bend = 0;
+  }
+  if (m == Mood::THANKS) { disp::fillCircle(cx, cy + 26, 10, INK); disp::fillCircle(cx, cy + 26, 5, skin); }   // 嘟嘴吹气“O”
+  else if (m == Mood::SLEEP) disp::fillRect(cx - 10, cy + 24, 20, 4, INK);
+  else for (int i = -24; i <= 24; i += 2) {
+    float u = i / 24.0f;
+    disp::fillCircle(cx + i, cy + 22 + (int)(bend * (1 - u * u)) - (bend < 0 ? (int)bend : 0), 2, INK);
+  }
+  if (m == Mood::COLD) { disp::fillRect(cx - r - 2, cy - 4, 6, 8, rgb(120, 180, 255)); disp::fillRect(cx + r - 4, cy - 4, 6, 8, rgb(120, 180, 255)); }
+}
+
+// ---------- 重画控制：每块区域记一个“指纹”，变了才重画 ----------
+static uint32_t hashStr(uint32_t h, const char* s) { while (*s) h = h * 31 + (uint8_t)*s++; return h; }
+static uint32_t lastHash[8];
+static bool changed(int region, uint32_t h) { if (lastHash[region] == h) return false; lastHash[region] = h; return true; }
+
+void begin() {
+  disp::begin();
+  disp::fillRect(0, 0, disp::W, disp::H, BG);
+  for (auto& h : lastHash) h = 0xFFFFFFFF;
+}
+
+static void fmt1(char* b, size_t n, bool ok, float v, const char* unit) { if (ok) snprintf(b, n, "%.1f%s", v, unit); else snprintf(b, n, "--%s", unit); }
+
+static void pageMain(const State& s) {
+  const Readings& r = *s.r;
+  // 时间（F23）：大号数码管
+  char t[8]; snprintf(t, sizeof t, "%02d:%02d", s.minute / 60, s.minute % 60);
+  if (changed(1, hashStr(s.clock_mode, t))) {
+    int x = 40;
+    for (const char* p = t; *p; p++) { segDigit(x, 12, *p == ':' ? 12 : 28, 46, 6, *p, s.clock_mode == 2 ? FG : DIM, BG); x += (*p == ':' ? 16 : 34); }
+    disp::fillRect(0, 62, disp::W, font::H + 2, BG);
+    text(70, 62, s.clock_mode == 0 ? "时间未知" : s.clock_mode == 1 ? "估计时间" : "", DIM, BG);
+  }
+  if (changed(2, (uint32_t)s.mood + 1)) face(s.mood);
+  // 一句话：提示优先，其次关怀，其次表情
+  const char* line = s.drain_prompt ? "排水档：按翻页键确认排水" : s.draining ? "正在排水" : (s.care[0] ? s.care : moodText(s.mood));
+  if (changed(3, hashStr(7, line))) { disp::fillRect(0, 214, disp::W, font::H + 4, BG); text(12, 216, line, s.drain_prompt ? WARN : FG, BG); }
+  // 你和植物的温湿度（F23）
+  char a[16], b[16], w[16], room[16], rr[16];
+  fmt1(a, sizeof a, r.air_in_ok, r.air_in_c, ""); fmt1(b, sizeof b, r.air_in_ok, r.rh_in, "%");
+  fmt1(w, sizeof w, r.water_ok, r.water_c, ""); fmt1(room, sizeof room, r.air_out_ok, r.air_out_c, ""); fmt1(rr, sizeof rr, r.air_out_ok, r.rh_out, "%");
+  char l1[96], l2[64];
+  snprintf(l1, sizeof l1, "植物 %s° %s  水 %s°", a, b, w);
+  snprintf(l2, sizeof l2, "你那边 %s° %s", room, rr);
+  if (changed(4, hashStr(hashStr(1, l1), l2))) {
+    disp::fillRect(0, 248, disp::W, 2 * (font::H + 6), BG);
+    text(12, 250, l1, FG, BG); text(12, 250 + font::H + 6, l2, DIM, BG);
+  }
+  // 状态条：故障 / 网络
+  char st[48];
+  if (s.faults & 0xFFFF) snprintf(st, sizeof st, "%s%s", s.latched ? "故障：按住静音3秒复位" : "注意", s.muted ? " 已静音" : "");
+  else if (s.net_enabled && !s.mqtt) snprintf(st, sizeof st, "电脑离线");
+  else if (s.net_enabled && !s.bird) snprintf(st, sizeof st, "小鸟离线");
+  else st[0] = 0;
+  if (changed(5, hashStr(3, st))) { disp::fillRect(0, 296, disp::W, font::H + 6, BG); text(12, 298, st, (s.faults & 0xFFFF) ? BAD : DIM, BG); }
+}
+
+static void pageDetail(const State& s) {
+  const Readings& r = *s.r;
+  char l[8][48];
+  snprintf(l[0], 48, "目标 %.1f°  湿度上限 %.0f%%", s.air_target, s.rh_limit);
+  if (r.co2_ok) snprintf(l[1], 48, "CO2 %.0f ppm", r.co2_ppm); else snprintf(l[1], 48, "CO2 预热中");
+  // F26：TVOC 一律标“仅供参考”。指数由电脑算，这里只显示原始值有没有
+  snprintf(l[2], 48, "TVOC %s（仅供参考）", r.voc_ok ? "有读数" : "--");
+  snprintf(l[3], 48, "循环风扇 %d rpm  排气 %s", r.fan_circ_rpm, r.fan_exh_spinning ? "转" : "停");
+  snprintf(l[4], 48, "水位 %s  漏水 %s", r.water_low ? "低" : "正常", r.leak ? "有" : "无");
+  snprintf(l[5], 48, "方向开关 %s", r.dir_refill ? "补水" : "排水");
+  snprintf(l[6], 48, "触摸 %u", (unsigned)r.touch_raw);
+  snprintf(l[7], 48, "Wi-Fi %s  电脑 %s  小鸟 %s", s.wifi ? "通" : "断", s.mqtt ? "通" : "断", s.bird ? "在" : "不在");
+  uint32_t h = 9;
+  for (auto& x : l) h = hashStr(h, x);
+  if (!changed(6, h)) return;
+  for (int i = 0; i < 8; i++) { disp::fillRect(0, 20 + i * 30, disp::W, font::H + 4, BG); text(10, 22 + i * 30, l[i], FG, BG); }
+}
+
+static void pageFaults(const State& s) {
+  if (!changed(7, s.faults * 7 + s.latched)) return;
+  disp::fillRect(0, 0, disp::W, disp::H, BG);
+  text(10, 10, "故障和提示", FG, BG);
+  int y = 40;
+  if (!s.faults) text(10, y, "一切正常", LEAF, BG);
+  for (int b = 0; b < 32; b++) if (s.faults & (1u << b)) {
+    char l[64]; snprintf(l, sizeof l, "%s%s", SafetyLayer::name(1u << b), (s.latched & (1u << b)) ? "（要复位）" : "");
+    text(10, y, l, b < 16 ? BAD : WARN, BG); y += font::H + 10;
+  }
+}
+
+void update(const State& s, uint32_t now) {
+  static uint32_t last = 0;
+  static int lastPage = -1;
+  if (now - last < 500 || !s.r) return;
+  last = now;
+  if (page != lastPage) { disp::fillRect(0, 0, disp::W, disp::H, BG); for (auto& h : lastHash) h = 0xFFFFFFFF; lastPage = page; }
+  if (page == 0) pageMain(s);
+  else if (page == 1) pageDetail(s);
+  else pageFaults(s);
+}
+
+}  // namespace ui

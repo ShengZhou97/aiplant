@@ -32,14 +32,17 @@ FILES = [
     "lib/aiplant_core/src/mqtt_packet.h",
     "lib/aiplant_core/src/json_mini.h",
     "lib/aiplant_core/src/messages.h",
+    "lib/aiplant_core/src/mood.h",
     "lib/aiplant_core/src/safety.cpp",
     "lib/aiplant_core/src/plant_clock.cpp",
     "lib/aiplant_core/src/sensor_proto.cpp",
     "lib/aiplant_core/src/controller.cpp",
     "lib/aiplant_core/src/mqtt_packet.cpp",
     "lib/aiplant_core/src/messages.cpp",
+    "lib/aiplant_core/src/mood.cpp",
     "tests/safety_selftest/test_m3m4.h",
     "tests/safety_selftest/test_m5.h",
+    "tests/safety_selftest/test_m6.h",
     "tests/safety_selftest/main.cpp",
 ]
 
