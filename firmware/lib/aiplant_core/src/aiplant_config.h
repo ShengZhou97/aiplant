@@ -76,6 +76,31 @@ constexpr float P_FAN_W       = 1.0f;   // 出处：fan_circ / fan_exh 各 1W
 constexpr float P_AIR_PUMP_W  = 1.0f;   // 出处：air_pump
 constexpr float P_BASE_W      = 5.0f;   // 出处：logic_and_sensors 4W + display 1W（一直都在）
 
+// ---------- 传感器读取节奏（M3）----------
+constexpr uint32_t I2C_HZ            = 100000;  // 出处：PCF8574 只支持 100kHz（pcf8574.yaml），两条总线都用这个
+constexpr uint32_t SENSOR_PERIOD_MS  = 1000;    // 温湿度、水温、TVOC 每秒读一次（SGP41 手册要求 1 秒一次）
+constexpr uint32_t READING_MAX_AGE_MS = 3000;   // 临时：读数超过 3 秒没更新 → 当作读不到
+constexpr uint32_t CO2_PERIOD_MS     = 5000;    // 临时：CO₂ 响应 T90 < 120 秒（mh-z19c.yaml），5 秒读一次足够
+constexpr uint32_t CO2_WARMUP_MS     = 150000;  // 出处：说明书预热 2.5 分钟（mh-z19c.yaml warmup_manual），之前的读数不用
+constexpr uint32_t LEAK_PERIOD_MS    = 2000;    // 临时：每 2 秒给漏水模块通一次电读一下
+constexpr bool     LEAK_ACTIVE_LOW   = true;    // 待查：漏水时输出低还是高？LM393 一类模块常见是“湿 = 低”，到货用湿纸巾实测
+constexpr uint32_t FAN_EXH_STILL_MS  = 2000;    // 临时：排气扇转速线 2 秒没变化 = 没在转
+
+// ---------- 控制（M4）----------
+// PI 参数全是临时值：要等到货做“阶跃实验”（课程第 9 课）量出箱子的时间常数再整定
+constexpr float AIR_KP = 25.0f;        // 临时：差 1°C → PTC 多开 25%
+constexpr float AIR_TI_S = 600.0f;     // 临时：积分时间 10 分钟（箱内空气 + 植物热惯性的量级估计）
+constexpr float WATER_KP = 30.0f;      // 临时
+constexpr float WATER_TI_S = 1800.0f;  // 临时：3.6 L 水升温慢，积分要更慢
+constexpr int   FAN_CIRC_BASE_PCT = 30;      // 临时：循环风扇平时低速（F4 吹前门防雾）
+constexpr float COOL_START_C = 1.0f;         // 临时：比目标高 1°C 开始用排气扇降温
+constexpr float COOL_FULL_C = 3.0f;          // 临时：高 3°C 排气扇全开
+constexpr float RH_EXH_BAND = 5.0f;          // 临时：湿度超上限后，再高 5% 排气扇全开
+constexpr int   FAN_EXH_MIN_ON_PCT = 30;     // 临时：排气扇只要开，至少这么多
+constexpr uint32_t DRAIN_PRIME_MS = 5000;    // 临时：F16“抽前先正转几秒把管子灌满”，秒数待试
+constexpr uint32_t DRAIN_EXTRA_MS = 10000;   // 临时：F16“抽到低水位后再抽一会儿”，秒数待试
+constexpr uint32_t DRAIN_MAX_MS = 20UL * 60 * 1000;  // 临时：排水最长 20 分钟（3.6 L ÷ 225 mL/min ≈ 16 分钟）
+
 // ---------- 故障恢复 ----------
 // Q8 人定：传感器偶尔读失败可以自动恢复；连续读不到超过这么久就锁定，要人复位。
 // 按“时间”算，不按“次数”算：主循环每 100ms 跑一轮，数次数的话 10 次只有 1 秒（2026-12-17 改的 bug）。

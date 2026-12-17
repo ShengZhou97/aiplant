@@ -15,12 +15,25 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 FILES = [
+    # 先放所有“类型”（头文件），再放函数实现（.cpp）和测试：
+    # Arduino 会给 .ino 里的函数自动生成声明，插在第一个函数前面，
+    # 那时用到的类型必须已经定义，否则报“does not name a type”。
     "lib/aiplant_core/src/aiplant_config.h",
+    "lib/aiplant_core/src/readings.h",
     "lib/aiplant_core/src/safety.h",
-    "lib/aiplant_core/src/safety.cpp",
     "lib/aiplant_core/src/plant_clock.h",
-    "lib/aiplant_core/src/plant_clock.cpp",
     "lib/aiplant_core/src/talk_gate.h",
+    "lib/aiplant_core/src/sensor_proto.h",
+    "lib/aiplant_core/src/input_logic.h",
+    "lib/aiplant_core/src/pi_ctrl.h",
+    "lib/aiplant_core/src/recipe.h",
+    "lib/aiplant_core/src/controller.h",
+    "lib/aiplant_core/src/climate.h",
+    "lib/aiplant_core/src/safety.cpp",
+    "lib/aiplant_core/src/plant_clock.cpp",
+    "lib/aiplant_core/src/sensor_proto.cpp",
+    "lib/aiplant_core/src/controller.cpp",
+    "tests/safety_selftest/test_m3m4.h",
     "tests/safety_selftest/main.cpp",
 ]
 

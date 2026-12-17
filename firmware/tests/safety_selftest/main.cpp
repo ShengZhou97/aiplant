@@ -5,6 +5,7 @@
 // 以后改了安全层，先跑这个；全部 PASS 才能烧进真箱子。
 
 #include <Arduino.h>
+#include "test_m3m4.h"
 #include "safety.h"
 #include "plant_clock.h"
 #include "talk_gate.h"
@@ -191,6 +192,11 @@ void setup() {
   testSafety();
   testClock();
   testTalk();
+  testProto();
+  testInputs();
+  testClimate();
+  testRecipe();
+  testController();
   Serial.printf("\n结果：%d 项通过，%d 项失败 %s\n", passed, failed, failed ? "❌" : "✅ 全部通过");
 }
 
