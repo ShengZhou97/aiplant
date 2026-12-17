@@ -16,6 +16,8 @@
 #define AIPLANT_TZ          "UTC0"
 // 小鸟把照片 POST 到这里（C7）。电脑上的接收程序待写（PC 端）
 #define AIPLANT_PHOTO_URL   "http://192.168.1.100:8080/photo"
+// 小鸟把录音 POST 到这里；电脑在回复里带回一段 WAV（16000Hz、16 位、单声道）就播放；回 204 = 不说话
+#define AIPLANT_VOICE_URL   "http://192.168.1.100:8080/voice"
 // 无线升级密码（N6）。留空或删掉这一行 = 不开无线升级。PlatformIO 上传时用 --auth 填同一个
 #define AIPLANT_OTA_PASS    "换成你自己的长密码"
 #define AIPLANT_NTP_SERVER  "pool.ntp.org"    // 联网对时用；电脑也可以用 {"cmd":"time"} 发时间

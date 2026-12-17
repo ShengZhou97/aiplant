@@ -15,11 +15,14 @@ bool begin() {
   if (!psramFound()) { Serial.println("没有 PSRAM：拍不了最大分辨率（检查 platformio.ini 的 memory_type）"); return false; }
   camera_config_t c = {};
   c.pin_pwdn = campin::PWDN;   c.pin_reset = campin::RESET;  c.pin_xclk = campin::XCLK;
-  c.pin_sccb_sda = campin::SIOD; c.pin_sccb_scl = campin::SIOC;
+  // SCCB（摄像头的设置线）和音频芯片、扩展芯片是同一对线（GPIO 8、7）。main 里已经用 Wire 开了这条 I²C（0 号），
+  // 这里让摄像头直接借用 0 号（pin = -1 + sccb_i2c_port = 0），免得两套 I²C 抢同一对线。
+  // 和微雪例程 02 不同：例程是再开一套。到货如果摄像头初始化失败，先试改回 campin::SIOD / SIOC。
+  c.pin_sccb_sda = -1; c.pin_sccb_scl = -1; c.sccb_i2c_port = 0;
   c.pin_d0 = campin::D0; c.pin_d1 = campin::D1; c.pin_d2 = campin::D2; c.pin_d3 = campin::D3;
   c.pin_d4 = campin::D4; c.pin_d5 = campin::D5; c.pin_d6 = campin::D6; c.pin_d7 = campin::D7;
   c.pin_vsync = campin::VSYNC; c.pin_href = campin::HREF; c.pin_pclk = campin::PCLK;
-  c.xclk_freq_hz = 20000000;            // 临时：esp32-camera 常用 20MHz；微雪例程用多少待查
+  c.xclk_freq_hz = 20000000;            // 微雪例程 02_CameraWebServer：config.xclk_freq_hz = 20000000
   c.ledc_timer = LEDC_TIMER_0; c.ledc_channel = LEDC_CHANNEL_0;
   c.pixel_format = PIXFORMAT_JPEG;
   c.frame_size = FRAMESIZE_QSXGA;       // 2592×1944：OV5640 最大（Q9 人定：最大分辨率）

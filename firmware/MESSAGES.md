@@ -45,7 +45,9 @@
 |---|---|---|
 | `recipe` | **是**（控制板重连后马上拿到最新配方） | 只写要改的项，例：`{"v":1,"version":3,"air_day_c":23}`。可用的名字和合理范围见 [recipe.h](lib/aiplant_core/src/recipe.h)；有一项不合格，整份不改，回 `recipe_rejected` |
 | `cmd` | 否 | `{"v":1,"cmd":"名字", ...}`，见下表 |
-| `outdoor` | 是 | `{"v":1,"pm25":12,"t_c":8.5}`（C5，给关怀提醒用） |
+| `outdoor` | 是 | `{"v":1,"pm25":12,"t_c":8.5}`（C5，给关怀提醒用）。两项可以只发一项 |
+| `schedule` | **是**（重连后马上有） | 今天的日程，最多 4 条，每条最多 47 字节（约 15 个汉字）：`{"v":1,"s1":"14:00 授粉","s2":"换营养液"}`。今天没有就发 `{"v":1}`。显示在第 2 页（F23） |
+| `note` | 否 | 电脑说的一句话，显示在主页：`{"v":1,"text":"TVOC 升高了，开窗通通风","ttl_s":3600,"celebrate":false}`。`text` 最多 63 字节（约 21 个汉字）；`ttl_s` 显示多久（秒，0–86400，默认 3600）；`celebrate` 真 = 表情庆祝（里程碑：第一朵花、第一个果）。TVOC 升高、里程碑、“今天有 N 朵花等你”都用它（F25、C3） |
 
 **cmd 名字**
 
@@ -66,7 +68,14 @@
 | `aiplant/<小鸟>/state` | 小鸟（遗嘱） | `online` / `offline`，保留 |
 | `aiplant/<小鸟>/cmd` | 控制板 / 电脑 | `{"v":1,"cmd":"talk_start"}`、`talk_stop`、`photo` |
 | `aiplant/<控制板>/state`、`telemetry` | 控制板 | 小鸟也订阅这两个，判断“和控制板还连着吗”（S22）：收到 `offline`，或 25 秒没收到遥测，就马上停止录音 |
-| `aiplant/<小鸟>/event` | 小鸟 | `photo_saved`、`photo_no_camera`、`photo_shoot_failed`、`photo_upload_failed`、`talk_end`、`cmd_unknown` |
+| `aiplant/<小鸟>/event` | 小鸟 | `photo_saved`、`photo_no_camera`、`photo_shoot_failed`、`photo_upload_failed`、`cmd_unknown`；说话结束时是下面其中一个：`talk_replied`（电脑回了话，放完了）、`talk_no_reply`（电脑收到，不说话）、`talk_too_short`（不到 0.25 秒，没传）、`talk_upload_failed`、`talk_bad_reply`（回的不是要的 WAV）、`talk_no_audio`（声音芯片没起来）、`talk_dropped`（和控制板断了，录音清掉，S22） |
 
 **拍照**：控制板开灯时每个整点给小鸟发 `photo`（Q9），电脑也可以随时发。小鸟拍最大分辨率 JPEG，
 用 HTTP POST（`Content-Type: image/jpeg`）发到 `secrets.h` 里的 `AIPLANT_PHOTO_URL`（C7）。电脑那边的接收程序待写。
+
+**说话**（F41、F42）：按住时小鸟录音（最长 30 秒），松开后用 HTTP POST 把录音发到 `secrets.h` 里的 `AIPLANT_VOICE_URL`：
+
+- 请求：`Content-Type: audio/wav`，WAV 文件，**16000 Hz、16 位、单声道**。
+- 回复：想让小鸟说话，就回 200 和一段**同样格式**的 WAV（最长 30 秒，约 960 KB）；不想说话就回 204。
+  格式不对小鸟不放，报 `talk_bad_reply`。电脑等回复最多 20 秒。
+- 小鸟传完就把录音从内存里清掉（S23）；和控制板断了的录音不上传（S22）。

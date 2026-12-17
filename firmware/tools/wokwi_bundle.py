@@ -35,6 +35,7 @@ FILES = [
     "lib/aiplant_core/src/mood.h",
     "lib/aiplant_core/src/bird_logic.h",
     "lib/aiplant_core/src/ota_guard.h",
+    "lib/aiplant_core/src/wav.h",
     "lib/aiplant_core/src/safety.cpp",
     "lib/aiplant_core/src/plant_clock.cpp",
     "lib/aiplant_core/src/sensor_proto.cpp",
@@ -48,6 +49,7 @@ FILES = [
     "tests/safety_selftest/test_m7.h",
     "tests/safety_selftest/test_m8.h",
     "tests/safety_selftest/test_gaps.h",
+    "tests/safety_selftest/test_wav.h",
     "tests/safety_selftest/main.cpp",
 ]
 
