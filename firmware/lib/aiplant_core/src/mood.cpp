@@ -45,8 +45,8 @@ const char* moodText(Mood m) {
 
 // 阈值：临时，人看了再调。PM2.5 的 75 出处：GB 3095-2012 二级 24 小时平均浓度限值 75 µg/m³
 const char* careMessage(const CareInputs& in) {
-  if (in.room_ok && in.room_c < 15) return "你那边好冷，加件衣服";     // F25：你那边 < 15°C
-  if (in.outdoor_ok && in.pm25 > 75) return "外面空气不好，少开窗";
+  if (in.room_ok && in.room_c < 15) return "你那边冷，加件衣服";     // F25：你那边 < 15°C
+  if (in.outdoor_ok && in.pm25 > 75) return "外面空气差，少开窗";
   if (in.room_ok && in.room_rh < 35) return "屋里太干了，多喝水";        // F25：空气 < 35%
   if (in.days_untouched >= 3) return "好几天没摸我了";                   // 临时：3 天
   return "";

@@ -322,7 +322,7 @@ static void screen(uint32_t now, uint32_t ev, uint16_t minute) {
   const Readings& r = sensors::get();
   if (r.touched) lastTouchMs = now;
   if (ev & Controller::EV_LIGHT_ON) { greeting = "早上好"; greetingUntil = now + 60000; }
-  if (ev & Controller::EV_LIGHT_OFF) { greeting = "我要睡了，你也别熬夜"; greetingUntil = now + 60000; }
+  if (ev & Controller::EV_LIGHT_OFF) { greeting = "晚安，你也别熬夜"; greetingUntil = now + 60000; }
   MoodInputs mi;
   mi.now_ms = now; mi.faults = faults; mi.light_on = ctrl.lightOn(); mi.touched = r.touched;
   mi.co2_ok = r.co2_ok; mi.co2_ppm = r.co2_ppm; mi.water_low = r.water_low;

@@ -1395,7 +1395,16 @@ PTC 只能加热。如果积分项能变负，温度高时积分会一直往下�
 - **二分查找**：字按码位排好序，每次和中间那个比，砍掉一半。200 个字最多比 8 次。
 - **字体许可**：字体也是别人的作品，要用允许嵌入固件的开源许可（比如 OFL）。
 
-**在 aiplant 里的实现**：[control/display.cpp](control/display.cpp)（ST7789 驱动）、[control/ui.cpp](control/ui.cpp)（三页：表情、详细读数、故障）、[lib/aiplant_core/src/mood.cpp](lib/aiplant_core/src/mood.cpp)（选表情和关怀提醒，有测试）。字体文件**待人定**。没有字体时，文字画成小方框，数字照常显示。
+**在 aiplant 里的实现**：[control/display.cpp](control/display.cpp)（ST7789 驱动）、[control/ui.cpp](control/ui.cpp)（三页：表情、详细读数、故障）、[lib/aiplant_core/src/mood.cpp](lib/aiplant_core/src/mood.cpp)（选表情和关怀提醒，有测试）。字体：**缝合像素字体 12px**（2026-12-17 人定，OFL 许可证，见 `control/font_license/`），只挑了 345 个字，约 9.5 KB。
+
+**补充：用字体时踩到的三个坑**
+- **字的“尾巴”**：g、y、p 有一部分在基线下面。一行的高度要算“基线以上 + 基线以下”（`FONT_ASCENT + FONT_DESCENT` = 13 + 3 = 16），不然尾巴会被切掉。
+- **比例字体每个字宽度不一样**：“i”窄，“W”宽。画完一个字，笔往右挪多少要看字体给的 `DWIDTH`，不能用字的图案宽度。
+- **2.4 寸屏上 12 像素很小**（约 1.8 毫米）。主页那句话放大 2 倍画（每个点变成 2×2），既看得清，又是像素风。
+  - 放大后一行最多放 9 个字左右，所以提示语都改短了（比如“按翻页键确认排水”）。
+  - 放不下时自动退回原大小。
+
+先在电脑上把字画成图片看一眼，再刷进板子（`tools/make_font.py` 生成，预览用同样的数据），比到货后才发现问题省事得多。
 
 **考试**
 

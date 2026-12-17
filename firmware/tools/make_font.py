@@ -28,9 +28,10 @@ def wanted_chars() -> set[int]:
 
 
 def parse_bdf(path: Path):
-    """返回 {码位: (宽, 高, x偏移, y偏移, 每行的整数列表)} 和字体的 ascent。"""
-    glyphs, ascent = {}, None
+    """返回 {码位: (宽, 高, x偏移, y偏移, 每行的整数列表, 前进宽度)}、字体的 ascent 和 descent。"""
+    glyphs, ascent, descent = {}, None, 0
     cp = bbx = None
+    dwidth = None
     rows, in_bitmap = [], False
     for line in path.read_text(encoding="latin-1").splitlines():
         parts = line.split()
@@ -39,6 +40,10 @@ def parse_bdf(path: Path):
         key = parts[0]
         if key == "FONT_ASCENT":
             ascent = int(parts[1])
+        elif key == "FONT_DESCENT":
+            descent = int(parts[1])
+        elif key == "DWIDTH":
+            dwidth = int(parts[1])     # 画完这个字，笔往右挪多少（比例字体每个字不一样宽）
         elif key == "ENCODING":
             cp = int(parts[1])
         elif key == "BBX":
@@ -47,29 +52,29 @@ def parse_bdf(path: Path):
             in_bitmap, rows = True, []
         elif key == "ENDCHAR":
             if cp is not None and cp >= 0 and bbx:
-                glyphs[cp] = (*bbx, rows)
-            in_bitmap, cp, bbx = False, None, None
+                glyphs[cp] = (*bbx, rows, dwidth)
+            in_bitmap, cp, bbx, dwidth = False, None, None, None
         elif in_bitmap:
             rows.append(int(key, 16))
-    return glyphs, ascent
+    return glyphs, ascent, descent
 
 
 def main():
+    sys.stdout.reconfigure(encoding="utf-8")   # Windows 的终端默认不是 UTF-8，打印中文会出错
     if len(sys.argv) < 2:
         sys.exit(__doc__)
-    glyphs, ascent = parse_bdf(Path(sys.argv[1]))
+    glyphs, ascent, descent = parse_bdf(Path(sys.argv[1]))
     want = sorted(wanted_chars())
-    heights = [g[1] + max(0, g[3]) for g in glyphs.values()]
-    H = max(heights) if heights else 12
     if ascent is None:
-        ascent = H
+        sys.exit("字体文件里没有 FONT_ASCENT")
+    H = ascent + descent                              # 一行的高度 = 基线以上 + 基线以下（g、y 的尾巴）
     out_glyphs, bits, missing = [], [], []
     for cp in want:
         if cp not in glyphs:
             missing.append(chr(cp))
             continue
-        w, h, xo, yo, rows = glyphs[cp]
-        cell_w = max(w + max(xo, 0), 1)
+        w, h, xo, yo, rows, dw = glyphs[cp]
+        cell_w = max(dw if dw else w + max(xo, 0), w + max(xo, 0), 1)
         stride = (cell_w + 7) // 8
         cell = [[0] * cell_w for _ in range(H)]
         top = ascent - (h + yo)                       # 字在格子里从第几行开始

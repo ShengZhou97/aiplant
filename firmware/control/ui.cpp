@@ -1,6 +1,7 @@
 #include "ui.h"
 #include <Arduino.h>
 #include <math.h>
+#include <string.h>
 #include "display.h"
 #include "font_data.h"
 #include "safety.h"
@@ -68,9 +69,50 @@ static int text(int x, int y, const char* s, uint16_t fg, uint16_t bg) {
   return x;
 }
 
+// 这一行有多宽（像素），用来居中、判断放不放得下
+static int textWidth(const char* s) {
+  int w = 0;
+  for (const char* p = s; *p;) {
+    uint32_t cp = nextCp(p);
+    const font::Glyph* g = findGlyph(cp);
+    w += g ? g->w : (cp == ' ' ? 4 : (cp < 0x80 ? 8 : font::H));
+  }
+  return w;
+}
+
+// 放大 2 倍画一行（主页那句话）：每个点变成 2×2，像素风。先在小缓冲区里放大，再一次发给屏幕
+static void text2x(int x, int y, const char* s, uint16_t fg, uint16_t bg) {
+  static uint8_t big[((2 * 16 + 7) / 8) * 2 * font::H];   // 最宽 16 点的字放大后的缓冲区
+  for (const char* p = s; *p;) {
+    uint32_t cp = nextCp(p);
+    const font::Glyph* g = findGlyph(cp);
+    if (!g || g->w > 16) { x += 2 * font::H; continue; }
+    int sw = (g->w + 7) / 8, bw = (2 * g->w + 7) / 8;
+    memset(big, 0, bw * 2 * font::H);
+    for (int j = 0; j < font::H; j++)
+      for (int i = 0; i < g->w; i++)
+        if (font::bits[g->off + j * sw + i / 8] & (0x80 >> (i % 8)))
+          for (int dy = 0; dy < 2; dy++)
+            for (int dx = 0; dx < 2; dx++) {
+              int X = 2 * i + dx, Y = 2 * j + dy;
+              big[Y * bw + X / 8] |= 0x80 >> (X % 8);
+            }
+    disp::drawBitmap(x, y, 2 * g->w, 2 * font::H, big, fg, bg);
+    x += 2 * g->w;
+  }
+}
+
+// 主页那句话：放得下就放大 2 倍、居中；放不下就用原大小（课程第 35 课）
+static void headline(int y, const char* s, uint16_t fg) {
+  disp::fillRect(0, y, disp::W, 2 * font::H + 2, BG);
+  int w = textWidth(s);
+  if (font::COUNT > 0 && 2 * w <= disp::W - 8) text2x((disp::W - 2 * w) / 2, y, s, fg, BG);
+  else text((disp::W - w) / 2 > 4 ? (disp::W - w) / 2 : 4, y + font::H / 2, s, fg, BG);
+}
+
 // ---------- 表情（F24）----------
 static void face(Mood m) {
-  const int cx = 120, cy = 140, r = 62;
+  const int cx = 120, cy = 144, r = 62;   // 上下留给时间（到 76）和那句话（从 210）
   uint16_t skin = m == Mood::WORRIED ? WARN : m == Mood::THIRSTY ? rgb(200, 190, 90) : LEAF;
   disp::fillRect(cx - r - 4, cy - r - 4, 2 * r + 8, 2 * r + 8, BG);
   disp::fillCircle(cx, cy, r, skin);
@@ -118,13 +160,13 @@ static void pageMain(const State& s) {
   if (changed(1, hashStr(s.clock_mode, t))) {
     int x = 40;
     for (const char* p = t; *p; p++) { segDigit(x, 12, *p == ':' ? 12 : 28, 46, 6, *p, s.clock_mode == 2 ? FG : DIM, BG); x += (*p == ':' ? 16 : 34); }
-    disp::fillRect(0, 62, disp::W, font::H + 2, BG);
-    text(70, 62, s.clock_mode == 0 ? "时间未知" : s.clock_mode == 1 ? "估计时间" : "", DIM, BG);
+    disp::fillRect(0, 60, disp::W, font::H, BG);
+    text(84, 60, s.clock_mode == 0 ? "时间未知" : s.clock_mode == 1 ? "估计时间" : "", DIM, BG);
   }
   if (changed(2, (uint32_t)s.mood + 1)) face(s.mood);
   // 一句话：提示优先，其次关怀，其次表情
-  const char* line = s.drain_prompt ? "排水档：按翻页键确认排水" : s.draining ? "正在排水" : (s.care[0] ? s.care : moodText(s.mood));
-  if (changed(3, hashStr(7, line))) { disp::fillRect(0, 214, disp::W, font::H + 4, BG); text(12, 216, line, s.drain_prompt ? WARN : FG, BG); }
+  const char* line = s.drain_prompt ? "按翻页键确认排水" : s.draining ? "正在排水" : (s.care[0] ? s.care : moodText(s.mood));
+  if (changed(3, hashStr(7, line))) headline(210, line, s.drain_prompt ? WARN : FG);
   // 你和植物的温湿度（F23）
   char a[16], b[16], w[16], room[16], rr[16];
   fmt1(a, sizeof a, r.air_in_ok, r.air_in_c, ""); fmt1(b, sizeof b, r.air_in_ok, r.rh_in, "%");
@@ -133,8 +175,8 @@ static void pageMain(const State& s) {
   snprintf(l1, sizeof l1, "植物 %s° %s  水 %s°", a, b, w);
   snprintf(l2, sizeof l2, "你那边 %s° %s", room, rr);
   if (changed(4, hashStr(hashStr(1, l1), l2))) {
-    disp::fillRect(0, 248, disp::W, 2 * (font::H + 6), BG);
-    text(12, 250, l1, FG, BG); text(12, 250 + font::H + 6, l2, DIM, BG);
+    disp::fillRect(0, 248, disp::W, 2 * (font::H + 4), BG);
+    text(12, 248, l1, FG, BG); text(12, 248 + font::H + 4, l2, DIM, BG);
   }
   // 状态条：故障 / 网络
   char st[48];
