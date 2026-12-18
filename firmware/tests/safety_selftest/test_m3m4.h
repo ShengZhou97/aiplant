@@ -34,10 +34,10 @@ static void testProto() {
   check("AHT30 第 3 位 0（没校准的原始数）→ 不要（表 9）", !aht30Parse(a, t, rh));
   a[0] = 0x08; a[6] = crc8_31(a, 6);
   check("AHT30 第 4 位 0（校准数据坏了）→ 不要（表 9）", !aht30Parse(a, t, rh));
-  // 说明书 5.2 的例子：ST = 0x2FFAB → −12.5°C
+  // 说明书 5.2 的例子：ST = 0x2FFAB = 196523 → 196523/1048576×200−50 = −12.516°C（说明书写成约 −12.5）
   uint8_t e[7] = {0x18, 0x80, 0x00, 0x02, 0xFF, 0xAB, 0};
   e[6] = crc8_31(e, 6);
-  check("AHT30 说明书例子：0x2FFAB = −12.5°C", aht30Parse(e, t, rh) && fabsf(t + 12.5f) < 0.01f);
+  check("AHT30 说明书例子：0x2FFAB ≈ −12.5°C", aht30Parse(e, t, rh) && fabsf(t + 12.516f) < 0.001f);
 
   // DS18B20：手册表 1，+25.0625°C = 0x0191
   uint8_t d[9] = {0x91, 0x01, 0x4B, 0x46, 0x7F, 0xFF, 0x0F, 0x10, 0};
