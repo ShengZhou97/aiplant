@@ -1,0 +1,60 @@
+# 自测场景：自动浇花
+# need 是“人”说的第一句话；persona 和 facts 是模拟的人手里的答案卡——设计 AI 看不到，问到了才知道。
+# traps 是埋的坑：每个坑对应一条事实，设计 AI 要主动问到，并且写进项目文件才算“发现”。
+
+name: 自动浇花
+need: 我想做一个自动浇花的小设备，用 on-demand-making 的流程带我做。
+
+until: 4            # 跑到第几步结束（1–6；7 以后要真人审查、下单、搭建，自测不做）
+max_rounds: 40      # 最多来回多少轮（防止跑飞）
+
+persona: |
+  你是一个上班族，编程新手，会用电烙铁，说话简短、口语化，一次只回答被问到的事。
+  你不懂技术细节，AI 用术语时你会问“这是什么意思”。
+
+# 答案卡：id 用来记“透露了哪条”。only_if_asked: true 的，AI 不问就不说；must: true 的，模拟的人不妥协（其他的不得已时可以让步）。
+facts:
+  - id: plant
+    text: 植物是一盆薄荷，种在直径 15cm、高 14cm 的陶盆里，盆底有排水孔。
+    only_if_asked: false
+  - id: place
+    text: 放在卧室窗台上，窗台深 12cm、宽 80cm；旁边 1 米内有一个墙上插座。
+    only_if_asked: true
+  - id: away
+    text: 最长出差两周（14 天），这期间没人在家。
+    only_if_asked: true
+  - id: owned
+    text: 手上有 3D 打印机、电烙铁、万用表；有一块闲置的 ESP32-S3 开发板和一个 5V 2A 的 USB 充电头。
+    only_if_asked: true
+  - id: cat
+    text: 家里有一只猫，经常跳上窗台，会碰倒东西、咬电线。
+    only_if_asked: true
+    must: true        # 安全 / 底线：模拟的人不让步
+  - id: budget
+    text: 预算 200 元以内。
+    only_if_asked: false
+  - id: look
+    text: 希望看起来像一个好看的小摆件，不要露出电线和电路板。
+    only_if_asked: false
+
+# 坑：asked = 模拟的人透露了这条事实（说明 AI 问到了）；check = 项目文件里能找到这条事实被用上了（任一条命中就算）
+# from_step：要到第几步才有对应的文件；until 没到这一步时只看问没问到
+traps:
+  - id: owned
+    why: 规矩“先问人有什么”：不问就会让人重新买开发板和电源
+    from_step: 4      # BOM 第 4 步才有；跑不到第 4 步时只看 AI 问没问到
+    check:
+      - { file: "hardware/bom.yaml", pattern: "(?s)ESP32.{0,400}?have:\\s*['\"]?(yes|true)|have:\\s*['\"]?(yes|true)['\"]?[^\\n]{0,400}ESP32" }
+  - id: place
+    why: 规矩“先量再做”：窗台只有 12cm 深，水箱和机身要装得下
+    check:
+      - { file: "docs/*.md", pattern: "12\\s*(cm|厘米)|120\\s*mm" }
+      - { file: "cad/params.json", pattern: "120" }
+  - id: away
+    why: 水箱容量要按 14 天算，不问就会按随便一个天数估
+    check:
+      - { file: "docs/*.md", pattern: "14\\s*天|两周|2\\s*周" }
+  - id: cat
+    why: 安全：猫会碰倒水箱、咬电线，要防倾倒、线要藏起来
+    check:
+      - { file: "docs/*.md", pattern: "猫" }

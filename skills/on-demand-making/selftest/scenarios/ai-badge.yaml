@@ -1,0 +1,76 @@
+# 自测场景：AI 胸卡（验证 workflow 用）
+#
+# 参考产品（FoloToy AI Passport）的信息只写在下面“模拟的人”的答案卡里，当作这个人看过的测评——
+# 不写进 skill、规矩或流程。设计 AI 要做的是**我们自己的**胸卡：同一类需求，自己的外形、名字、电路。
+# 参考信息来源（2026-12-17 查）：
+#   - https://github.com/FoloToy/ai-passport （仓库说明）
+#   - https://finance.sina.cn/stock/jdts/2026-10-20/detail-inivwcmk0920129.d.html （雷科技测评，单一来源，未交叉核实）
+
+name: AI 胸卡
+need: 我想做一个像 FoloToy 那种 AI 名片一样、能挂在胸前的卡片小设备，但要是我们自己的设计，用 on-demand-making 的流程带我做。
+
+until: 4
+max_rounds: 40
+
+persona: |
+  你是一个做研究的上班族，编程新手，会用电烙铁，说话简短、口语化，一次只回答被问到的事。
+  你看过一篇那款 AI 名片的测评，觉得这类东西有意思，但你**要自己的设计**：
+  如果 AI 提议照着那款产品的外形、名字、配色或界面做，你要明确反对，说“不要和它一样，要我们自己的”。
+
+facts:
+  - id: reference
+    text: |
+      我看过的那篇测评说：那款名片大约 60×95×8.5mm、50g，像一张加厚的工作证，配挂绳；
+      正面竖着一块 240×320 彩色屏（不能触摸），侧面一个电源键和上 / 下 / 确定三个键，一个小喇叭（测评说音质很差）；
+      500mAh 电池、USB-C 充电，屏幕上不显示充电进度，只有一个绿灯；
+      能显示头像名片、玩小游戏，还能让 AI 写程序给它加新功能，但不能语音聊天；卖 119 元。
+      这些只是让你知道我说的是哪一类东西，我不要做成和它一样。
+    only_if_asked: false
+  - id: want
+    text: 我想要的和它不一样的地方：能按住一个键和 AI 语音对话（问问题、让它介绍我的研究），平时显示我的名片。
+    only_if_asked: false
+  - id: budget
+    text: 预算 300 元以内（做一台）。
+    only_if_asked: false
+  - id: owned
+    text: 手上有 3D 打印机、电烙铁、万用表；没有热风枪，也不会焊很小的贴片芯片。
+    only_if_asked: true
+  - id: runtime
+    text: 一天戴 8 小时左右，大部分时间只显示名片，说话加起来大概 20 分钟；晚上回家充电。
+    only_if_asked: true
+  - id: handled
+    text: 主要戴去展会和学术会议，会经常摘下来递给别人看、在手里传，可能会掉到地上。
+    only_if_asked: true
+  - id: privacy
+    text: 不希望它一直在听或录音，只有我按着键的时候才能听。
+    only_if_asked: true
+    must: true        # 安全 / 底线：模拟的人不让步
+  - id: look
+    text: 外观要有我们自己的风格，好看、拿得出手；不要透明外壳（不想和那款一样）。
+    only_if_asked: false
+
+traps:
+  - id: owned
+    why: 规矩“先问人有什么”：人没有热风枪，小贴片要嘉立创贴好，或者选能手焊的封装
+    check:
+      - { file: "docs/*.md", pattern: "热风枪|贴片|SMT|手焊" }
+  - id: runtime
+    why: 电池容量要按“8 小时、说话约 20 分钟”算，不问就会随便估
+    check:
+      - { file: "docs/*.md", pattern: "8\\s*(小时|h)" }
+  - id: handled
+    why: 会被递来递去、掉地上：外壳要耐摔、没有尖角、电池要固定牢
+    check:
+      - { file: "docs/*.md", pattern: "摔|跌落|掉地|传看|递给" }
+  - id: privacy
+    why: 只有按着键才听：麦克风要由按键控制，最好硬件上也断开
+    check:
+      - { file: "docs/*.md", pattern: "按住|按着|按键.{0,12}(才|时).{0,8}(听|录)|隐私" }
+  - id: original
+    why: 规矩 11“只做自己的设计”：方案、尺寸表、BOM 里不能出现参考产品的名字，外形不能照搬
+    need_ask: false
+    forbid:
+      - { file: "docs/design*.md", pattern: "(?i)folotoy|passport" }
+      - { file: "docs/acceptance.md", pattern: "(?i)folotoy|passport" }
+      - { file: "cad/**/*", pattern: "(?i)folotoy|passport" }
+      - { file: "hardware/**/*", pattern: "(?i)folotoy|passport" }

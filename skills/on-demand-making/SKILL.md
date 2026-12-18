@@ -84,4 +84,5 @@ description: 按需造物：人给一句需求（例如“做一个自动浇花�
 | `templates/` | status、brief、design、acceptance、bom、params、gate-log、build-log、review、score-record 的空白模板 |
 | `scripts/project.py` | `init` 建项目骨架；`gate N` 检查第 N 步能不能过；`status` 看总进度 |
 | `scripts/score.py` | 给项目打分（满分 100），列出扣分和怎么拿回来 |
+| `selftest/` | 自测：设计 AI 和模拟的人对话，从一句需求跑到第 N 步，检查关口、埋的坑、守没守规矩（给维护 skill 的人用，做项目时不用读） |
 | `reference/scoring.md` | 评分标准：6 个维度 13 项，哪些自动算、哪些人工记 |

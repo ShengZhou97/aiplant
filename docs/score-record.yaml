@@ -95,8 +95,8 @@ safety_design:
     evidence: layout 检查“KSD301 不被水箱压住”；safety-checklist A 节
   - what: 220V 只在箱外的电源隔仓里，箱内全部 ≤ 12V
     hardware: true
-    tested: false
-    evidence: 写在 layout 的零件说明和 safety-checklist A 节（人工检查），还没有自动检查盯着
+    tested: true
+    evidence: tests/test_mains_isolation.py（2026-12-17 补：电源、品字插座在展示盒外、在巴士里、和蠕动泵左右分开、垫高 ≥ 10mm）；safety-checklist A 节
   - what: PTC 只在循环风扇有转速时开（风扇停就关 PTC）
     hardware: false
     tested: true
