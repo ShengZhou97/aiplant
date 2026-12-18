@@ -21,15 +21,23 @@ static void testProto() {
   check("CRC-8/0x31 Sensirion 手册例子 BEEF = 0x92", crc8_31(beef, 2) == 0x92);
   check("CRC-8/Maxim 标准校验值 \"123456789\" = 0xA1", crc8_maxim(s123, 9) == 0xA1);
 
-  // AHT20：湿度原始值 0x80000（=50%），温度原始值 0x60000（=25°C）
-  uint8_t a[7] = {0x1C, 0x80, 0x00, 0x06, 0x00, 0x00, 0};
+  // AHT30：湿度原始值 0x80000（=50%），温度原始值 0x60000（=25°C）。状态 0x18 = 已校准 + 校准数据完好（表 9）
+  uint8_t a[7] = {0x18, 0x80, 0x00, 0x06, 0x00, 0x00, 0};
   a[6] = crc8_31(a, 6);
   float t, rh;
-  check("AHT20 解析：50%、25°C", aht20Parse(a, t, rh) && fabsf(rh - 50) < 0.01f && fabsf(t - 25) < 0.01f);
+  check("AHT30 解析：50%、25°C", aht30Parse(a, t, rh) && fabsf(rh - 50) < 0.01f && fabsf(t - 25) < 0.01f);
   a[6] ^= 1;
-  check("AHT20 CRC 错 → 不要", !aht20Parse(a, t, rh));
-  a[6] ^= 1; a[0] |= 0x80;
-  check("AHT20 还在忙 → 不要", !aht20Parse(a, t, rh));
+  check("AHT30 CRC 错 → 不要", !aht30Parse(a, t, rh));
+  a[6] ^= 1; a[0] |= 0x80; a[6] = crc8_31(a, 6);
+  check("AHT30 还在忙 → 不要", !aht30Parse(a, t, rh));
+  a[0] = 0x10; a[6] = crc8_31(a, 6);
+  check("AHT30 第 3 位 0（没校准的原始数）→ 不要（表 9）", !aht30Parse(a, t, rh));
+  a[0] = 0x08; a[6] = crc8_31(a, 6);
+  check("AHT30 第 4 位 0（校准数据坏了）→ 不要（表 9）", !aht30Parse(a, t, rh));
+  // 说明书 5.2 的例子：ST = 0x2FFAB → −12.5°C
+  uint8_t e[7] = {0x18, 0x80, 0x00, 0x02, 0xFF, 0xAB, 0};
+  e[6] = crc8_31(e, 6);
+  check("AHT30 说明书例子：0x2FFAB = −12.5°C", aht30Parse(e, t, rh) && fabsf(t + 12.5f) < 0.01f);
 
   // DS18B20：手册表 1，+25.0625°C = 0x0191
   uint8_t d[9] = {0x91, 0x01, 0x4B, 0x46, 0x7F, 0xFF, 0x0F, 0x10, 0};

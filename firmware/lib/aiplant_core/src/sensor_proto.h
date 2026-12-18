@@ -12,19 +12,25 @@
 namespace proto {
 
 // ---------- CRC：检查字节有没有传错（课程第 30 课）----------
-// Sensirion / Aosong 用的 CRC-8：多项式 0x31，初值 0xFF（AHT20 手册第 5.4 节；SGP41 手册“Checksum Calculation”）
+// Sensirion / Aosong 用的 CRC-8：多项式 0x31，初值 0xFF（AHT30 说明书 5.2 第 3 步；SGP41 手册“Checksum Calculation”）
 uint8_t crc8_31(const uint8_t* data, size_t len);
 // Maxim 1-Wire 用的 CRC-8：多项式 x^8+x^5+x^4+1（反射 0x8C），初值 0（DS18B20 手册“CRC Generation”）
 uint8_t crc8_maxim(const uint8_t* data, size_t len);
 
-// ---------- AHT20（I²C 0x38）----------
-// 出处：AHT20 数据手册 V1.0.03 第 5.4 节（ASAIR）。待通读核对
-constexpr uint8_t AHT20_ADDR = 0x38;
-constexpr uint8_t AHT20_CMD_TRIGGER[3] = {0xAC, 0x33, 0x00};  // 触发一次测量
-constexpr uint8_t AHT20_CMD_INIT[3]    = {0xBE, 0x08, 0x00};  // 状态字没校准时发
-constexpr uint32_t AHT20_MEASURE_MS = 80;                      // 发完触发等 80ms 再读
-// 读回 7 个字节：状态、湿度 20 位、温度 20 位、CRC。成功返回 true
-bool aht20Parse(const uint8_t b[7], float& temp_c, float& rh_pct);
+// ---------- AHT30（I²C 0x38）----------
+// 出处：AHT30 说明书（ASAIR，2024 年 6 月，aosong.com），第 5.1 节图 18、表 9、第 5.2 节。
+// 和 AHT20 的不同（逐条对过）：
+//   - 没有初始化 / 校准命令：说明书的读取流程只有“上电等 5ms → 测量 → 读 → CRC → 换算”。AHT20 的 0xBE 不发。
+//   - 状态字第 3 位 = “校准计算使能”，第 4 位 = “OTP 数据完整性（CRC）通过”。两位都要是 1，读数才是校准过的（表 9）。
+//   - 工作温度 −40～120°C（表 3；AHT20 是 −40～85）。
+//   相同的：地址 0x38（图 18 写的 0x70/0x71 是带读写位的 8 位形式）、测量命令、等 80ms、7 个字节、CRC、换算公式。
+constexpr uint8_t AHT30_ADDR = 0x38;
+constexpr uint8_t AHT30_CMD_TRIGGER[3] = {0xAC, 0x33, 0x00};  // 触发一次测量（5.2 第 1 步）
+constexpr uint32_t AHT30_MEASURE_MS = 80;                      // 发完等 80ms 再读（5.2 第 1 步）
+constexpr uint32_t AHT30_POWERUP_MS = 5;                       // 上电后等 5ms 才能通信（5.2 第 1 步、2.4 图 15 注 2）
+constexpr uint32_t AHT30_MIN_PERIOD_MS = 1000;                 // 测量周期要大于 1 秒，自热才低于 0.1°C（2.3）
+// 读回 7 个字节：状态、湿度 20 位、温度 20 位、CRC（图 18）。成功返回 true
+bool aht30Parse(const uint8_t b[7], float& temp_c, float& rh_pct);
 
 // ---------- DS18B20（1-Wire）----------
 // 出处：DS18B20 数据手册（Maxim）。12 位精度，转换最长 750ms

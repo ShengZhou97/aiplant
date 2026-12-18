@@ -7,8 +7,8 @@
 
 struct Readings {
   // 温湿度
-  bool  air_in_ok = false;  float air_in_c = 0,  rh_in = 0;   // 箱内 AHT20（I²C0）
-  bool  air_out_ok = false; float air_out_c = 0, rh_out = 0;  // 箱外 AHT20（I²C1），也就是“你那边”
+  bool  air_in_ok = false;  float air_in_c = 0,  rh_in = 0;   // 箱内 AHT30（I²C0）
+  bool  air_out_ok = false; float air_out_c = 0, rh_out = 0;  // 箱外 AHT30（I²C1），也就是“你那边”
   bool  water_ok = false;   float water_c = 0;                // DS18B20
   // 空气
   bool  co2_ok = false;     float co2_ppm = 0;                // MH-Z19C（预热完才 ok）

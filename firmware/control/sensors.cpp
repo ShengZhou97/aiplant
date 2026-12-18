@@ -2,8 +2,9 @@
 // 这里只管“什么时候发、从哪条线收”。
 //
 // 时间表（每 100ms 进来一次 poll）：
-//   每秒第 0 轮：读上一秒的水温 → 发新的水温转换；两个 AHT20 发“测量”；SGP41 发命令
-//   每秒第 1 轮（已过 100ms ≥ AHT20 要的 80ms、SGP41 要的 50ms）：读回 AHT20 和 SGP41
+//   每秒第 0 轮：读上一秒的水温 → 发新的水温转换；SGP41 发命令；每 2 秒两个 AHT30 发“测量”
+//   每秒第 1 轮（已过 100ms ≥ AHT30 要的 80ms、SGP41 要的 50ms）：读回 AHT30 和 SGP41
+//   AHT30 每 2 秒才测一次：说明书 2.3 要求周期“大于 1 秒”，自热才低于 0.1°C
 //   每轮：读 PCF8574（按键、水位、排气扇转速线）、触摸、方向开关
 //   每 2 秒：漏水模块先通电，下一轮读完就断电（防电解腐蚀，F31）
 //   每 5 秒：问 CO₂；回来的字节在每轮里收
@@ -73,8 +74,8 @@ static void waterCycle(uint32_t now) {
 }
 
 // ======================= I²C =======================
-static TwoWire& bus0 = Wire;    // 箱内 AHT20
-static TwoWire& bus1 = Wire1;   // 箱外 AHT20、SGP41、PCF8574
+static TwoWire& bus0 = Wire;    // 箱内 AHT30
+static TwoWire& bus1 = Wire1;   // 箱外 AHT30、SGP41、PCF8574
 
 static bool i2cWrite(TwoWire& bus, uint8_t addr, const uint8_t* d, size_t n) {
   bus.beginTransmission(addr);
@@ -87,23 +88,20 @@ static bool i2cRead(TwoWire& bus, uint8_t addr, uint8_t* d, size_t n) {
   return true;
 }
 
-// ---- AHT20 ----
+// ---- AHT30（协议在 sensor_proto.h，出处 AHT30 说明书 2024-06）----
 struct Aht { TwoWire* bus; uint32_t ok_t; bool triggered; explicit Aht(TwoWire* b) : bus(b), ok_t(0), triggered(false) {} };
 static Aht ahtIn(&Wire), ahtOut(&Wire1);
 
 static void ahtTrigger(Aht& a) {
-  // 先看状态字：第 3 位 = 已校准。没校准就发初始化命令（AHT20 手册 5.4 第 1 步）
-  uint8_t st;
-  if (i2cRead(*a.bus, proto::AHT20_ADDR, &st, 1) && !(st & 0x08))
-    i2cWrite(*a.bus, proto::AHT20_ADDR, proto::AHT20_CMD_INIT, 3);
-  a.triggered = i2cWrite(*a.bus, proto::AHT20_ADDR, proto::AHT20_CMD_TRIGGER, 3);
+  // AHT30 没有初始化命令（说明书 5.2）：直接发测量。状态字对不对在 aht30Parse 里查
+  a.triggered = i2cWrite(*a.bus, proto::AHT30_ADDR, proto::AHT30_CMD_TRIGGER, 3);
 }
 static void ahtCollect(Aht& a, uint32_t now, float& t, float& rh) {
   if (!a.triggered) return;
   a.triggered = false;
   uint8_t b[7];
   float tt, hh;
-  if (i2cRead(*a.bus, proto::AHT20_ADDR, b, 7) && proto::aht20Parse(b, tt, hh)) { t = tt; rh = hh; a.ok_t = now; }
+  if (i2cRead(*a.bus, proto::AHT30_ADDR, b, 7) && proto::aht30Parse(b, tt, hh)) { t = tt; rh = hh; a.ok_t = now; }
 }
 
 // ---- SGP41 ----
@@ -112,7 +110,7 @@ static bool sgpSent = false, sgpConditioning = true;
 static void sgpSend(uint32_t now) {
   if (!sgpStart) sgpStart = now;
   sgpConditioning = (now - sgpStart) < proto::SGP41_CONDITION_S * 1000;
-  // 温湿度补偿用箱外 AHT20（和 SGP41 在同一处）；读不到就用手册的默认值 50%RH、25°C
+  // 温湿度补偿用箱外 AHT30（和 SGP41 在同一处）；读不到就用手册的默认值 50%RH、25°C
   float rh = r.air_out_ok ? r.rh_out : 50.0f, t = r.air_out_ok ? r.air_out_c : 25.0f;
   uint8_t cmd[8];
   proto::sgp41Command(sgpConditioning ? proto::SGP41_CONDITIONING : proto::SGP41_MEASURE_RAW, rh, t, cmd);
@@ -225,7 +223,10 @@ void poll(uint32_t now, bool pump_on) {
   if (now - secStart >= cfg::SENSOR_PERIOD_MS) {
     secStart = now; phase = 0;
     waterCycle(now);
-    ahtTrigger(ahtIn); ahtTrigger(ahtOut);
+    static uint32_t ahtLast = 0;
+    if (!ahtLast || now - ahtLast >= cfg::AHT_PERIOD_MS - 50) {   // 每 2 秒一次（大于说明书要的 1 秒）；-50 容忍主循环的抖动
+      ahtLast = now; ahtTrigger(ahtIn); ahtTrigger(ahtOut);
+    }
     sgpSend(now);
   } else if (phase == 0) {
     phase = 1;
@@ -233,8 +234,8 @@ void poll(uint32_t now, bool pump_on) {
     ahtCollect(ahtOut, now, r.air_out_c, r.rh_out);
     sgpCollect(now);
   }
-  r.air_in_ok = ahtIn.ok_t && (uint32_t)(now - ahtIn.ok_t) < cfg::READING_MAX_AGE_MS;
-  r.air_out_ok = ahtOut.ok_t && (uint32_t)(now - ahtOut.ok_t) < cfg::READING_MAX_AGE_MS;
+  r.air_in_ok = ahtIn.ok_t && (uint32_t)(now - ahtIn.ok_t) < cfg::AHT_MAX_AGE_MS;
+  r.air_out_ok = ahtOut.ok_t && (uint32_t)(now - ahtOut.ok_t) < cfg::AHT_MAX_AGE_MS;
   r.voc_ok = sgp_t && (uint32_t)(now - sgp_t) < cfg::READING_MAX_AGE_MS;
 
   expanderPoll(now);

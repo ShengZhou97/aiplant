@@ -25,13 +25,14 @@ uint8_t crc8_maxim(const uint8_t* data, size_t len) {
   return crc;
 }
 
-bool aht20Parse(const uint8_t b[7], float& temp_c, float& rh_pct) {
-  if (b[0] & 0x80) return false;                 // 状态字第 7 位 = 忙，还没测完
+bool aht30Parse(const uint8_t b[7], float& temp_c, float& rh_pct) {
+  if (b[0] & 0x80) return false;                 // 表 9：第 7 位 = 忙，还没测完（读到的是上一次的数）
+  if ((b[0] & 0x18) != 0x18) return false;       // 表 9：第 3 位 0 = 没校准的原始数；第 4 位 0 = 芯片里的校准数据坏了
   if (crc8_31(b, 6) != b[6]) return false;       // CRC 不对 = 线上传错了
   uint32_t rh_raw = ((uint32_t)b[1] << 12) | ((uint32_t)b[2] << 4) | (b[3] >> 4);
   uint32_t t_raw = (((uint32_t)b[3] & 0x0F) << 16) | ((uint32_t)b[4] << 8) | b[5];
-  rh_pct = rh_raw * 100.0f / 1048576.0f;         // 2^20
-  temp_c = t_raw * 200.0f / 1048576.0f - 50.0f;
+  rh_pct = rh_raw * 100.0f / 1048576.0f;         // 5.2 第 4 步：RH = S / 2^20 × 100%
+  temp_c = t_raw * 200.0f / 1048576.0f - 50.0f;  // T = S / 2^20 × 200 − 50
   return true;
 }
 

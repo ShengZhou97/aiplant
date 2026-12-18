@@ -25,8 +25,8 @@ constexpr uint16_t LIGHT_MAX_MIN      = 20 * 60;  // 配方允许的最长开灯
                                                   // 待查：Micro-Tom 最短暗期要查文献；20 小时是临时上限
 
 // ---------- 传感器合理范围（超出 = 读数不可信，按故障处理）----------
-constexpr float AIR_T_VALID_MIN   = -40.0f;  // 出处：AHT20 数据手册工作温度范围
-constexpr float AIR_T_VALID_MAX   =  85.0f;
+constexpr float AIR_T_VALID_MIN   = -40.0f;  // 出处：AHT30 说明书表 3 工作范围 −40～120°C
+constexpr float AIR_T_VALID_MAX   = 120.0f;
 constexpr float WATER_T_VALID_MIN = -55.0f;  // 出处：DS18B20 数据手册测温范围
 constexpr float WATER_T_VALID_MAX = 125.0f;
 
@@ -80,6 +80,8 @@ constexpr float P_BASE_W      = 5.0f;   // 出处：logic_and_sensors 4W + displ
 constexpr uint32_t I2C_HZ            = 100000;  // 出处：PCF8574 只支持 100kHz（pcf8574.yaml），两条总线都用这个
 constexpr uint32_t SENSOR_PERIOD_MS  = 1000;    // 温湿度、水温、TVOC 每秒读一次（SGP41 手册要求 1 秒一次）
 constexpr uint32_t READING_MAX_AGE_MS = 3000;   // 临时：读数超过 3 秒没更新 → 当作读不到
+constexpr uint32_t AHT_PERIOD_MS = 2000;        // 温湿度每 2 秒测一次：AHT30 说明书 2.3 要求周期大于 1 秒（防自热）
+constexpr uint32_t AHT_MAX_AGE_MS = 5000;       // 临时：温湿度 5 秒没更新才算读不到（2 个周期 + 余量，偶尔丢一次不报错）
 constexpr uint32_t CO2_PERIOD_MS     = 5000;    // 临时：CO₂ 响应 T90 < 120 秒（mh-z19c.yaml），5 秒读一次足够
 constexpr uint32_t CO2_WARMUP_MS     = 150000;  // 出处：说明书预热 2.5 分钟（mh-z19c.yaml warmup_manual），之前的读数不用
 constexpr uint32_t LEAK_PERIOD_MS    = 2000;    // 临时：每 2 秒给漏水模块通一次电读一下
