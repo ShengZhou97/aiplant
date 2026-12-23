@@ -12,6 +12,8 @@
 #include "test_m8.h"
 #include "test_gaps.h"
 #include "test_wav.h"
+#include "test_beeper.h"
+#include "test_buttons.h"
 #include "safety.h"
 #include "plant_clock.h"
 #include "talk_gate.h"
@@ -227,6 +229,8 @@ void setup() {
   testCareMore();
   testScheduleNote();
   testWav();
+  testBeeperWith(check);
+  testButtonsWith(check);
   Serial.printf("\n结果：%d 项通过，%d 项失败 %s\n", passed, failed, failed ? "❌" : "✅ 全部通过");
 }
 

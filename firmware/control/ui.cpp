@@ -3,17 +3,20 @@
 #include <math.h>
 #include <string.h>
 #include "display.h"
+#include "face.h"
 #include "font_data.h"
 #include "safety.h"
 
 namespace ui {
 
 using disp::rgb;
-static const uint16_t BG = rgb(16, 24, 20), FG = rgb(235, 240, 230), DIM = rgb(130, 150, 135),
-                      LEAF = rgb(120, 200, 110), WARN = rgb(240, 170, 60), BAD = rgb(230, 80, 70), INK = rgb(20, 40, 25);
+static const uint16_t BG = face::BG, FG = rgb(235, 240, 230), DIM = rgb(130, 150, 135),
+                      LEAF = rgb(120, 200, 110), WARN = rgb(240, 170, 60), BAD = rgb(230, 80, 70);
 
 static int page = 0;
-constexpr int PAGES = 4;   // 主页、日程、读数、故障
+constexpr int PAGES = 5;   // 脸、时间和温湿度、日程、读数、故障
+static uint32_t demoStart = 0; static bool demo = false;
+void demoFaces(uint32_t now_ms) { page = 0; demo = true; demoStart = now_ms; }
 void nextPage() { page = (page + 1) % PAGES; }
 
 // ---------- 文字：UTF-8 → 码位 → 点阵 ----------
@@ -138,36 +141,6 @@ static void headline(int y, const char* s, uint16_t fg) {
   textN(8, y + font::H + 2, e1, e2, fg);
 }
 
-// ---------- 表情（F24）----------
-static void face(Mood m) {
-  const int cx = 120, cy = 144, r = 62;   // 上下留给时间（到 76）和那句话（从 210）
-  uint16_t skin = m == Mood::WORRIED ? WARN : m == Mood::THIRSTY ? rgb(200, 190, 90) : LEAF;
-  disp::fillRect(cx - r - 4, cy - r - 4, 2 * r + 8, 2 * r + 8, BG);
-  disp::fillCircle(cx, cy, r, skin);
-  // 眼睛
-  if (m == Mood::SLEEP) { disp::fillRect(cx - 32, cy - 14, 20, 4, INK); disp::fillRect(cx + 12, cy - 14, 20, 4, INK); }
-  else if (m == Mood::ITCHY || m == Mood::CELEBRATE) {   // 眯眼：^ ^
-    for (int i = 0; i < 8; i++) { disp::fillRect(cx - 30 + i, cy - 12 - i, 3, 3, INK); disp::fillRect(cx - 16 + i, cy - 20 + i, 3, 3, INK);
-                                  disp::fillRect(cx + 14 + i, cy - 12 - i, 3, 3, INK); disp::fillRect(cx + 28 + i, cy - 20 + i, 3, 3, INK); }
-  } else { disp::fillCircle(cx - 22, cy - 14, 7, INK); disp::fillCircle(cx + 22, cy - 14, 7, INK); }
-  // 嘴：用一串小圆点画抛物线。笑 = 往下弯，难受 = 往上弯
-  float bend = 0;
-  switch (m) {
-    case Mood::HAPPY: case Mood::CELEBRATE: bend = 14; break;
-    case Mood::ITCHY: bend = 18; break;
-    case Mood::COLD: case Mood::HOT: case Mood::THIRSTY: bend = -10; break;
-    case Mood::WORRIED: bend = -6; break;
-    default: bend = 0;
-  }
-  if (m == Mood::THANKS) { disp::fillCircle(cx, cy + 26, 10, INK); disp::fillCircle(cx, cy + 26, 5, skin); }   // 嘟嘴吹气“O”
-  else if (m == Mood::SLEEP) disp::fillRect(cx - 10, cy + 24, 20, 4, INK);
-  else for (int i = -24; i <= 24; i += 2) {
-    float u = i / 24.0f;
-    disp::fillCircle(cx + i, cy + 22 + (int)(bend * (1 - u * u)) - (bend < 0 ? (int)bend : 0), 2, INK);
-  }
-  if (m == Mood::COLD) { disp::fillRect(cx - r - 2, cy - 4, 6, 8, rgb(120, 180, 255)); disp::fillRect(cx + r - 4, cy - 4, 6, 8, rgb(120, 180, 255)); }
-}
-
 // ---------- 重画控制：每块区域记一个“指纹”，变了才重画 ----------
 static uint32_t hashStr(uint32_t h, const char* s) { while (*s) h = h * 31 + (uint8_t)*s++; return h; }
 static uint32_t lastHash[8];
@@ -181,41 +154,65 @@ void begin() {
 
 static void fmt1(char* b, size_t n, bool ok, float v, const char* unit) { if (ok) snprintf(b, n, "%.1f%s", v, unit); else snprintf(b, n, "--%s", unit); }
 
+// 状态条：故障 / 网络。没事就是空的
+static bool statusLine(const State& s, char* st, size_t n) {
+  if (s.faults & 0xFFFF) { snprintf(st, n, "%s%s", s.latched ? "故障：两键同按3秒复位" : "注意", s.muted ? " 已静音" : ""); return true; }
+  if (s.net_enabled && !s.mqtt) snprintf(st, n, "电脑离线");
+  else if (s.net_enabled && !s.bird) snprintf(st, n, "小鸟离线");
+  else st[0] = 0;
+  return false;
+}
+
+// 第一页：番茄车的脸（F24），下面一句话
+static uint32_t frameT = 0; static bool drawing = false; static Mood frameMood;
+static int shownPage = -1; static Mood moodNow = Mood::HAPPY;
+static uint32_t frames = 0, fpsFrom = 0, slowest = 0;
+static Mood shown(Mood m, uint32_t now) { return demo ? (Mood)((now - demoStart) / 4000 % 9) : m; }
+void printFps() {
+  uint32_t now = millis();
+  Serial.printf("脸：每秒 %.1f 帧，最慢一帧 %u ms\n", frames * 1000.0f / (now - fpsFrom + 1), (unsigned)slowest);
+  frames = 0; slowest = 0; fpsFrom = now;
+}
+void animate(uint32_t now) {
+  if (page != 0 || shownPage != 0) return;
+  if (demo && now - demoStart >= 36000) demo = false;
+  if (!drawing) { if (now - frameT < 33) return; frameT = now; frameMood = shown(moodNow, now); drawing = true; }
+  if (face::draw(frameMood, frameT, 8000)) { drawing = false; frames++; uint32_t d = millis() - frameT; if (d > slowest) slowest = d; }
+}
+static void pageFace(const State& s) {
+  char st[48];
+  bool latched = s.latched && statusLine(s, st, sizeof st);          // 锁定的故障要人来复位，盖过那句话
+  const char* line = demo ? moodText(shown(s.mood, millis())) : latched ? st : s.headline;
+  uint16_t c = latched && !demo ? BAD : (s.headline_warn && !demo) ? WARN : FG;
+  if (changed(3, hashStr(c, line))) headline(203, line, c);
+}
+
 static void pageMain(const State& s) {
   const Readings& r = *s.r;
   // 时间（F23）：大号数码管
   char t[8]; snprintf(t, sizeof t, "%02d:%02d", s.minute / 60, s.minute % 60);
   if (changed(1, hashStr(s.clock_mode, t))) {
-    int x = 40;
-    for (const char* p = t; *p; p++) { segDigit(x, 12, *p == ':' ? 12 : 28, 46, 6, *p, s.clock_mode == 2 ? FG : DIM, BG); x += (*p == ':' ? 16 : 34); }
+    int x = 80;
+    for (const char* p = t; *p; p++) { segDigit(x, 14, *p == ':' ? 12 : 28, 46, 6, *p, s.clock_mode == 2 ? FG : DIM, BG); x += (*p == ':' ? 16 : 34); }
   }
   // 时间下面那一行：对上时 = 日期和星期（F23）；没对上 = 告诉你时间不可靠
   const char* sub = s.clock_mode == 0 ? "时间未知" : s.clock_mode == 1 ? "估计时间" : s.date;
   if (changed(0, hashStr(11, sub))) {
-    disp::fillRect(0, 60, disp::W, font::H, BG);
-    text((disp::W - textWidth(sub)) / 2, 60, sub, DIM, BG);
+    disp::fillRect(0, 70, disp::W, font::H, BG);
+    text((disp::W - textWidth(sub)) / 2, 70, sub, DIM, BG);
   }
-  if (changed(2, (uint32_t)s.mood + 1)) face(s.mood);
-  // 一句话：main 里按要紧程度选好了（chooseHeadline）
-  if (changed(3, hashStr(7 + s.headline_warn, s.headline))) headline(210, s.headline, s.headline_warn ? WARN : FG);
   // 你和植物的温湿度（F23）
   char a[16], b[16], w[16], room[16], rr[16];
   fmt1(a, sizeof a, r.air_in_ok, r.air_in_c, ""); fmt1(b, sizeof b, r.air_in_ok, r.rh_in, "%");
   fmt1(w, sizeof w, r.water_ok, r.water_c, ""); fmt1(room, sizeof room, r.air_out_ok, r.air_out_c, ""); fmt1(rr, sizeof rr, r.air_out_ok, r.rh_out, "%");
-  char l1[96], l2[64];
-  snprintf(l1, sizeof l1, "植物 %s° %s  水 %s°", a, b, w);
-  snprintf(l2, sizeof l2, "你那边 %s° %s", room, rr);
-  if (changed(4, hashStr(hashStr(1, l1), l2))) {
-    disp::fillRect(0, 248, disp::W, 2 * (font::H + 4), BG);
-    text(12, 248, l1, FG, BG); text(12, 248 + font::H + 4, l2, DIM, BG);
+  char l[3][64];
+  snprintf(l[0], 64, "植物 %s° %s", a, b); snprintf(l[1], 64, "水 %s°", w); snprintf(l[2], 64, "你那边 %s° %s", room, rr);
+  for (int i = 0; i < 3; i++) if (changed(2 + i, hashStr(1, l[i]))) {
+    disp::fillRect(0, 100 + i * 36, disp::W, 2 * font::H, BG); text2x(24, 100 + i * 36, l[i], i == 2 ? DIM : FG, BG);
   }
-  // 状态条：故障 / 网络
   char st[48];
-  if (s.faults & 0xFFFF) snprintf(st, sizeof st, "%s%s", s.latched ? "故障：按住静音3秒复位" : "注意", s.muted ? " 已静音" : "");
-  else if (s.net_enabled && !s.mqtt) snprintf(st, sizeof st, "电脑离线");
-  else if (s.net_enabled && !s.bird) snprintf(st, sizeof st, "小鸟离线");
-  else st[0] = 0;
-  if (changed(5, hashStr(3, st))) { disp::fillRect(0, 296, disp::W, font::H + 6, BG); text(12, 298, st, (s.faults & 0xFFFF) ? BAD : DIM, BG); }
+  bool bad = statusLine(s, st, sizeof st);
+  if (changed(5, hashStr(3, st))) { disp::fillRect(0, 214, disp::W, font::H + 6, BG); text(24, 216, st, bad ? BAD : DIM, BG); }
 }
 
 static void pageDetail(const State& s) {
@@ -226,25 +223,25 @@ static void pageDetail(const State& s) {
   // F26：TVOC 一律标“仅供参考”。指数由电脑算，这里只显示原始值有没有
   snprintf(l[2], 48, "TVOC %s（仅供参考）", r.voc_ok ? "有读数" : "--");
   snprintf(l[3], 48, "循环风扇 %d rpm  排气 %s", r.fan_circ_rpm, r.fan_exh_spinning ? "转" : "停");
-  snprintf(l[4], 48, "水位 %s  漏水 %s", r.water_low ? "低" : "正常", r.leak ? "有" : "无");
+  snprintf(l[4], 48, "水位 %s  漏水 %s", r.water_low ? "低" : "正常", !r.leak_known ? "未读" : r.leak ? "有" : "无");
   snprintf(l[5], 48, "方向开关 %s", r.dir_refill ? "补水" : "排水");
   snprintf(l[6], 48, "触摸 %u", (unsigned)r.touch_raw);
   snprintf(l[7], 48, "Wi-Fi %s  电脑 %s  小鸟 %s", s.wifi ? "通" : "断", s.mqtt ? "通" : "断", s.bird ? "在" : "不在");
   uint32_t h = 9;
   for (auto& x : l) h = hashStr(h, x);
   if (!changed(6, h)) return;
-  for (int i = 0; i < 8; i++) { disp::fillRect(0, 20 + i * 30, disp::W, font::H + 4, BG); text(10, 22 + i * 30, l[i], FG, BG); }
+  for (int i = 0; i < 8; i++) { disp::fillRect(0, 10 + i * 28, disp::W, font::H + 4, BG); text(10, 12 + i * 28, l[i], FG, BG); }
 }
 
 static void pageFaults(const State& s) {
   if (!changed(7, s.faults * 7 + s.latched)) return;
   disp::fillRect(0, 0, disp::W, disp::H, BG);
   text(10, 10, "故障和提示", FG, BG);
-  int y = 40;
-  if (!s.faults) text(10, y, "一切正常", LEAF, BG);
+  int k = 0;                            // 一列放 8 条，多了放右边一列
+  if (!s.faults) text(10, 40, "一切正常", LEAF, BG);
   for (int b = 0; b < 32; b++) if (s.faults & (1u << b)) {
     char l[64]; snprintf(l, sizeof l, "%s%s", SafetyLayer::name(1u << b), (s.latched & (1u << b)) ? "（要复位）" : "");
-    text(10, y, l, b < 16 ? BAD : WARN, BG); y += font::H + 10;
+    text(10 + 160 * (k / 8), 40 + (k % 8) * 24, l, b < 16 ? BAD : WARN, BG); k++;
   }
 }
 
@@ -269,13 +266,15 @@ static void pageSchedule(const State& s) {
 
 void update(const State& s, uint32_t now) {
   static uint32_t last = 0;
-  static int lastPage = -1;
-  if (now - last < 500 || !s.r) return;
+  if (!s.r) return;
+  moodNow = s.mood;
+  if (now - last < 500 && page == shownPage) return;
   last = now;
-  if (page != lastPage) { disp::fillRect(0, 0, disp::W, disp::H, BG); for (auto& h : lastHash) h = 0xFFFFFFFF; lastPage = page; }
-  if (page == 0) pageMain(s);
-  else if (page == 1) pageSchedule(s);
-  else if (page == 2) pageDetail(s);
+  if (page != shownPage) { disp::fillRect(0, 0, disp::W, disp::H, BG); for (auto& h : lastHash) h = 0xFFFFFFFF; face::invalidate(); drawing = false; shownPage = page; }
+  if (page == 0) pageFace(s);
+  else if (page == 1) pageMain(s);
+  else if (page == 2) pageSchedule(s);
+  else if (page == 3) pageDetail(s);
   else pageFaults(s);
 }
 

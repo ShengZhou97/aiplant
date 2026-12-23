@@ -12,7 +12,7 @@ constexpr int HEATER_EN  = 6;   // 加热垫，低频 PWM
 constexpr int FAN_CIRC   = 7;   // 循环风扇 PWM，**反相**：GPIO 高 = 风扇停
 constexpr int VIBRATE    = 12;  // 振动马达
 constexpr int BUZZER     = 13;  // 蜂鸣器
-constexpr int DISP_BL    = 14;  // 屏幕背光
+constexpr int DISP_BL    = 42;  // 屏幕背光（实际焊线和 CS 对调了，2026-12-23 量出来的；板上网络名还是 DISP_CS）
 constexpr int FAN_EXH    = 15;  // 排气风扇 PWM，**反相**
 constexpr int AIR_PUMP   = 16;  // 气泵
 constexpr int LEAK_PWR_N = 48;  // 漏水模块电源，**低 = 通电**，只在读数时短暂拉低
@@ -30,7 +30,7 @@ constexpr int I2C1_SDA = 10, I2C1_SCL = 11;   // 箱外温湿度 0x38、TVOC 0x5
 constexpr int CO2_RX = 17;   // 网络 CO2_RX = 传感器的 RX → ESP32 从这里**发**（UART1 TX）
 constexpr int CO2_TX = 18;   // 网络 CO2_TX = 传感器的 TX → ESP32 从这里**收**（UART1 RX）
 constexpr int WATER_TEMP = 21;                // DS18B20 单总线
-constexpr int DISP_SCK = 40, DISP_MOSI = 41, DISP_CS = 42, DISP_DC = 47;
+constexpr int DISP_SCK = 40, DISP_MOSI = 41, DISP_CS = 14, DISP_DC = 47;
 
 // ---- PCF8574（I²C1，0x20）各口 ----
 constexpr int EXP_ADDR = 0x20;

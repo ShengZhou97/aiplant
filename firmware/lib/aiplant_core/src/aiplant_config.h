@@ -37,7 +37,7 @@ constexpr float AIR_OVERTEMP_C   = 35.0f;  // Q13 人定
 constexpr float WATER_OVERTEMP_C = 30.0f;  // Q13 人定
 
 // ---------- 风扇（两台都是 TL-B4010W，hardware/bom.yaml fan-circ / fan-exh）----------
-constexpr uint32_t FAN_PWM_HZ        = 25000;  // 临时：4 线风扇惯例 25kHz（system.yaml 第 44 行），TL-B4010W 规格待查
+constexpr uint32_t FAN_PWM_HZ        = 5000;   // 人定 2026-12-23：25kHz 时 TL-B4010W 在 0–90% 都是最低速，分不出档；5kHz 能分档（50%≈2600、70%≈3700、100%≈5400 rpm），有一点点噪音，人接受
 constexpr int      FAN_PULSES_PER_REV = 2;     // 待查：标准是 2，到货数 1 分钟脉冲核对
 constexpr int      FAN_MAX_RPM       = 5500;   // 出处：bom.yaml 商品页标称
 constexpr int      FAN_MIN_RPM       = 1000;   // 临时：低于它就算“没在转”。到货量最低稳定转速后再定

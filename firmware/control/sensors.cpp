@@ -31,8 +31,10 @@ const Readings& get() { return r; }
 // 单总线只有一根线：主机把线拉低多久，就代表发 0 还是 1；读的时候拉低一下马上松开，看传感器有没有拉住。
 // 时序出处：DS18B20 数据手册“1-Wire Signaling”（复位 480µs；写 0 拉低 60µs；写 1 拉低 6µs；读在 15µs 内采样）
 // 每个“时隙”只有几十微秒，期间要关中断，否则被打断就乱了。
-static void owLow()     { pinMode(pin::WATER_TEMP, OUTPUT); digitalWrite(pin::WATER_TEMP, LOW); }
-static void owRelease() { pinMode(pin::WATER_TEMP, INPUT); }   // 板上 4.7kΩ 把线拉高
+// 引脚只在 begin() 里设一次“开漏”：写 LOW = 拉到地；写 HIGH = 松手，板上 4.7kΩ 把线拉高。
+// 不能在时隙里用 pinMode 切换：2026-12-23 实测一次 14.2µs，来不及在 15µs 内采样，读回来全是 FF。
+static void owLow()     { digitalWrite(pin::WATER_TEMP, LOW); }
+static void owRelease() { digitalWrite(pin::WATER_TEMP, HIGH); }
 
 static bool owReset() {
   owLow(); delayMicroseconds(480);
@@ -206,7 +208,7 @@ void begin() {
   pinMode(pin::WATER_HIGH, INPUT);
   bootMs = millis();
   pinMode(pin::LEAK_PWR_N, OUTPUT); digitalWrite(pin::LEAK_PWR_N, HIGH);   // 先断电
-  owRelease();
+  owRelease(); pinMode(pin::WATER_TEMP, OUTPUT_OPEN_DRAIN);   // 先松手再设开漏，不会误拉低
   bus0.begin(pin::I2C0_SDA, pin::I2C0_SCL, cfg::I2C_HZ);
   bus1.begin(pin::I2C1_SDA, pin::I2C1_SCL, cfg::I2C_HZ);
   bus0.setTimeOut(20); bus1.setTimeOut(20);   // 传感器掉线时不要卡住主循环（毫秒）

@@ -5,7 +5,7 @@
 
 // LEDC（ESP32 的硬件 PWM）通道。ESP32-S3 有 8 个通道，每两个共用一个定时器（同一频率）：
 //   通道 0、1 → 1kHz：PTC、灯        通道 2、3 → 25kHz：两台风扇
-enum { CH_PTC = 0, CH_LAMP = 1, CH_FAN_CIRC = 2, CH_FAN_EXH = 3 };
+enum { CH_PTC = 0, CH_LAMP = 1, CH_FAN_CIRC = 2, CH_FAN_EXH = 3, CH_BUZZER = 6 };   // 6 用定时器 3，不和屏幕背光抢
 constexpr int PWM_BITS = 8;     // 占空比 0–255
 constexpr int PWM_MAX = 255;
 
@@ -82,7 +82,40 @@ void apply(const Outputs& o, uint32_t now_ms) {
   digitalWrite(pin::PUMP_EN, o.pump_on ? HIGH : LOW);
   digitalWrite(pin::AIR_PUMP, o.air_pump_on ? HIGH : LOW);
   digitalWrite(pin::VIBRATE, o.vibrate_on ? HIGH : LOW);
-  digitalWrite(pin::BUZZER, o.buzzer_on ? HIGH : LOW);
+  // 蜂鸣器不在这里：响法由 beeper.h 决定，见 buzzer()
+}
+
+// 蜂鸣器的音低到 100 Hz，8 位分得不够细，定时器做不出来，所以用 12 位
+constexpr int BZ_BITS = 12, BZ_ON = 3072;   // 3072 / 4096 = 75% 时间通电
+void buzzer(int v) {
+  static int last = -1;
+  if (v == last) return;
+  if (v > 0) {
+#if ESP_ARDUINO_VERSION_MAJOR >= 3
+    if (last <= 0) ledcAttachChannel(pin::BUZZER, v, BZ_BITS, CH_BUZZER); else ledcChangeFrequency(pin::BUZZER, v, BZ_BITS);
+    ledcWrite(pin::BUZZER, BZ_ON);
+#else
+    ledcSetup(CH_BUZZER, v, BZ_BITS);
+    if (last <= 0) ledcAttachPin(pin::BUZZER, CH_BUZZER);
+    ledcWrite(CH_BUZZER, BZ_ON);
+#endif
+  } else {
+#if ESP_ARDUINO_VERSION_MAJOR >= 3
+    if (last > 0) ledcDetach(pin::BUZZER);
+#else
+    if (last > 0) ledcDetachPin(pin::BUZZER);
+#endif
+    pinMode(pin::BUZZER, OUTPUT); digitalWrite(pin::BUZZER, v == 0 ? HIGH : LOW);
+  }
+  last = v;
+}
+
+void fanPwmHz(uint32_t hz) {   // 两台风扇共用一个定时器，一起改
+#if ESP_ARDUINO_VERSION_MAJOR >= 3
+  ledcChangeFrequency(pin::FAN_CIRC, hz, PWM_BITS); ledcChangeFrequency(pin::FAN_EXH, hz, PWM_BITS);
+#else
+  ledcSetup(CH_FAN_CIRC, hz, PWM_BITS);
+#endif
 }
 
 float ptcAppliedPct() { return ptc_applied; }

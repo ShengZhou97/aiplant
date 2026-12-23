@@ -10,9 +10,10 @@
 namespace disp {
 
 static SPIClass spi(FSPI);
-static const SPISettings SET(40000000, MSBFIRST, SPI_MODE0);   // 临时：40MHz，线长了花屏就降到 20MHz
-constexpr bool BL_ACTIVE_HIGH = true;     // 待查：gmt024-st7789.yaml“背光高有效还是低有效待到货测”
-constexpr bool INVERT_COLORS = true;      // 待查：很多 ST7789 屏要开反色（INVON）颜色才对，到货看
+static SPISettings SET(10000000, MSBFIRST, SPI_MODE0);   // 临时 10 MHz（2026-12-23）：先求稳，实物看过再往上加
+constexpr bool BL_ACTIVE_HIGH = true;     // 厂家原理图：BL 经 1k 接 NPN 三极管，高 = 亮；2026-12-23 实测能亮
+constexpr bool INVERT_COLORS = false;     // 2026-12-23 实测：开了颜色全反；厂家 Arduino 例程也是 0x20（不反色）
+constexpr uint8_t MADCTL = 0xA0;          // 横屏，排针在右手边（巴士里就这么装）。上下颠倒就改成 0x60
 constexpr int BL_CH = 4;                  // LEDC 通道 4（0–3 给了 PTC、灯、两个风扇）
 constexpr uint32_t BL_HZ = 5000;          // 临时
 
@@ -43,7 +44,7 @@ void begin() {
   begin_tx(); cmd(0x11); end_tx(); delay(120);           // 退出睡眠
   begin_tx();
   cmd(0x3A); data(0x55);                                  // 每个点 16 位（RGB565）
-  cmd(0x36); data(0x00);                                  // 方向：竖屏，从上到下（装好后看反没反）
+  cmd(0x36); data(MADCTL);
   cmd(INVERT_COLORS ? 0x21 : 0x20);
   cmd(0x13);                                              // 正常显示
   cmd(0x29);                                              // 开显示
@@ -51,6 +52,8 @@ void begin() {
   fillRect(0, 0, W, H, 0);
   backlight(80);
 }
+
+void setMHz(int mhz) { if (mhz >= 1 && mhz <= 40) SET = SPISettings(mhz * 1000000UL, MSBFIRST, SPI_MODE0); }
 
 void backlight(uint8_t pct) {
   uint32_t duty = (uint32_t)pct * 255 / 100;
@@ -81,6 +84,13 @@ void fillCircle(int cx, int cy, int r, uint16_t c) {
     int dx = (int)sqrtf((float)(r * r - dy * dy));
     fillRect(cx - dx, cy + dy, 2 * dx + 1, 1, c);
   }
+}
+
+void pushRow(int x, int y, int w, const uint16_t* px) {
+  if (x < 0 || y < 0 || y >= H || x + w > W) return;
+  uint8_t line[2 * W];
+  for (int i = 0; i < w; i++) { line[2 * i] = px[i] >> 8; line[2 * i + 1] = px[i] & 0xFF; }
+  begin_tx(); window(x, y, w, 1); spi.writeBytes(line, 2 * w); end_tx();
 }
 
 void drawBitmap(int x, int y, int w, int h, const uint8_t* bits, uint16_t fg, uint16_t bg) {

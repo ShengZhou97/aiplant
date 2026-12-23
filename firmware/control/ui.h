@@ -25,7 +25,10 @@ struct State {
 
 void begin();
 void nextPage();
-// 每轮调一次，自己控制节奏（最多每 0.5 秒画一次）
+void demoFaces(uint32_t now_ms);   // 轮流看九种表情，每种 4 秒（串口命令 k）
+void animate(uint32_t now_ms);     // 画脸的动画。主循环每一圈都要调（不能放在 0.1 秒一次的那段里，不然像 PPT）
+void printFps();                   // 打印从上次到现在每秒几帧
+// 每 0.1 秒调一次，自己控制节奏：脸最多每秒 25 帧、一次最多占用约 8 毫秒；文字最多每 0.5 秒画一次
 void update(const State& s, uint32_t now_ms);
 
 }  // namespace ui
