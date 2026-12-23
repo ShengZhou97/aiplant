@@ -176,7 +176,7 @@ def build() -> tuple[list[dict], dict]:
     b.add("Q", "AO3401A", {SOT23["G"]: g[48], SOT23["S"]: "3V3", SOT23["D"]: "LEAK_VCC"},
           role="漏水模块电源开关（P-MOS，GPIO48 拉低 = 通电）", key="leak.Q")
     b.res("10kΩ", g[48], "3V3", "漏水电源开关栅极上拉（复位时关）", key="leak.Rg")
-    b.conn("XH-3A", ["LEAK_VCC", "GND", exp["P1"]], "漏水检测模块：1 VCC（读数时才通电）、2 GND、3 DO", key="leak.J")
+    b.conn("XH-3A", ["LEAK_VCC", "GND", exp["P1"]], "漏水检测比较器小板（在巴士里）：1 VCC（读数时才通电）、2 GND、3 DO；小板另一头 2 根线去箱底探头板", key="leak.J")
     b.res("10kΩ", exp["P1"], "LEAK_VCC", "漏水上拉（接受控电源，断电时不往模块倒灌）", key="leak.R")
     b.conn("XH-2A", [g[4]], "触摸电极（只用 1 脚，单根线，尽量短）", nc=(2,), key="touch.J")
     # 三个按键（2026-12-11 加）：翻页、静音、按住说话；按下接地

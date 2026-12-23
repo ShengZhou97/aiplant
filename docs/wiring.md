@@ -15,7 +15,7 @@
 | J10 | XH-4A | CO₂ MH-Z19C：1 Vin(5V)、2 GND、3 传感器 RX（←GPIO17）、4 传感器 TX（→GPIO18）——和模块 VIN、GND、RX、TX 同序（2026-12-12 人定） | 5V | GND | CO2_RX | CO2_TX |  |
 | J11 | XH-3A | 水温 DS18B20：1 红 3V3、2 黑 地、3 黄 数据 | 3V3 | GND | WATER_TEMP |  |  |
 | J12 | XH-2A | 低水位浮球（常开款：闭合 = 有水，断开 = 缺水或断线） | WATER_LOW | GND |  |  |  |
-| J13 | XH-3A | 漏水检测模块：1 VCC（读数时才通电）、2 GND、3 DO | LEAK_VCC | GND | LEAK |  |  |
+| J13 | XH-3A | 漏水检测比较器小板（在巴士里）：1 VCC（读数时才通电）、2 GND、3 DO；小板另一头 2 根线去箱底探头板 | LEAK_VCC | GND | LEAK |  |  |
 | J14 | XH-2A | 触摸电极（只用 1 脚，单根线，尽量短） | TOUCH | 不接 |  |  |  |
 | J15 | XH-4A | 按键：1 翻页、2 静音、3 按住说话、4 地（按下接地） | BTN_PAGE | BTN_MUTE | BTN_TALK | GND |  |
 | J16 | KF301-5.0-2P | LED 灯板 | 12V | LED_LS |  |  |  |

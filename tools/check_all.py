@@ -22,6 +22,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # (名字, 脚本, 支持 --check 吗, 生成模式额外参数)
 STEPS = [
+    ("打印件重新生成 + 挖孔审计", "cad/cut_audit.py", False, []),     # 2026-12-19 加：放最前面，后面的布局读的是它重新生成的 STL
     ("3D 布局 + 干涉检查", "cad/layout.py", False, []),
     ("分步装配 ↔ BOM 数量", "cad/assembly.py", True, []),
     ("固定方式（每个零件靠什么固定）", "cad/mount_check.py", True, []),

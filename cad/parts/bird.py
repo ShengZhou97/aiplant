@@ -210,6 +210,7 @@ def lip_ring():
 
 def halves(b):
     front = b.intersect(blk(-60, 60, SPLIT_Y, 60, -10, 110)).union(lip_ring())
+    front = front.cut(cyl((0, -2, 55), (0, 0, 1), 3.2, 20))                 # 2026-12-19：番茄蒂插孔骑在分界线上，止口圈把孔边补上了 0.6 → 加完止口再挖一次
     groove = ellipsoid(tuple(v + CLR for v in INNER_A)).cut(ellipsoid(tuple(v - 1.5 - CLR for v in INNER_A))).intersect(
         blk(-50, 50, SPLIT_Y - LIP - CLR, SPLIT_Y, T + 1 - CLR, 100))
     back = b.intersect(blk(-60, 60, -80, SPLIT_Y, -10, 110)).cut(groove)

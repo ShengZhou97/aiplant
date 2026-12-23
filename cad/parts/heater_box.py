@@ -11,7 +11,7 @@
 从后往前：后板 | 15mm 进风空隙 | 风扇 40×40×10 | 风扇板 3 | 过渡风道 12（Ø38 圆 → 63×25 方，对准波纹片窗口）| 法兰板 3 | PTC 25
 固定到箱子：左板（x=0 整面）+ 右后立板（y=0 那一窄条）贴黑色 3M VHB，粘在左侧板和后板内侧——不打孔。
 风扇：4 颗 M3 自攻螺丝从后面穿过风扇角孔，拧进风扇板前面的 4 个凸台。
-PTC：两个挂耳各 1 颗 M4 螺丝 + 螺母，穿法兰板上的长圆孔（人量的“离边 3.2 / 2.7mm”是孔边还是孔心待确认，长圆孔两种都装得上）。
+PTC：两个挂耳各 1 颗 M4×16 螺丝 + 螺母，穿法兰板前面的台（挂耳在 PTC 厚度中间，平挂耳离贴法兰那面 7.8、接线端那头 2 → 两个台一高一矮，人实测 2026-12-19）和长圆孔（人量的“离边 3.2 / 2.7mm”是孔边还是孔心待确认，长圆孔两种都装得上）。
 打印：左板贴打印床（侧躺），风道不用支撑；ASA / PC，不用 PLA / PETG（贴着 PTC）。
 """
 from __future__ import annotations
@@ -84,23 +84,51 @@ def body() -> cq.Workplane:
         for sz in (-1, 1):
             b = b.cut(cyl_y(FAN_CX + sx * k, ZC + sz * k, Y_FAN_FRONT + 1, 2.6, T + 6))
     # PTC 挂耳 M4 长圆孔：孔心离端头 3.2–5.35（左）/ 2.7–4.85（右）
+    # 2026-12-19 加：挂耳在 PTC 厚度中间（离贴法兰的那面 ear_gap），法兰板前面做两个台垫住挂耳，不然螺丝一拧会把挂耳拉弯
     r = PT["hole_d"] / 2
-    for xa, xb in ((X_PTC0 + PT["hole_edge"][0], X_PTC0 + PT["hole_edge"][0] + r),
-                   (X_PTC1 - PT["hole_edge"][1] - r, X_PTC1 - PT["hole_edge"][1])):
-        b = b.cut(slot_y(xa, xb, ZC, Y_FLANGE - 1, 4.5, T + 2))
+    for (xa, xb), g in zip(((X_PTC0 + PT["hole_edge"][0], X_PTC0 + PT["hole_edge"][0] + r),
+                            (X_PTC1 - PT["hole_edge"][1] - r, X_PTC1 - PT["hole_edge"][1])), PT["ear_gap"]):
+        sx0, sx1 = max(X_PTC0, xa - 4.0), min(X_PTC1, xb + 4.0)
+        b = b.union(blk(sx0, sx1, Y_FLANGE - g, Y_FLANGE + 0.5, ZC - 6, ZC + 6))
+        # 2026-12-19 修：slot_y 是从 y0 往 -y（往前）挖的，原来 y0 = 法兰板前面 -1，整段挖在空气里、孔根本没穿（人发现）。
+        # 改成从法兰板后面（Y_DUCT）+1 开始往前挖，穿过法兰板和台
+        b = b.cut(slot_y(xa, xb, ZC, Y_DUCT + 1, 4.5, T + g + 2))
+        if xb + 2.25 > X_PTC1 - 1.5:                                       # 孔外边离末端不到 1.5（接线端那头只剩 0.45 的薄条，打不出来）→ 开口成 U 形槽
+            b = b.cut(blk(xa, X_PTC1 + 1, Y_FLANGE - g - 1, Y_DUCT + 1, ZC - 2.25, ZC + 2.25))
     assert b.val().Volume() > 10000, "支架体积不对（布尔运算坏了）"
     return b
 
 
+EAR_L = 11.0   # 挂耳从端头往里伸多长（照片估约 11，台只占端头到孔外 4mm，不碰外框）
+
+
 def dummies() -> dict:
-    return {"风扇 40×40×10": blk(FAN_CX - FAN / 2, FAN_CX + FAN / 2, Y_FAN_FRONT, Y_FAN_BACK, ZC - FAN / 2, ZC + FAN / 2),
-            "PTC 93×31×25": blk(X_PTC0, X_PTC1, Y_PTC, Y_FLANGE, Z_PTC0, Z_PTC0 + PT["w"])}
+    """PTC 分成三块：中间的外框（满厚 25）+ 两头的挂耳（2 厚，离贴法兰那面 ear_gap）。台要正好顶到挂耳，不能顶到外框。"""
+    d = {"风扇 40×40×10": blk(FAN_CX - FAN / 2, FAN_CX + FAN / 2, Y_FAN_FRONT, Y_FAN_BACK, ZC - FAN / 2, ZC + FAN / 2),
+         "PTC 外框": blk(X_PTC0 + EAR_L + 0.5, X_PTC1 - EAR_L - 0.5, Y_PTC, Y_FLANGE, Z_PTC0, Z_PTC0 + PT["w"])}
+    for n, (x0, x1), g in (("平挂耳", (X_PTC0, X_PTC0 + EAR_L), PT["ear_gap"][0]), ("接线端挂耳", (X_PTC1 - EAR_L, X_PTC1), PT["ear_gap"][1])):
+        d[f"PTC {n}"] = blk(x0, x1, Y_FLANGE - g - PT["ear_t"], Y_FLANGE - g, ZC - 9, ZC + 9)
+    return d
 
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     b = body()
     problems = []
+    # 2026-12-19 加：每个孔都要真的打穿——沿孔的轴线放一根细棒，和支架重叠就说明孔没穿
+    r = PT["hole_d"] / 2
+    holes = {"PTC 平挂耳 M4 孔": (X_PTC0 + PT["hole_edge"][0] + r / 2, PT["ear_gap"][0]),
+             "PTC 接线端 M4 孔": (X_PTC1 - PT["hole_edge"][1] - r / 2, PT["ear_gap"][1])}
+    for n, (x, g) in holes.items():
+        v = b.intersect(cyl_y(x, ZC, Y_DUCT + 0.5, 2.0, T + g + 1)).val().Volume()
+        if v > 0.1:
+            problems.append(f"{n} 没打穿（棒子和支架重叠 {v:.1f} mm³）")
+    k = HB["fan_hole_pitch"] / 2
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            v = b.intersect(cyl_y(FAN_CX + sx * k, ZC + sz * k, Y_FAN_FRONT, 1.5, T + 4)).val().Volume()
+            if v > 0.1:
+                problems.append(f"风扇孔 ({sx:+d},{sz:+d}) 没打穿（重叠 {v:.1f} mm³）")
     for n, d in dummies().items():
         v = b.intersect(d).val().Volume()
         if abs(v) > 1.0:
