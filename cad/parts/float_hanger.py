@@ -1,4 +1,4 @@
-"""两个浮球的吊架 + 防根罩（3D 打印，PETG 本色）。
+"""两个浮球的吊架 + 防根罩（3D 打印，PETG 黑色）。
 
 运行：.venv/Scripts/python.exe cad/parts/float_hanger.py
 输出：cad/out/float_hanger/guard.stl、ladder.stl、float_hanger.step（装配，含两个浮球的示意）
@@ -93,11 +93,14 @@ def ladder():
 
 
 def float_dummy(xc, zm):
-    """浮球示意：螺纹杆在托板上方，浮球在下方（商品图：P=25，浮球 Ø18×8）。"""
+    """浮球示意（2026-12-18 实物）：螺纹 + 螺母在托板上方；六角身子、杆、浮子在下方。浮子画成上下能走的整段（卡圈 → 六角），查碰撞用。"""
     thread = cq.Workplane("XY").circle(4).extrude(FL["thread_len"]).translate((xc, 0, zm))
     stem = cq.Workplane("XY").circle(3.5).extrude(FL["p"]).translate((xc, 0, zm - FL["p"]))
-    ball = cq.Workplane("XY").circle(FL["float_d"] / 2).extrude(FL["float_h"]).translate((xc, 0, zm - FL["p"] + 4))
-    return thread.union(stem).union(ball)
+    ball = cq.Workplane("XY").circle(FL["float_d"] / 2).extrude(FL["float_h"]).translate((xc, 0, zm - FL["rest_bottom"]))   # 不进水时落在卡圈上
+    nut = cq.Workplane("XY").polygon(6, FL["nut_af"] / 0.866).extrude(FL["nut_t"]).translate((xc, 0, zm + T))
+    hexb = cq.Workplane("XY").polygon(6, 13.3).extrude(5).translate((xc, 0, zm - 5))
+    sweep = cq.Workplane("XY").circle(FL["float_d"] / 2 + 0.5).extrude(FL["rest_bottom"] - 5).translate((xc, 0, zm - FL["rest_bottom"]))
+    return thread.union(stem).union(ball).union(nut).union(hexb).union(sweep)
 
 
 def main():
@@ -120,6 +123,20 @@ def main():
         "罩底离箱底": round(DEPTH + z_guard_bottom, 1),
         "体积 cm3": {"guard": round(g.val().Volume() / 1000, 1), "ladder": round(l.val().Volume() / 1000, 1)},
     }
+    probs = []
+    if FL["thread_len"] - T < FL["nut_t"]:
+        probs.append(f"螺纹不够：牙长 {FL['thread_len']} − 托板 {T} < 螺母厚 {FL['nut_t']}")
+    for nm, (x, z) in {"高水位浮球": (X_HIGH, z_high_mount), "低水位浮球": (X_LOW, z_low_mount)}.items():
+        d = float_dummy(x, z)
+        for pn, part in (("防根罩", g), ("吊架", l)):
+            v = d.intersect(part).val().Volume() if d.intersect(part).vals() else 0
+            if v > 1:
+                probs.append(f"{nm}（含浮子上下行程、螺母）碰到{pn} {v:.0f} mm³")
+    fa, fb = float_dummy(X_HIGH, z_high_mount), float_dummy(X_LOW, z_low_mount)
+    v = fa.intersect(fb).val().Volume() if fa.intersect(fb).vals() else 0
+    if v > 1:
+        probs.append(f"两个浮球互相碰 {v:.0f} mm³")
+    info["问题"] = probs
     (OUT / "info.json").write_text(json.dumps(info, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(info, ensure_ascii=False))
 

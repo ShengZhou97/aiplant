@@ -108,7 +108,7 @@ for (const p of DATA.parts) {
   if (p.mount) p.why += `<br><b>固定：</b>${p.mount.how || ''}${p.mount.to ? `（→ ${p.mount.to}）` : ''} <b style="color:${p.mount.status === '定' ? '#2a8a3a' : '#d03030'}">${p.mount.status}</b>` +
     (p.mount.todo && p.mount.status !== '定' ? `<br><span class="muted">下一步：${p.mount.todo}</span>` : '');
   let geo, pos, rot = null;
-  const real = p.mesh ? p.mesh.pieces.map(pc => [meshGeo(pc.stl), pc.color]).filter(x => x[0]) : [];
+  const real = p.mesh ? p.mesh.pieces.map(pc => [meshGeo(pc.key || pc.stl), pc.color]).filter(x => x[0]) : [];
   if (real.length) {
     const o = p.mesh.origin;
     const mk = ([g, c]) => new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: c, roughness: 0.55 }));

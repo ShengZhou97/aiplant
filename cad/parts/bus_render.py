@@ -17,7 +17,7 @@ EDGE = pathlib.Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.e
 W, H = 1600, 1100
 
 COLORS = {"body": "#e8553f", "roof": "#e8553f", "ear_left": "#e8553f", "ear_right": "#e8553f",
-          "bay_lid": "#4a4a4a", "fuel_cap": "#ffd35a", "calyx": "#3f8f3a", "paw": "#5a2b22"}
+          "bay_lid": "#4a4a4a", "snorkel": "#e8553f", "calyx": "#3f8f3a", "paw": "#5a2b22"}
 
 TPL = r"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;overflow:hidden;background:#f3ede2}</style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",

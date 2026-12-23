@@ -4,7 +4,7 @@
 局部坐标：原点 = 罩子底面中心；x 往右（靠右侧板）、y 往后、z 往上。
 - 顶面实心挡住灯的直射（灯在正上方），四面百叶缝让空气流过；底面敞开。
 - 中间一块立板，两个模块用 VHB 小块各贴一面——不靠模块孔位，所以只要模块装得下就行。
-- 信号线从顶面 Ø5 孔进来（在右边 x=+14，正对吊线孔），旁边两个扎带孔：扎带把线捆在顶面上，罩子的重量挂在扎带上，不拉焊点。
+- 信号线（实测 Ø6.3）从顶面 Ø6.9 孔进来（在右边 x=+14，正对吊线孔），旁边两个扎带孔：扎带把线捆在顶面上，罩子的重量挂在扎带上，不拉焊点。
 打印：倒放（顶面贴床），百叶缝是 40mm 以内的桥接，不用支撑。
 模块尺寸是占位数（params.json prints.sensor_shade.module_max），到货量了改，程序查装不装得下。
 """
@@ -27,7 +27,7 @@ def shade():
             s = s.cut(blk(-16, 16, a * IN / 2 - (WL + 1 if a < 0 else -0.0) - (0 if a < 0 else 0), a * IN / 2 + (WL + 1 if a > 0 else 0), z, z + S["slot_h"]))
             s = s.cut(blk(a * IN / 2 - (WL + 1 if a < 0 else 0), a * IN / 2 + (WL + 1 if a > 0 else 0), -16, 16, z, z + S["slot_h"]))
         z += S["slot_pitch"]
-    s = s.cut(cyl_z(CABLE_X, 0, H - WL - 1, 5, WL + 2))
+    s = s.cut(cyl_z(CABLE_X, 0, H - WL - 1, S.get("cable_hole", 5), WL + 2))
     for y in (-6, 6):
         s = s.cut(blk(CABLE_X - 2, CABLE_X + 2, y - 0.9, y + 0.9, H - WL - 1, H + 1))
     return s

@@ -37,9 +37,22 @@ def simplify(tri: np.ndarray, grid: float) -> tuple[np.ndarray, np.ndarray]:
     return pos, faces
 
 
-def pack(path: Path, grid: float = 1.0) -> dict:
+def transform(tri: np.ndarray, rot: float = 0.0, flipz: bool = False) -> np.ndarray:
+    """先上下翻（打印时倒放导出的 STL 翻回来），再绕 z 轴转 rot 度。"""
+    t = tri.copy()
+    if flipz:
+        t[..., 2] *= -1
+        t = t[:, ::-1]                   # 翻面后三角形顶点顺序反过来，法线才朝外
+    if rot:
+        c, s = np.cos(np.radians(rot)), np.sin(np.radians(rot))
+        x, y = t[..., 0].copy(), t[..., 1].copy()
+        t[..., 0], t[..., 1] = c * x - s * y, s * x + c * y
+    return t
+
+
+def pack(path: Path, grid: float = 1.0, rot: float = 0.0, flipz: bool = False) -> dict:
     """返回 {"v": base64(int16 xyz，单位 0.1mm), "f": base64(uint16/uint32 索引), "i32": bool, "bbox": [...]}"""
-    pos, faces = simplify(load_stl(path), grid)
+    pos, faces = simplify(transform(load_stl(path), rot, flipz), grid)
     q = np.round(pos * 10).astype("<i2")
     i32 = len(pos) > 65535
     idx = faces.astype("<u4" if i32 else "<u2")

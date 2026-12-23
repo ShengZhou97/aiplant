@@ -27,6 +27,9 @@ def export(name: str, pieces: dict, dummies: dict | None = None, extra: dict | N
         v = b.val().Volume()
         if v < 100:
             problems.append(f"{fn} 体积 {v:.0f} mm³（布尔运算坏了）")
+        ns = len(b.solids().vals())                    # 2026-12-18 加：一个打印件必须是一整块，多出来的块打印时会掉
+        if ns != 1:
+            problems.append(f"{fn} 由 {ns} 块不相连的实体组成（有浮空的部分）")
         for dn, d in (dummies or {}).items():
             ov = abs(b.intersect(d).val().Volume()) if b.intersect(d).vals() else 0.0
             if ov > 1.0:
