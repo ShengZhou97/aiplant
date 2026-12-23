@@ -17,6 +17,7 @@ struct Readings {
   bool  expander_ok = false;
   bool  water_low = true;   // 不知道 = 按缺水
   bool  leak = true;        // 不知道 = 按漏水
+  bool  leak_known = false; // 真正读到过漏水模块没有（开机头半秒、IO 扩展刚恢复时是 false）
   bool  btn_page = false, btn_mute = false, btn_talk = false;   // 防抖后的“按着没有”
   // 风扇
   int   fan_circ_rpm = 0;

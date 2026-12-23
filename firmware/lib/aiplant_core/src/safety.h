@@ -37,6 +37,7 @@ struct SafetyInputs {
   bool  expander_ok = false;   // IO 扩展 PCF8574 读成功没有
   bool  water_low = true;      // 低水位（浮球断开或线断）
   bool  leak = true;           // 漏水
+  bool  leak_known = false;    // 漏水读到了没有。没读到：照样关泵、气泵、加热垫，但不报警、不锁定
   // 注意：默认值都按“最坏情况”给——忘了填，也是关着的那一边
 
   bool  co2_ok = false; float co2_ppm = 0;

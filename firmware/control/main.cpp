@@ -91,7 +91,7 @@ static void fillSafetyInputs(const Readings& r, uint32_t now) {
   in.water_ok = r.water_ok;   in.water_c = r.water_c;
   in.fan_circ_rpm = r.fan_circ_rpm;
   in.expander_ok = r.expander_ok;
-  in.water_low = r.water_low; in.leak = r.leak;
+  in.water_low = r.water_low; in.leak = r.leak; in.leak_known = r.leak_known;
   in.co2_ok = r.co2_ok;       in.co2_ppm = r.co2_ppm;
   in.dir_refill = r.dir_refill;
   in.mute = muted;
@@ -374,7 +374,7 @@ void setup() {
   Readings& s = sensors::simWritable();
   s.air_in_ok = s.air_out_ok = s.water_ok = s.co2_ok = s.expander_ok = true;
   s.air_in_c = 21; s.rh_in = 60; s.air_out_c = 18; s.rh_out = 50; s.water_c = 20.5f; s.co2_ppm = 600;
-  s.leak = false; s.water_low = false; s.dir_refill = true;
+  s.leak = false; s.leak_known = true; s.water_low = false; s.dir_refill = true;
 #endif
 
   hw::beginOutputs();

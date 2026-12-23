@@ -30,7 +30,7 @@ static SafetyInputs normal(uint32_t t) {
   in.air_ok = true; in.air_c = 21;
   in.water_ok = true; in.water_c = 21;
   in.fan_circ_rpm = 3000;
-  in.expander_ok = true; in.water_low = false; in.leak = false;
+  in.expander_ok = true; in.water_low = false; in.leak = false; in.leak_known = true;
   in.co2_ok = true; in.co2_ppm = 600;
   in.dir_refill = true;
   return in;
@@ -101,6 +101,17 @@ static void testSafety() {
   { SafetyLayer s; warmUp(s, t); SafetyInputs in = normal(t); in.leak = true; Outputs o = wantHeat(); o.pump_on = true;
     uint32_t f = s.apply(in, o);
     check("S5 漏水 → 泵、气泵、加热垫关，蜂鸣器响", !o.pump_on && !o.air_pump_on && o.heater_pct == 0 && o.buzzer_on && (f & F_LEAK)); }
+
+  { SafetyLayer s; warmUp(s, t); SafetyInputs in = normal(t); in.leak = true; Outputs o = wantHeat(); s.apply(in, o);
+    in.leak = false; o = wantHeat(); o.pump_on = true; s.apply(in, o);
+    check("S5 真漏水后变干 → 还锁着，等人复位", (s.latched() & F_LEAK) && !o.pump_on && o.heater_pct == 0); }
+
+  { SafetyLayer s; warmUp(s, t); SafetyInputs in = normal(t); in.leak = true; in.leak_known = false; Outputs o = wantHeat(); o.pump_on = true;
+    uint32_t f = s.apply(in, o);
+    check("S5 开机还没读到漏水 → 泵、气泵、加热垫先关", !o.pump_on && !o.air_pump_on && o.heater_pct == 0);
+    check("S5 开机还没读到漏水 → 不报警、不锁定", !o.buzzer_on && !(f & F_LEAK) && !(s.latched() & F_LEAK));
+    in.leak = false; in.leak_known = true; o = wantHeat(); f = s.apply(in, o);
+    check("S5 读到没水 → 自动放开，不用复位", o.air_pump_on && o.heater_pct > 0 && f == 0); }
 
   { SafetyLayer s; warmUp(s, t); SafetyInputs in = normal(t); in.water_low = true; Outputs o = wantHeat(); uint32_t f = s.apply(in, o);
     check("S4 缺水 → 加热垫和气泵关", o.heater_pct == 0 && !o.air_pump_on && (f & F_WATER_LOW));

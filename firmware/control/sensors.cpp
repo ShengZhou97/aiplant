@@ -147,17 +147,18 @@ static void expanderPoll(uint32_t now) {
     r.btn_mute = btnMute.update(!((v >> pin::EXP_BTN_MUTE) & 1), now);
     r.btn_talk = btnTalk.update(!((v >> pin::EXP_BTN_TALK) & 1), now);
     r.fan_exh_spinning = exhAct.update((v >> pin::EXP_FAN_EXH_TACH) & 1, now);
-    if (leakPowered && now - leakPowerAt >= 100) {   // 模块通电至少 100ms 后才信（临时，待查模块稳定时间）
+    if (leakPowered && now - leakPowerAt >= cfg::LEAK_SETTLE_MS) {   // 模块通电稳定后才信（2026-12-22 实测 100ms 不够）
       bool level = (v >> pin::EXP_LEAK) & 1;
       r.leak = cfg::LEAK_ACTIVE_LOW ? !level : level;
+      r.leak_known = true;
     }
   }
   r.expander_ok = (uint32_t)(now - exp_t) < cfg::READING_MAX_AGE_MS && exp_t;
-  if (!r.expander_ok) { r.water_low = true; r.leak = true; }   // 读不到 = 按最坏情况（S6）
+  if (!r.expander_ok) { r.water_low = true; r.leak = true; r.leak_known = false; }   // 读不到 = 按最坏情况（S6）
 
   // 漏水模块：平时断电，每 2 秒通电一次读完就断（F31）
-  if (leakPowered && now - leakPowerAt >= 100) { digitalWrite(pin::LEAK_PWR_N, HIGH); leakPowered = false; }
-  else if (!leakPowered && now - lastLeakCycle >= cfg::LEAK_PERIOD_MS) {
+  if (leakPowered && now - leakPowerAt >= cfg::LEAK_SETTLE_MS) { digitalWrite(pin::LEAK_PWR_N, HIGH); leakPowered = false; }
+  else if (!leakPowered && (!r.leak_known || now - lastLeakCycle >= cfg::LEAK_PERIOD_MS)) {   // 还没读到过就马上开始，不等 2 秒
     digitalWrite(pin::LEAK_PWR_N, LOW); leakPowered = true; leakPowerAt = now; lastLeakCycle = now;
   }
 }

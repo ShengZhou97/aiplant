@@ -43,7 +43,7 @@ uint32_t SafetyLayer::apply(const SafetyInputs& in, Outputs& out) {
 
   // ---------- 4. 水：IO 扩展读不到时，按漏水 + 缺水处理（S6）----------
   bool exp_bad = !in.expander_ok;
-  if (in.leak && !exp_bad) active |= F_LEAK;           // 扩展读得到，才相信“漏水”这个读数
+  if (in.leak && in.leak_known && !exp_bad) active |= F_LEAK;   // 真的读到“漏水”才算故障（锁定）
   if (in.water_low && !exp_bad) active |= F_WATER_LOW;  // 同上
   // （扩展读不到时 F_EXPANDER 已经记下，下面按漏水 + 缺水一起关）
 
@@ -77,7 +77,8 @@ uint32_t SafetyLayer::apply(const SafetyInputs& in, Outputs& out) {
   if (faults & F_AIR_OVERTEMP) { out.ptc_pct = 0; out.heater_pct = 0; }
   if (faults & F_WATER_OVERTEMP) { out.heater_pct = 0; }
   // S5：漏水 → 泵、气泵、加热垫关
-  if (faults & (F_LEAK | F_EXPANDER)) { out.pump_on = false; out.air_pump_on = false; out.heater_pct = 0; }
+  // 还没读到漏水模块（刚开机）→ 一样先关着，但不算故障：不锁定、不响，读到“没水”就放开
+  if (!in.leak_known || (faults & (F_LEAK | F_EXPANDER))) { out.pump_on = false; out.air_pump_on = false; out.heater_pct = 0; }
   // S4：缺水 → 加热垫和气泵关
   if (faults & (F_WATER_LOW | F_EXPANDER)) { out.heater_pct = 0; out.air_pump_on = false; }
   // S7：补水超时 → 泵关

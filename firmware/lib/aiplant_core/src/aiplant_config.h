@@ -85,6 +85,7 @@ constexpr uint32_t AHT_MAX_AGE_MS = 5000;       // 临时：温湿度 5 秒没�
 constexpr uint32_t CO2_PERIOD_MS     = 5000;    // 临时：CO₂ 响应 T90 < 120 秒（mh-z19c.yaml），5 秒读一次足够
 constexpr uint32_t CO2_WARMUP_MS     = 150000;  // 出处：说明书预热 2.5 分钟（mh-z19c.yaml warmup_manual），之前的读数不用
 constexpr uint32_t LEAK_PERIOD_MS    = 2000;    // 临时：每 2 秒给漏水模块通一次电读一下
+constexpr uint32_t LEAK_SETTLE_MS    = 500;     // 通电后等多久才读。2026-12-22 bench_leak 实测：小板刚通电会先假报“有水”，一般 6ms 稳定，阈值没调好时见过约 200ms → 留余量取 500ms
 constexpr bool     LEAK_ACTIVE_LOW   = true;    // 待查：漏水时输出低还是高？LM393 一类模块常见是“湿 = 低”，到货用湿纸巾实测
 constexpr uint32_t FAN_EXH_STILL_MS  = 2000;    // 临时：排气扇转速线 2 秒没变化 = 没在转
 
