@@ -1,0 +1,18 @@
+[
+  {"key": "air_in_c", "name": "箱内温度", "part": "AHT30 · J7", "unit": "°C", "kind": "line", "digits": 1, "min_span": 4, "tested": "2026-12-23"},
+  {"key": "rh_in", "name": "箱内湿度", "part": "AHT30 · J7", "unit": "%", "kind": "line", "digits": 0, "min_span": 20, "tested": "2026-12-23"},
+  {"key": "air_out_c", "name": "箱外温度", "part": "AHT30 · J8", "unit": "°C", "kind": "line", "digits": 1, "min_span": 4, "tested": "2026-12-23"},
+  {"key": "rh_out", "name": "箱外湿度", "part": "AHT30 · J8", "unit": "%", "kind": "line", "digits": 0, "min_span": 20, "tested": "2026-12-23"},
+  {"key": "voc", "name": "VOC 原始信号", "part": "SGP41 · J9", "unit": "", "kind": "line", "digits": 0, "min_span": 500, "skip_first": true, "tested": "2026-12-23"},
+  {"key": "nox", "name": "NOx 原始信号", "part": "SGP41 · J9", "unit": "", "kind": "line", "digits": 0, "min_span": 500, "skip_first": true, "tested": "2026-12-23"},
+  {"key": "leak", "name": "漏水", "part": "漏水探头 · J13", "kind": "flag", "off": "没水", "on": "漏水！", "bad": 1, "tested": "2026-12-22"},
+  {"key": "water_c", "name": "水温", "part": "DS18B20 · J11", "unit": "°C", "kind": "line", "digits": 2, "min_span": 4, "tested": "2026-12-23"},
+  {"key": "touch", "name": "触摸数值", "part": "钢丝电极 · J14", "unit": "", "kind": "line", "digits": 0, "min_span": 4000, "tested": "2026-12-23"},
+  {"key": "touched", "name": "触摸判断", "part": "钢丝电极 · J14", "kind": "flag", "off": "没在摸", "on": "摸到了", "tested": "2026-12-23"},
+  {"key": "low_water", "name": "低水位浮球", "part": "J12", "kind": "flag", "off": "有水", "on": "缺水", "bad": 1, "tested": "2026-12-23"},
+  {"key": "btn_page", "name": "翻页键", "part": "J15 · 1 脚", "kind": "button", "off": "没按", "on": "按下了", "tested": "2026-12-23"},
+  {"key": "btn_mute", "name": "静音键", "part": "J15 · 2 脚（没装）", "kind": "button", "off": "没装", "on": "按下了", "tested": ""},
+  {"key": "btn_talk", "name": "说话键", "part": "J15 · 3 脚", "kind": "button", "off": "没按", "on": "按下了", "tested": "2026-12-23"},
+  {"key": "co2", "name": "CO₂", "part": "MH-Z19C · J10", "unit": "ppm", "kind": "line", "digits": 0, "min_span": 200, "tested": "2026-12-23"},
+  {"key": "fan_rpm", "name": "循环风扇转速", "part": "循环风扇", "unit": "rpm", "kind": "line", "digits": 0, "min_span": 500, "tested": ""}
+]

@@ -28,7 +28,7 @@ CHECK_HINTS = {
     "cam.J": "Type-C 公头 2 芯线：红 5V、黑地，量一次再插摄像头板",
     "disp.JA": "和屏幕排针同序：插座 1–4 脚 = 屏幕 1 GND、2 VCC、3 SCL、4 SDA，1 对 1 接",
     "disp.JB": "插座 1–4 脚 = 屏幕 5 RES、6 DC、7 CS、8 BL，1 对 1 接；RST 不接 GPIO（上电 RC 复位）",
-    "co2.J": "传感器 TX → 插座 3 脚（GPIO18 收），RX → 4 脚（GPIO17 发），交叉接",
+    "co2.J": "传感器 RX → 插座 3 脚（GPIO17 发），传感器 TX → 插座 4 脚（GPIO18 收）",
     "i2c0.J": "和 AHT20/30 模块排针同序：VIN、GND、SCL、SDA，1 对 1 接",
     "i2c1.J1": "同上（箱外 AHT20/30）",
     "i2c1.J2": "和 SGP41 模块排针同序：VIN、GND、SCL、SDA，1 对 1 接",

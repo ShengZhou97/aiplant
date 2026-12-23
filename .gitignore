@@ -56,3 +56,12 @@ hardware/eda/control/art/
 
 # 下单文件夹（含个人丝印图案的 Gerber）：只在本机
 order/
+
+# Bambu Studio 切片结果（大文件，按 STL 随时重切）
+cad/out/*/print/
+
+# 实时数据每秒一行的流水，只在本机
+measure/live/log/
+
+# 拓竹切片工程：里面带账号编号，只在本机（零件看 STL 和 cad/parts/）
+*.3mf

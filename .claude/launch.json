@@ -4,8 +4,25 @@
     {
       "name": "cad-preview",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "8765", "--directory", "cad/out"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8765",
+        "--directory",
+        "cad/out"
+      ],
       "port": 8765
+    },
+    {
+      "name": "live-data",
+      "runtimeExecutable": ".venv/Scripts/python.exe",
+      "runtimeArgs": [
+        "-X",
+        "utf8",
+        "measure/live/server.py"
+      ],
+      "port": 8770,
+      "url": "http://127.0.0.1:8770"
     }
   ]
 }

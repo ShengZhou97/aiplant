@@ -74,10 +74,10 @@
 | [ ] | J7 | AHT IN | XH-4A | 3V3 | GND | I2C0_SCL | I2C0_SDA | 箱内温湿度 AHT20/30（I2C0，地址 0x38）：VIN、GND、SCL、SDA，和模块排针同序（2026-12-12 人定） | 和 AHT20/30 模块排针同序：VIN、GND、SCL、SDA，1 对 1 接 |
 | [ ] | J8 | AHT OUT | XH-4A | 3V3 | GND | I2C1_SCL | I2C1_SDA | 箱外温湿度 AHT20/30（I2C1，地址 0x38）：VIN、GND、SCL、SDA，和模块排针同序（2026-12-12 人定） | 同上（箱外 AHT20/30） |
 | [ ] | J9 | SGP41 | XH-4A | 3V3 | GND | I2C1_SCL | I2C1_SDA | TVOC SGP41（I2C1）：VIN、GND、SCL、SDA，和模块排针同序（2026-12-12 人定） | 和 SGP41 模块排针同序：VIN、GND、SCL、SDA，1 对 1 接 |
-| [ ] | J10 | CO2 | XH-4A | 5V | GND | CO2_RX | CO2_TX | CO₂ MH-Z19C：1 Vin(5V)、2 GND、3 传感器 RX（←GPIO17）、4 传感器 TX（→GPIO18）——和模块 VIN、GND、RX、TX 同序（2026-12-12 人定） | 传感器 TX → 插座 3 脚（GPIO18 收），RX → 4 脚（GPIO17 发），交叉接 |
+| [ ] | J10 | CO2 | XH-4A | 5V | GND | CO2_RX | CO2_TX | CO₂ MH-Z19C：1 Vin(5V)、2 GND、3 传感器 RX（←GPIO17）、4 传感器 TX（→GPIO18）——和模块 VIN、GND、RX、TX 同序（2026-12-12 人定） | 传感器 RX → 插座 3 脚（GPIO17 发），传感器 TX → 插座 4 脚（GPIO18 收） |
 | [ ] | J11 | W.TEMP | XH-3A | 3V3 | GND | WATER_TEMP |  | 水温 DS18B20：1 红 3V3、2 黑 地、3 黄 数据 | DS18B20 红 3V3、黑地、黄数据 |
 | [ ] | J12 | FLOAT LOW | XH-2A | WATER_LOW | GND |  |  | 低水位浮球（常开款：闭合 = 有水，断开 = 缺水或断线） | 低水位浮球用**常开**款：用手托起浮球，万用表量导通 |
-| [ ] | J13 | LEAK | XH-3A | LEAK_VCC | GND | LEAK |  | 漏水检测模块：1 VCC（读数时才通电）、2 GND、3 DO | 漏水模块 VCC / GND / DO（数字输出） |
+| [ ] | J13 | LEAK | XH-3A | LEAK_VCC | GND | LEAK |  | 漏水检测比较器小板（在巴士里）：1 VCC（读数时才通电）、2 GND、3 DO；小板另一头 2 根线去箱底探头板 | 漏水模块 VCC / GND / DO（数字输出） |
 | [ ] | J14 | TOUCH | XH-2A | TOUCH | 不接 |  |  | 触摸电极（只用 1 脚，单根线，尽量短） | 只接 1 脚，一根 316 不锈钢丝 |
 | [ ] | J15 | BUTTONS | XH-4A | BTN_PAGE | BTN_MUTE | BTN_TALK | GND | 按键：1 翻页、2 静音、3 按住说话、4 地（按下接地） | 三个按键另一端都接 4 脚（地） |
 | [ ] | J16 | LED | KF301-5.0-2P | 12V | LED_LS |  |  | LED 灯板 | 灯板 + 接 1 脚（12V） |

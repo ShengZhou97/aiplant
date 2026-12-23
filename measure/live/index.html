@@ -1,0 +1,102 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>实时数据 · aiplant</title><style>
+:root{color-scheme:light;--bg:#f6f7f4;--card:#fff;--ink:#1d211c;--mu:#5f675d;--line:#dcdfd8;--s1:#257de0;--ok:#0a7a1b;--bad:#c02c2d;--warn:#8a5a00}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#141613;--card:#1b1e1a;--ink:#ecefe9;--mu:#a3aba0;--line:#363b34;--s1:#338ced;--ok:#4cc95f;--bad:#f28483;--warn:#f0b84a}}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+main{height:100vh;height:100dvh;display:grid;grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) 340px;grid-template-areas:"top top" "board board" "cards side";gap:10px;padding:10px 14px;overflow:hidden}
+h1{font-size:19px;line-height:1.3;margin:0}h2{font-size:14px;margin:0;white-space:nowrap}a{color:var(--s1)}
+.top{grid-area:top;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}.top .sp{flex:1}
+button{font:inherit;padding:5px 12px;border-radius:6px;border:1px solid var(--mu);background:var(--card);color:var(--ink);cursor:pointer}button.go{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:700}button:disabled{opacity:.5;cursor:default}:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}#st{font-weight:700}.part{color:var(--mu);font-size:12px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-width:0;min-height:0}
+#board{grid-area:board;display:flex;flex-wrap:wrap;gap:2px 22px;padding:6px 12px}#board b{font-weight:700}
+#cards{grid-area:cards;display:grid;gap:10px;min-height:0;min-width:0}
+.card{display:flex;flex-direction:column;overflow:hidden}.hd{display:flex;gap:8px;align-items:baseline}.hd .part{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.val{font-size:26px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}.val small{font-size:13px;font-weight:400;color:var(--mu);margin-left:3px}.old .val{opacity:.35}
+.plot{position:relative;flex:1;min-height:0}.plot svg{position:absolute;inset:0;width:100%;height:100%}svg text{fill:var(--mu);font-size:11px}.g{stroke:var(--line)}.l{fill:none;stroke:var(--s1);stroke-width:2;stroke-linejoin:round}.c{stroke:var(--mu)}.p{fill:var(--s1);stroke:var(--card);stroke-width:2}
+.none{position:absolute;inset:0;display:grid;place-content:center;color:var(--mu);text-align:center}
+.tip{position:absolute;top:0;pointer-events:none;background:var(--ink);color:var(--card);font-size:12px;padding:2px 7px;border-radius:5px;white-space:nowrap}
+#flags{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:4px 14px;align-content:space-evenly;flex:1;min-height:0}#flags div{min-width:0}#flags span{display:block;color:var(--mu);font-size:12px;line-height:1.3}#flags b{font-size:17px;line-height:1.25}#flags .no{font-size:14px;font-weight:400;color:var(--mu)}
+#keys{display:grid;grid-template-columns:repeat(3,1fr);flex:1;min-height:0;align-items:center;text-align:center}#keys i{display:block;width:34px;height:34px;margin:0 auto 3px;border-radius:50%;border:3px solid var(--mu);transition:background .15s}#keys .on i{background:var(--s1);border-color:var(--s1);box-shadow:0 0 0 4px color-mix(in srgb,var(--s1) 30%,transparent)}#keys .no i{border-style:dashed;opacity:.6}#keys b,#keys span{display:block;line-height:1.3}#keys span{white-space:nowrap;color:var(--mu);font-size:12px}
+#side{grid-area:side;display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:10px;min-height:0;min-width:0}
+#breath{display:grid;gap:6px}#msg{margin:0;min-height:4.4em}.acts{display:flex;flex-wrap:wrap;gap:8px}#bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}#bar i{display:block;height:100%;width:0;background:var(--s1);transition:width .4s}
+select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--mu);border-radius:6px;padding:4px 6px;min-width:0;flex:1}
+#rec .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:end}#rec label{flex:1 1 130px;font-size:12px;color:var(--mu)}#rec input{display:block;width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--mu);border-radius:6px;padding:4px 8px}#rm{margin:6px 0 0}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--bad);margin-right:6px}
+#log{display:flex;flex-direction:column}pre{font:11px/1.5 Consolas,"Microsoft YaHei",monospace;margin:4px 0 0;flex:1;min-height:0;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+@media (max-width:1000px),(max-aspect-ratio:1/1){main{grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr);grid-template-areas:"top" "board" "cards" "side"}#side{grid-template:auto/1fr 1fr}#log{display:none}#msg{min-height:3em}#rm{font-size:12px}#flags b{font-size:14px}#flags .no{font-size:12px}#flags span{line-height:1.15}#flags{gap:2px 8px}#keys i{width:24px;height:24px}.panel{padding:6px 10px}.val{font-size:22px}main{gap:8px}}
+@media (max-width:619px),(max-height:559px){main{height:auto;display:flex;flex-direction:column;overflow:visible}#cards{grid-template-columns:minmax(0,1fr)!important;grid-auto-rows:auto!important}#cards>*{grid-column:auto!important}.plot{flex:none;height:120px}#side{display:flex;flex-direction:column}#log{height:160px}}
+</style></head><body><main>
+<div class="top"><h1>实时数据</h1><span id="st" role="status">正在连接</span><span id="ai" class="part"></span><span class="sp"></span><a href="/index.html">实验记录</a><button id="port">断开串口</button></div>
+<section class="panel" id="board" aria-label="板子状态"></section>
+<div id="cards"></div>
+<div id="side">
+<section class="panel" id="breath"><div class="hd"><h2>反应测试</h2><select id="tk" aria-label="测哪个"></select></div><p id="msg" role="status"></p><div id="bar"><i></i></div><div class="acts"><button class="go" id="go">开始</button><button class="go" id="yes" hidden>有反应</button><button id="no" hidden>没反应</button><button id="cancel" hidden>取消</button><button id="tell" hidden>做完了，通知 AI</button></div></section>
+<section class="panel" id="rec"><h2>录一个实验</h2>
+<form class="row" id="r0"><label>实验名字<input id="rn" maxlength="60" required placeholder="比如：探头滴水"></label><label>怎么做的（可不填）<input id="rh" maxlength="500" placeholder="比如：每 10 秒滴一滴"></label><button class="go">开始录</button></form>
+<form class="row" id="r1" hidden><label>看到了什么（可不填）<input id="rr" maxlength="500" placeholder="比如：第一滴就报了"></label><button class="go" id="rt">做完了，通知 AI</button><button>只保存</button><button type="button" id="rx">不保存</button></form>
+<p id="rm" role="status">数据和曲线会自动放进实验记录网页。</p></section>
+<section class="panel" id="log"><h2>串口原文</h2><pre id="raw" tabindex="0"></pre></section>
+</div>
+</main><script>
+const $=q=>document.querySelector(q),WIN=300;let seq=0,S=[],off=0,sensors=[],want=true,T=null,sig='';
+const fresh=()=>S.length&&Date.now()/1000+off-S[S.length-1].t<5,last=k=>S.length?S[S.length-1][k]:null,hm=t=>new Date(t*1000).toLocaleTimeString('zh-CN',{hour12:false});
+const post=(u,d)=>fetch(u,{method:'POST',headers:{'X-Live':'1','Content-Type':'application/json'},body:JSON.stringify(d)});
+let presses={};const HX={},shown=s=>s.kind=='line'&&(s.tested||s.wired);
+function build(){const on=sensors.filter(shown);
+ $('#cards').innerHTML=on.map(s=>`<section class="panel card" id="c-${s.key}"><div class="hd"><h2>${s.name}</h2><span class="part">${s.part}${s.tested?'':' · 调试中'}</span><div class="val">--</div></div><div class="plot"><svg role="img" aria-label="${s.name}最近 5 分钟"></svg><div class="none" hidden>这个传感器现在没有读数</div><output class="tip" hidden></output></div></section>`).join('')+'<section class="panel card" id="c-keys"><div class="hd"><h2>按键</h2><span class="part">J15 · 按下就亮</span></div><div id="keys"></div></section><section class="panel card" id="c-flags"><div class="hd"><h2>开关和还没测的</h2></div><div id="flags"></div></section>';
+ for(const s of on){const p=$('#c-'+s.key+' .plot');p.onpointermove=e=>{HX[s.key]=(e.clientX-p.getBoundingClientRect().left)/p.clientWidth;draw(s)};p.onpointerleave=()=>{delete HX[s.key];draw(s)}}
+ fit()}
+// 按窗口大小选几列，让每张图尽量大；最后一格把剩下的空位占满
+function fit(){const g=$('#cards'),k=[...g.children],n=k.length;if(!n)return;let c=1,top=0;for(let i=1;i<=5;i++){const m=Math.min(g.clientWidth/i/2,g.clientHeight/Math.ceil(n/i));if(m>top+1){top=m;c=i}}
+ g.style.gridTemplateColumns=`repeat(${c},minmax(0,1fr))`;g.style.gridAutoRows='minmax(0,1fr)';for(const e of k)e.style.gridColumn='';k[n-1].style.gridColumn='span '+(Math.ceil(n/c)*c-n+1)}
+onresize=()=>{fit();drawAll()};
+function drawAll(){for(const s of sensors)if(shown(s))draw(s);flags();keys()}
+function keys(){const now=Date.now()/1000+off;$('#keys').replaceChildren(...sensors.filter(s=>s.kind=='button').map(s=>{const p=presses[s.key]||{},d=document.createElement('div'),i=document.createElement('i'),b=document.createElement('b'),n=document.createElement('span');const on=fresh()&&(p.down||(p.t&&now-p.t<.8));d.className=on?'on':s.tested?'':'no';b.textContent=s.name;n.textContent=on?'按下了':!s.tested&&!p.count?'没装':p.count?`${p.count} 次 · ${hm(p.t).slice(0,5)}`:'还没按过';d.append(i,b,n);return d}))}
+function flags(){const ok=fresh();$('#flags').replaceChildren(...sensors.filter(s=>!shown(s)&&s.kind!='button').map(s=>{const v=last(s.key),d=document.createElement('div'),n=document.createElement('span'),b=document.createElement('b');n.textContent=s.name;
+ const t=v==null?'读不到':s.kind=='flag'?(v==(s.bad??1)?s.on:s.off):v.toFixed(s.digits)+' '+s.unit;
+ if(!s.tested&&!s.wired){b.className='no';b.textContent='未测 · '+t}else{b.className=v==null||!ok?'warn':v==s.bad?'bad':'ok';b.textContent=(v==null||!ok?'◐ ':v==s.bad?'✕ ':'✓ ')+t}d.append(n,b);return d}))}
+function board(lines){const l=lines.findLast(x=>x.includes('| 目标')),B=$('#board');if(!l){B.textContent='板子状态：还没收到';return}
+ const p=l.split('|').map(x=>x.replace(/\s+/g,' ').trim()),st=p[0].split(' ').pop(),f=p.slice(3).join(' ').trim(),mk=(k,t,c)=>{const e=document.createElement('span'),b=document.createElement('b');b.textContent=t;if(c)b.className=c;e.append(k+' ',b);return e};
+ B.replaceChildren(mk('板子状态',(st=='故障'?'✕ ':'')+st,st=='故障'?'bad':''),mk('报的故障',f||'没有',f?'bad':'ok'),mk('控制目标',p[1]||''),mk('输出指令',p[2]||''))}
+function draw(s){const v=last(s.key),c=$('#c-'+s.key);if(!c)return;c.classList.toggle('old',!fresh());
+ c.querySelector('.val').innerHTML=v==null?(S.length?'读不到':'--'):v.toFixed(s.digits)+`<small>${s.unit}</small>`;
+ const g=c.querySelector('svg'),P=c.querySelector('.plot'),tip=c.querySelector('.tip'),W=P.clientWidth||400,H=P.clientHeight||120;g.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const now=Date.now()/1000+off,D=S.filter((d,i)=>d.t>now-WIN&&!(s.skip_first&&(!i||S[i-1][s.key]==null))),Y=D.map(d=>d[s.key]).filter(x=>x!=null);c.querySelector('.none').hidden=!!Y.length||!S.length;if(!Y.length){g.innerHTML='';tip.hidden=true;return}
+ let a=Math.min(...Y),b=Math.max(...Y),m=(a+b)/2,h=Math.max((b-a)*.6,s.min_span/2);const nt=Math.max(1,Math.min(5,Math.floor((H-27)/17)-1)),st=[.5,1,2,5,10,20,50,100,200,500,1e3,2e3,5e3,1e4,2e4].find(x=>2*h/x<=nt)||5e4;a=Math.floor((m-h)/st)*st;b=Math.ceil((m+h)/st)*st;
+ const x=t=>42+(t-now+WIN)/WIN*(W-50),y=q=>H-19-(q-a)/(b-a)*(H-27);let o='';for(let q=a;q<=b+1e-9;q+=st)o+=`<line class="g" x1="42" x2="${W-8}" y1="${y(q)}" y2="${y(q)}"/><text x="37" y="${y(q)+4}" text-anchor="end">${+q.toFixed(1)}</text>`;
+ for(const k of[4,3,2,1])o+=`<text x="${x(now-k*60)}" y="${H-4}" text-anchor="middle">${k}${W>420?' 分钟前':' 分'}</text>`;o+=`<text x="${W-8}" y="${H-4}" text-anchor="end">现在</text>`;
+ let d='',pt=0;for(const q of D){if(q[s.key]==null){pt=0;continue}d+=(pt&&q.t-pt<5?'L':'M')+x(q.t).toFixed(1)+','+y(q[s.key]).toFixed(1);pt=q.t}o+=`<path class="l" d="${d}"/>`;
+ const R=D.filter(q=>q[s.key]!=null),hx=HX[s.key];let e=R[R.length-1];if(hx!=null){for(const q of R)if(Math.abs(x(q.t)-hx*W)<Math.abs(x(e.t)-hx*W))e=q;o+=`<line class="c" x1="${x(e.t)}" x2="${x(e.t)}" y1="8" y2="${H-19}"/>`;tip.hidden=false;tip.textContent=hm(e.t)+'  '+e[s.key].toFixed(s.digits)+' '+s.unit;tip.style.left=Math.max(0,Math.min(x(e.t)+8,W-tip.offsetWidth))+'px'}else tip.hidden=true;
+ g.innerHTML=o+`<circle class="p" cx="${x(e.t)}" cy="${y(e[s.key])}" r="4"/>`}
+const say=(m,c='')=>{$('#msg').className=c;$('#msg').textContent=m};
+let rec=null;const rmsg=(m,c='')=>{$('#rm').className=c;$('#rm').textContent=m};
+async function tell(){try{const r=await(await post('/api/notify',{})).json();$('#tell').hidden=true;rmsg(r.listening?`✓ 已经通知 AI（${r.count} 条新记录）。回到对话里看结果。`:'◐ AI 现在没在等，留言存下了。请到对话里跟它说一声。',r.listening?'ok':'warn')}catch(e){rmsg('✕ 没通知到，小程序没有回答。','bad')}}
+$('#tell').onclick=tell;
+async function save(result,go){try{const r=await(await post('/api/rec',{do:'save',result})).json();if(r.error)return rmsg('✕ '+r.error,'bad');rmsg(r.page?'✓ 存好了。':'◐ 数据存好了，但实验记录网页没有更新成功。',r.page?'ok':'warn');const a=document.createElement('a');a.href='/index.html#rec-'+r.id;a.textContent='去实验记录里看';if(r.page)$('#rm').append(' ',a);if(go)await tell()}catch(e){rmsg('✕ 没存上，小程序没有回答。','bad')}tick()}
+function showRec(){$('#r0').hidden=!!rec;$('#r1').hidden=!rec||(rec.kind=='breath'&&!!T);$('#go').disabled=!!rec&&!T;if(rec){const n=Math.max(0,Math.round(Date.now()/1000+off-rec.start));$('#rm').className='';$('#rm').innerHTML='<i class="dot"></i>';$('#rm').append(`正在录“${rec.name}”，${Math.floor(n/60)} 分 ${n%60} 秒，${rec.count} 条读数`)}}
+$('#r0').onsubmit=async e=>{e.preventDefault();if(!fresh())return rmsg('✕ 现在没有新读数，先看上面的连接状态。','bad');const r=await(await post('/api/rec',{do:'start',name:$('#rn').value,how:$('#rh').value})).json();if(r.error)rmsg('✕ '+r.error,'bad');else $('#rr').value='';tick()};
+$('#r1').onsubmit=e=>{e.preventDefault();save($('#rr').value,e.submitter&&e.submitter.id=='rt')};
+$('#rx').onclick=async()=>{await post('/api/rec',{do:'drop'});rmsg('没有保存。');tick()};
+const btns=()=>{$('#go').hidden=!!T;for(const i of['yes','no','cancel'])$('#'+i).hidden=!T;$('#tk').disabled=!!T;if(T)$('#tell').hidden=true};
+const BH='对着传感器慢慢哈两三口气，离约 5 cm。';
+const TESTS=[{key:'co2',name:'吹气测试（CO₂）',how:'离传感器约 10 cm，慢慢吹三口气，然后离开。数字会慢慢升，等 1–2 分钟再选结果。',u:' ppm',what:'CO₂',full:1000},{key:'voc',name:'哈气测试（SGP41）',how:BH,u:'',what:'VOC 信号',full:1500},{key:'voc',name:'酒精测试（SGP41）',how:'沾了酒精的棉签拿到离传感器约 5 cm 处，停几秒再拿开，不碰传感器。',u:'',what:'VOC 信号',full:1500},{key:'rh_in',name:'哈气测试（箱内 AHT30）',how:BH,u:'%',what:'湿度',full:20},{key:'rh_out',name:'哈气测试（箱外 AHT30）',how:BH,u:'%',what:'湿度',full:20},{key:'water_c',name:'手握测试（水温探头）',how:'把探头的金属头握在手心，握约 30 秒。',u:'°C',d:1,what:'水温',full:10},{key:'touch',name:'触摸测试（钢丝电极）',how:'用手指捏住钢丝 3 秒，松开 3 秒，来回 3 次。最后选结果。',u:'',what:'触摸数值',full:20000}];
+$('#tk').innerHTML=TESTS.map((t,i)=>`<option value="${i}">${t.name}</option>`).join('');const pick=()=>TESTS[$('#tk').value],hint=()=>say('点“开始”，等两三秒，然后：'+pick().how);
+const chg=()=>{const a=T.hi-T.v0,b=T.lo-T.v0;return Math.abs(a)>=Math.abs(b)?a:b},dg=x=>x.toFixed((T&&T.test.d)||0),sg=x=>(x>0?'+':'')+dg(x);
+async function answer(yes){if(!T)return;const t=T.test,seen=T.n>0,c=seen?sg(chg())+t.u:'',r=`人看到：${yes?'有反应':'没反应'}。`+(seen?`读数：${t.what}开始 ${dg(T.v0)}${t.u}，最高 ${T.hi}${t.u}，最低 ${T.lo}${t.u}，点按钮时 ${last(t.key)??'读不到'}${t.u}。`:'这段时间没有读数。');
+ T=null;btns();$('#go').textContent='再测一次';$('#bar i').style.width='0';say(`${yes?'✓ 记下了：有反应':'✕ 记下了：没反应'}${seen?`，${t.what}最多变了 ${c}。`:'。'}`,yes?'ok':'bad');await save(r);$('#tell').hidden=false}
+$('#tk').onchange=hint;
+$('#yes').onclick=()=>answer(true);$('#no').onclick=()=>answer(false);
+$('#cancel').onclick=async()=>{T=null;btns();$('#bar i').style.width='0';await post('/api/rec',{do:'drop'});say('取消了，没有保存。');rmsg('没有保存。');tick()};
+function breath(){if(!T)return;const t=T.test,r=last(t.key);
+ if(!fresh()||r==null)return say('✕ 现在读不到这个传感器，检查插头和焊点。也可以点“取消”。','bad');
+ T.n=0;for(const q of S)if(q.t>T.start&&q[t.key]!=null){T.n++;T.hi=Math.max(T.hi,q[t.key]);T.lo=Math.min(T.lo,q[t.key])}
+ if(!T.n)return say('正在录。等两三秒，然后：'+t.how);const c=chg();$('#bar i').style.width=Math.min(100,Math.abs(c)/t.full*100)+'%';
+ say(`${t.what}开始 ${dg(T.v0)}${t.u}，现在 ${r}${t.u}，最多变了 ${sg(c)}${t.u}（没动它时只晃 ±${dg(T.nz)}${t.u}）。看曲线，再选结果。`)}
+$('#go').onclick=async()=>{const t=pick(),now=Date.now()/1000+off,B=S.filter(q=>q.t>now-10&&q[t.key]!=null);if(!fresh()||!B.length)return say('✕ 现在没有这个传感器的读数，先看上面的连接状态。','bad');
+ T={test:t,start:now,v0:B.reduce((a,q)=>a+q[t.key],0)/B.length,nz:0,hi:-1e9,lo:1e9,n:0};T.nz=Math.max(...B.map(q=>Math.abs(q[t.key]-T.v0)));btns();const r=await(await post('/api/rec',{do:'start',name:t.name,how:t.how,kind:'breath'})).json();if(r.error){T=null;btns();return say('✕ '+r.error,'bad')}breath()};
+$('#port').onclick=async()=>{await post('/api/port',{on:!want});tick()};
+let busy=false;async function tick(){if(busy)return;busy=true;try{const d=await(await fetch('/api/data?since='+seq)).json();off=d.now-Date.now()/1000;if(d.restart)S=[];S.push(...d.samples);S=S.slice(-1800);seq=d.seq;want=d.want;sensors=d.sensors;presses=d.presses||{};
+ const k=JSON.stringify(d.sensors);if(k!=sig){sig=k;build()}
+ const on=d.state=='已连接',f=fresh();$('#st').className=on&&f?'ok':on?'warn':'bad';$('#st').textContent=on?(f?'● 已连接，每秒更新':'◐ 已连接，等板子回答'):'✕ '+d.state;$('#port').textContent=want?'断开串口':'连上串口';const R=$('#raw'),end=R.scrollHeight-R.scrollTop-R.clientHeight<30;R.textContent=d.lines.join('\n');if(end)R.scrollTop=R.scrollHeight;board(d.lines);
+ rec=d.rec;$('#ai').textContent=d.ai?'AI 在等你的通知':'AI 现在没在等通知';drawAll();breath();showRec()}catch(e){$('#st').className='bad';$('#st').textContent='✕ 小程序没在运行，双击 measure/live/start_live.bat'}busy=false}
+hint();tick();setInterval(tick,400);
+</script></body></html>
