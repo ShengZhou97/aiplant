@@ -1,0 +1,9 @@
+# 工具和编译产物：本机生成，不提交
+.venv/
+.pio-core/
+.pio/
+downloads/
+
+# Wi-Fi 密码等（N5），只提交 secrets.example.h
+control/secrets.h
+bird/secrets.h
