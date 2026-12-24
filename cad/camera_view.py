@@ -35,7 +35,7 @@ PLATE = part("灯板散热铝板")
 LAMP = part("LED 植物灯板")
 BIRD = part("小鸟")
 ORIGIN = BIRD["mesh"]["origin"]
-LENS_BIRD = (20.8, 20.0)                    # 镜头孔在小鸟坐标里的 (y, z)：cad/parts/bird.py cam_frame()，CAM_Z = 20
+LENS_BIRD = tuple(json.loads((ROOT / "cad/out/bird/info.json").read_text(encoding="utf-8"))["镜头"])   # 镜头最前面在小鸟坐标里的 (y, z)，bird.py 算的
 LID_Z = part("水箱盖").get("z")
 PLANT_TOP = LAMP["z"] - 140                 # “植株顶到灯 ≥ 140mm” 那条检查用的株高上限
 CUP = part("定植杯")
@@ -95,7 +95,7 @@ def mesh_blocked(lens_layout):
     import numpy as np
     sys.path.insert(0, str(ROOT / "cad"))
     import mesh_lite
-    names = ["perch", "bird_front", "bird_back", "beak", "eye_left", "eye_right", "crest"]
+    names = ["perch", "bird_front", "bird_back", "beak", "eye_left", "eye_right", "crest", "cam_clip"]
     files = [ROOT / f"cad/out/bird/{n}.stl" for n in names]
     if not all(f.exists() for f in files):
         return None
@@ -116,7 +116,7 @@ def mesh_blocked(lens_layout):
     for q in pts:
         d = np.array(q) - L
         dist = np.linalg.norm(d); d /= dist
-        start = L + d * 1.5                              # 镜头在外壳孔里，从孔口外 1.5mm 开始算
+        start = L + d * 0.2                              # 从镜头玻璃开始算：镜头孔边、喙、树枝挡不挡都查得到
         pv = np.cross(d, e2); det = (e1 * pv).sum(1)
         ok = np.abs(det) > 1e-9
         inv = np.where(ok, 1 / np.where(ok, det, 1), 0)
@@ -156,7 +156,7 @@ def main():
         return 0 if ok else 1
     fig, axs = plt.subplots(1, 2, figsize=(15, 8.5))
     scene(axs[0], -50, 35, "原设计（12-12）：树枝短 50mm，镜头往下 35°")
-    scene(axs[1], 0, tilt, f"现在（12-17 改）：树枝加长 50mm，镜头往下 {tilt:.0f}°")
+    scene(axs[1], 0, tilt, f"现在（12-24 改）：树枝加长 62mm、小鸟抬高 19mm，镜头往下 {tilt:.0f}°")
     fig.suptitle("小鸟摄像头能看到番茄吗？（侧视，从右边看；只算遮挡，视场角待查）", fontsize=13)
     plt.tight_layout()
     out = ROOT / "docs/camera_view.png"

@@ -39,6 +39,9 @@ OK: dict[str, str] = {
     # 先按外形切齐底面，再加插销：插销本来就要伸进切掉的那块地方
     "bus.py::tri = tri.cut(outer_solid())": "猫耳底面按车顶曲面切齐，插销再伸下去插进车顶的孔",
     "bird.py::dome = cq.Workplane().sphere(3.8).translate((s * (ex - 1.2), EYE[1], EYE[2])).cut(outer())": "眼睛按头的曲面切齐，插销再伸进头里的孔",
+    "bird.py::pad = pad.cut(cyl((18.3 * math.cos(a), -4 + 18.3 * math.sin(a), z0), (0, 0, 1), 1.8, z1 - z0))": "树桩的树皮浅沟：朝树枝的几条被树枝接口盖住，只是装饰",
+    "bird.py::p = p.cut(blk(0, S + w, AY - w, AY + w, -D - 1, -D + SLOT_H))": "树枝底面的线槽：后面加 6 个挡线小舌头，每个 19 mm³；2026-12-24 量过，槽里只剩这 6 个，没有别的东西堵",
+    "bird.py::p = p.cut(blk(S - w, S + w, AY - w, AY + n2 + 1, -30 + za, za - 8 + SLOT_H).rotate((S, AY, za), (S + 1, AY, za), ang))": "树枝底面的线槽：后面加 6 个挡线小舌头，每个 19 mm³；2026-12-24 量过，槽里只剩这 6 个，没有别的东西堵",
     # 看过、影响很小、不改
     "bus.py::b = b.cut(rrect_x(yc, z, x0 - 2, d - 8, 3.0, T + 4, 1.4))": "左侧最后一个侧窗的百叶缝（y 166–186）里面被控制板托板的后滑轨（y 175.5–183）挡住 7.5mm：剩下 12.5mm 照样通风；左侧贴着展示盒，基本看不到；滑轨跟着控制板走，挪不了",
     "bus.py::b = b.cut(rrect_y(x, MOUTH_ZC, -2, 3.0, 15, T + 4, 1.4))": "格栅最左、最中间偏左两条缝（x 34、50）的里口被蜂鸣器座圆环挡住 1.3mm 宽：缝在车壳上照样是通的，声音照样出来，从外面看不出来",
@@ -84,7 +87,7 @@ def _lineage(wp) -> set[int]:
 
 
 def _export(w, fname, *a, **k):
-    if isinstance(w, cq.Workplane) and str(fname).endswith(".stl"):
+    if isinstance(w, cq.Workplane) and str(fname).endswith(".stl") and Path(fname).parent.name != "print":   # print/ 里是转过打印方向的同一个零件，不重复查
         final = w.val()
         mine = _lineage(w)
         for c in _cuts:

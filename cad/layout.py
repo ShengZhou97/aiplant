@@ -327,11 +327,11 @@ box("箱内温湿度 + CO₂ 传感器（吊在顶板下，冠层高度）", "�
 parts[-1]["mesh"] = dict(origin=SH_O, pieces=[dict(stl="cad/out/sensor_shade/shade.stl", color="#f2f2f2")])
 cyl("传感器吊线（从顶板到传感器，走铝板和右壁之间）", "传感器", W - 15, 105, SH_O[2] + _SS["h"], 6.3, Z_IN_TOP - SH_O[2] - _SS["h"] + TW, "#ffd24d",
     "铝板右边到右壁有 25mm，吊线在中间。2026-12-18 人实测 4 芯线外径 6.3：顶板原来打的 Ø4 孔要扩到 Ø7。", hole_in="wood_top", hole="Ø7 吊线孔（原 Ø4，要扩孔）")
-CAM_Z = H + 14
-CAM_W, CAM_D, CAM_H = 60, 54, 64     # 小鸟外壳（cad/parts/bird.py，2026-12-12），里面装微雪 ESP32-S3-CAM-OV5640 + 3020 喇叭
+CAM_Z = H + 33                       # = bird.py 的 PERCH_B
+CAM_W, CAM_D, CAM_H = 60, 54, 64     # 小鸟外壳（cad/parts/bird.py，2026-12-12），里面装微雪 ESP32-S3-CAM-OV5640 + 配套方形喇叭
 # 小鸟和树枝支架用打印件的真实形状（cad/parts/bird.py 的 STL，压缩后嵌进 3D 预览）。
-# 小鸟坐标：原点 = 小鸟底面中心，+y 朝植物（朝箱内），树枝底座在 y 108–142。
-BIRD_O = (CX, TOP_OY - 100, H + 14)   # 2026-12-17 树枝加长 50mm（cad/camera_view.py）：顶板前沿在小鸟坐标 y = +100
+# 小鸟坐标：原点 = 小鸟底面中心，+y 朝植物（朝箱内），树枝底座在 y 120–154。
+BIRD_O = (CX, TOP_OY - 112, H + 33)   # 顶板前沿在小鸟坐标 y = 50 + PERCH_EXT = 112；2026-12-24 直头 Type-C：小鸟抬高 14 → 33、再往前 12
 
 
 def bird_part(name, group, lo, hi, pieces, color, why):
@@ -341,9 +341,9 @@ def bird_part(name, group, lo, hi, pieces, color, why):
     parts[-1]["mesh"] = dict(origin=BIRD_O, pieces=[dict(stl=f"cad/out/bird/{n}.stl", color=c) for n, c in pieces])
 
 
-bird_part("树枝支架（顶板前沿，3D 打印）", "箱体", (-17, -21, -16), (72, 142, 0.8), [("perch", "#8a5a3b")], "#8a5a3b",
-          "底座 2 颗木螺丝拧在顶板上，树枝从小鸟右边绕过来托住它（2026-12-17：加长 50mm、改成 L 形，不挡镜头视线，cad/camera_view.py 逐条视线检查）；不连前门，开门时门从下方转过，摄像头角度不变。Type-C 线在树枝里的槽走回顶板。")
-bird_part("小鸟（微雪 ESP32-S3-CAM-OV5640 + 3020 喇叭，站在树枝支架前端）", "传感器", (-33.5, -45.2, -3), (33.5, 26.6, 69.9),
+bird_part("树枝支架（顶板前沿，3D 打印）", "箱体", (-18, -22, -42), (72, 154, 0.8), [("perch", "#8a5a3b")], "#8a5a3b",
+          "底座 2 颗木螺丝拧在顶板上，树枝从小鸟右边绕过来托住它（2026-12-17：加长 50mm、改成 L 形，不挡镜头视线，cad/camera_view.py 逐条视线检查）；不连前门，开门时门从下方转过，摄像头角度不变。Type-C 直头从树桩里竖着插进小鸟，线按进树枝底面的槽走回顶板。")
+bird_part("小鸟（微雪 ESP32-S3-CAM-OV5640 + 配套方形喇叭，站在树枝支架前端）", "传感器", (-33.5, -45.2, -3), (33.5, 26.6, 69.9),
           [("bird_back", "#f6c344"), ("bird_front", "#f6c344"), ("beak", "#e8893c"), ("eye_left", "#1a1a1a"),
            ("eye_right", "#1a1a1a"), ("crest", "#3f9a4f")], "#f6c344",
           "自带 ESP32，自己连 Wi-Fi 上传，只拉一根 5V 线。面朝植物、背对人：胸口的摄像头向下约 55° 透过前门拍整株和后板网格，背上的喇叭朝人说话。"

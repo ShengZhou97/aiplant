@@ -16,7 +16,7 @@ EDGE = pathlib.Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.e
 W, H = 1400, 1100
 
 COLORS = {"bird_front": "#f6c344", "bird_back": "#f6c344", "beak": "#ef7d2d", "eye": "#1d1a18",
-          "crest": "#3f8f3a", "perch": "#8a5a3b"}
+          "crest": "#3f8f3a", "perch": "#8a5a3b", "cam_clip": "#e9e2d0"}
 
 TPL = r"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;overflow:hidden;background:#f3ede2}</style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
@@ -46,7 +46,7 @@ const root = new THREE.Group(); root.rotation.x = -Math.PI / 2; scene.add(root);
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000), new THREE.ShadowMaterial({ opacity: .18 }));
 ground.rotation.x = -Math.PI / 2; ground.position.y = -14; ground.receiveShadow = true; scene.add(ground);
 const loader = new STLLoader();
-const hide = VIEW === 'inside' ? ['bird_back'] : [];
+const hide = VIEW === 'inside' ? ['bird_back'] : VIEW === 'cam' ? ['bird_back', 'bird_front', 'beak', 'eye_left', 'eye_right', 'crest', 'perch'] : [];
 for (const [name, b64] of Object.entries(PARTS)) {
   const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0)).buffer;
   if (hide.includes(name)) continue;
@@ -56,7 +56,7 @@ for (const [name, b64] of Object.entries(PARTS)) {
   const m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true;
   root.add(m);
 }
-if (VIEW === 'inside') {
+if (VIEW === 'inside' || VIEW === 'cam') {
   const pal = ['#4f8edc', '#7fb3ff', '#9e9e9e', '#333', '#2f8f83', '#6c757d', '#3355ff', '#ff9f43', '#ffe08a', '#ffe08a', '#ffe08a'];
   let i = 0;
   for (const [n, b] of Object.entries(DUMMIES)) {
@@ -69,6 +69,8 @@ const cams = {
   back: [[95, 85, 190], [0, 26, 10]],
   face: [[160, 75, -110], [0, 26, 0]],
   inside: [[70, 70, 160], [0, 28, 0]],
+  cam: [[70, 45, -75], [0, 30, -6]],
+  front: [[25, 5, -190], [0, 26, 0]],
 };
 const [p, t] = cams[VIEW] || cams.front;
 const cam = new THREE.PerspectiveCamera(30, W / H, 1, 3000); cam.position.set(...p); cam.lookAt(...t);
@@ -89,7 +91,7 @@ def main():
     page = OUT / "render.html"
     page.write_text(html, encoding="utf-8", newline="\n")
     print(f"写出 {page.relative_to(ROOT)}")
-    for view in ("back", "face", "inside"):
+    for view in ("back", "face", "inside", "front", "cam"):
         png = ROOT / f"docs/bird_{view}.png"
         png.unlink(missing_ok=True)
         subprocess.run([str(EDGE), "--headless", "--hide-scrollbars", f"--user-data-dir={pathlib.Path(tempfile.mkdtemp(prefix='aiplant-edge-'))}",  # 单独的配置：人的 Edge 开着时截图不会悄悄失败

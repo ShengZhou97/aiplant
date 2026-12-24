@@ -1,5 +1,38 @@
 {
- "要看": [],
+ "要看": [
+  {
+   "kind": "后来又被填上",
+   "file": "bird.py",
+   "line": 358,
+   "src": "pad = pad.cut(cyl((18.3 * math.cos(a), -4 + 18.3 * math.sin(a), z0), (0, 0, 1), 1.8, z1 - z0))",
+   "detail": "刀的位置在成品 perch.stl 里还有 2.2 mm³ 材料，在 x 17.3–19.1，y -2.7–-0.9，z -34.0–-26.0",
+   "ok": null
+  },
+  {
+   "kind": "后来又被填上",
+   "file": "bird.py",
+   "line": 380,
+   "src": "p = p.cut(blk(0, S + w, AY - w, AY + w, -D - 1, -D + SLOT_H))",
+   "detail": "刀的位置在成品 perch.stl 里还有 38.4 mm³ 材料，在 x 24.0–42.0，y -3.0–3.0，z -41.0–-39.5",
+   "ok": null
+  },
+  {
+   "kind": "后来又被填上",
+   "file": "bird.py",
+   "line": 382,
+   "src": "p = p.cut(blk(S - w, S + w, AY - w, AY + n2 + 1, -30 + za, za - 8 + SLOT_H).rotate((S, AY, za), (S + 1, AY, za), ang))",
+   "detail": "刀的位置在成品 perch.stl 里还有 76.8 mm³ 材料，在 x 47.0–53.0，y 18.4–72.3，z -39.4–-33.0",
+   "ok": null
+  },
+  {
+   "kind": "挖在空气里",
+   "file": "bird.py",
+   "line": 374,
+   "src": "p = p.cut(blk(-60, 120, 45 + E, 200 + E, -D - 10, -Bz))",
+   "detail": "这一刀只挖掉 0.000 mm³",
+   "ok": null
+  }
+ ],
  "看过没问题": [
   {
    "kind": "后来又被填上",
@@ -20,15 +53,15 @@
   {
    "kind": "后来又被填上",
    "file": "bird.py",
-   "line": 126,
+   "line": 201,
    "src": "b = outer().cut(inner())",
-   "detail": "刀的位置在成品 bird_front.stl 里还有 1755.9 mm³ 材料，在 x -18.8–18.8，y -3.0–20.0，z 2.0–55.0",
+   "detail": "刀的位置在成品 bird_front.stl 里还有 2331.8 mm³ 材料，在 x -28.0–28.0，y -7.5–13.8，z 2.0–62.0",
    "ok": "小鸟外壳掏空，里面再加摄像头座、螺丝柱"
   },
   {
    "kind": "后来又被填上",
    "file": "bird.py",
-   "line": 232,
+   "line": 326,
    "src": "dome = cq.Workplane().sphere(3.8).translate((s * (ex - 1.2), EYE[1], EYE[2])).cut(outer())",
    "detail": "刀的位置在成品 eye_left.stl 里还有 10.8 mm³ 材料，在 x -20.3–-16.8，y 8.0–10.0，z 46.0–48.0",
    "ok": "眼睛按头的曲面切齐，插销再伸进头里的孔"
