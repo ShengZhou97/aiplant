@@ -1,7 +1,8 @@
 """实时数据：读控制板串口 → 网页 http://127.0.0.1:8770/live/
 
 双击 measure/live/start_live.bat 启动；关掉那个黑窗口就停。
-只往板子发一条命令 R（打印原始读数），不会改任何输出。烧固件前先在网页上点“断开串口”。
+平时只往板子发一条命令 R（打印原始读数），不改任何输出。
+只有人在网页“水泵测试”里点按钮，才会让泵转（t 补水 / D 排水）或重启板子（停）。烧固件前先在网页上点“断开串口”。
 测好一个新传感器：在 sensors.json 里把它的 "tested" 填上日期，网页上就会出现它的卡片。
 每秒的读数存进 measure/live/log/日期.csv。
 网页上录的实验存进 measure/records/日期_时间/（data.csv + meta.json），存完自动重做实验记录网页。
@@ -51,6 +52,9 @@ def parse(line: str) -> dict | None:
 
 
 BTNS = ["btn_page", "btn_mute", "btn_talk"]
+SW = re.compile(r"补水档(\d) 水满(\d)")
+PUMP = re.compile(r"\| 灯.* 泵(\d) 气泵")
+PUMP_MAX_S = 90   # 固件补水约 80 秒自己停；超过这么久（比如排水）就由这边重启板子来停
 
 
 class Board(threading.Thread):
@@ -58,6 +62,9 @@ class Board(threading.Thread):
         super().__init__(daemon=True)
         self.want, self.state, self.samples, self.lines, self.seq = True, "正在连接", deque(maxlen=1800), deque(maxlen=30), 0
         self.held, self.kept = dict.fromkeys(BTNS, 0.0), 0.0
+        self.todo = deque()   # 网页按钮要做的事："t" "D" 或 "reset"
+        self.pump = {"on": False, "refill": None, "since": None, "note": "", "bad": False}
+        self.asked, self.used, self.again = 0.0, False, 0.0   # used：今天的 300 mL 用完了；again：重启完接着转
         self.presses = {k: {"down": False, "count": 0, "t": None} for k in BTNS}   # 从小程序启动算起
 
     def run(self):
@@ -71,16 +78,99 @@ class Board(threading.Thread):
                 self.state = f"{PORT} 被别的程序占用" if busy else f"找不到 {PORT}，USB 插好了吗"
                 time.sleep(2)
 
+    def say(self, note: str, bad=False):
+        self.pump.update(note=note, bad=bad)
+
+    def fresh(self) -> bool:
+        return self.state == "已连接" and bool(self.samples) and time.time() - self.samples[-1]["t"] < 3
+
+    def press(self, do: str) -> str:
+        """网页上的水泵按钮。返回空 = 已经排上队。"""
+        if not self.fresh():
+            return "板子没连上，按钮不起作用。要停泵就直接关 12V"
+        if do == "stop":
+            self.again = 0.0; self.todo.clear(); self.todo.append("reset"); return ""
+        if do != "run":
+            return "不认识的按钮"
+        if self.pump["on"] or self.asked or self.todo or self.again:
+            return "已经在转了"
+        if self.pump["refill"] is None:
+            return "还没读到方向开关，等两秒再点"
+        if self.samples[-1]["leak"] != 0:
+            return "漏水检测在报警或读不到，不能开泵"
+        if self.used:   # 测试用：固件每天只许补 300 mL，重启才清零。高位浮球和 80 秒上限照样在
+            self.todo.append("reset"); self.again = time.time(); return ""
+        self.todo.append("t" if self.pump["refill"] else "D"); return ""
+
+    def pump_step(self, s):
+        now = time.time()
+        while self.todo:
+            c = self.todo.popleft()
+            if c == "reset":   # 固件没有“停泵”命令：重启板子，所有输出都会先关掉
+                s.rts = True; time.sleep(0.15); s.rts = False
+                self.asked, self.used = 0.0, False
+                self.pump.update(on=False, refill=None, since=None)
+                self.say("先重启板子，约 7 秒后自动开始转" if self.again else "已停。板子重启了，几秒后恢复")
+            else:
+                s.write(c.encode() + b"\n"); self.asked = now
+                self.say("命令发出去了，等板子回答")
+        if self.again and now - self.again > 7:
+            v = self.samples[-1] if self.samples else None
+            if self.pump["refill"] is not None and v and v["t"] > self.again + 3:
+                self.again = 0.0
+                if v["leak"] != 0:
+                    self.say("漏水检测在报警或读不到，不能开泵", True)
+                else:
+                    self.todo.append("t" if self.pump["refill"] else "D")
+            elif now - self.again > 25:
+                self.again = 0.0; self.say("重启后没读到板子，没有开始转", True)
+        if self.asked and now - self.asked > 4:
+            self.asked, self.used = 0.0, True
+            self.say("板子没让泵转。今天的 300 mL 可能用完了：再点一次“开始”，会先重启再转", True)
+        if self.pump["on"] and self.pump["since"] and now - self.pump["since"] > PUMP_MAX_S:
+            self.todo.append("reset")
+
+    def pump_line(self, text: str):
+        if m := SW.search(text):
+            self.pump["refill"] = m[1] == "1"
+        if m := PUMP.search(text):
+            on = m[1] == "1"
+            if on and not self.pump["on"]:
+                self.pump["since"], self.asked = time.time(), 0.0
+                self.say("")
+            elif not on and self.pump["on"]:
+                self.pump["since"] = None
+                if not self.pump["note"]:
+                    self.say("泵停了")
+            self.pump["on"] = on
+        if "[事件] 补水完成" in text:
+            ml = re.search(r"共 (\d+)", text)
+            full = bool(ml) and int(ml[1]) < 299
+            self.used = not full
+            self.say("高位浮球断开，泵自动停了" if full else "80 秒到了，自动停了。现在各点量到 0V 是正常的，要量就再点一次开始")
+        elif "水是满的" in text:
+            self.asked = 0.0; self.say("高位浮球是“满”的，所以没转。把浮球放下再试", True)
+        elif "不能排水" in text:
+            self.asked = 0.0; self.say(text, True)
+        elif "排水完成" in text:
+            self.say("排水完成，自动停了")
+
     def session(self):
         s = serial.Serial(None, 115200, timeout=0.2)
         s.dtr = s.rts = False
         s.port = PORT
         s.open()
         try:
-            self.state, buf, nxt = "已连接", b"", 0.0
+            self.state, buf, nxt, nst = "已连接", b"", 0.0, 0.0
+            self.todo.clear()
+            self.asked = self.again = 0.0
+            self.pump.update(on=False, refill=None, since=None, note="", bad=False)
             while self.want:
                 if time.time() >= nxt:
                     s.write(b"R\n"); nxt = time.time() + 0.25   # 按键要读得快，其他读数每秒只存一次
+                self.pump_step(s)
+                if time.time() >= nst:
+                    s.write(b"s\n"); nst = time.time() + (0.5 if self.pump["on"] or self.asked else 2)   # 泵转没转在状态行里
                 buf += s.read(4096)
                 *done, buf = buf.split(b"\n")
                 for b in done:
@@ -90,6 +180,7 @@ class Board(threading.Thread):
 
     def line(self, text: str):
         v, now = parse(text), time.time()
+        self.pump_line(text)
         if v is None:
             if text:
                 self.lines.append(text)
@@ -244,7 +335,7 @@ class Web(SimpleHTTPRequestHandler):
                 since = 0
             return self.reply({"now": time.time(), "state": board.state, "want": board.want, "seq": board.seq, "restart": since == 0, "rec": rec.info(), "ai": ai_listening(),
                                "samples": [s for s in list(board.samples) if s["n"] > since], "lines": list(board.lines)[-12:],
-                               "presses": board.presses, "sensors": json.loads((LIVE / "sensors.json").read_text(encoding="utf-8"))})
+                               "presses": board.presses, "pump": board.pump, "pump_max": PUMP_MAX_S, "sensors": json.loads((LIVE / "sensors.json").read_text(encoding="utf-8"))})
         super().do_GET()
 
     def do_POST(self):
@@ -254,6 +345,9 @@ class Web(SimpleHTTPRequestHandler):
         if self.path == "/api/port":
             board.want = bool(d.get("on"))
             return self.reply({"ok": True})
+        if self.path == "/api/pump":
+            err = board.press(str(d.get("do", "")))
+            return self.reply({"error": err} if err else {"ok": True})
         if self.path == "/api/rec":
             if d.get("do") == "start":
                 err = rec.start(str(d.get("name", "")).strip(), str(d.get("how", "")).strip(), str(d.get("kind", "")))

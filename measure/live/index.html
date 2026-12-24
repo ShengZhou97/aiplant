@@ -17,8 +17,8 @@ button{font:inherit;padding:5px 12px;border-radius:6px;border:1px solid var(--mu
 .tip{position:absolute;top:0;pointer-events:none;background:var(--ink);color:var(--card);font-size:12px;padding:2px 7px;border-radius:5px;white-space:nowrap}
 #flags{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:4px 14px;align-content:space-evenly;flex:1;min-height:0}#flags div{min-width:0}#flags span{display:block;color:var(--mu);font-size:12px;line-height:1.3}#flags b{font-size:17px;line-height:1.25}#flags .no{font-size:14px;font-weight:400;color:var(--mu)}
 #keys{display:grid;grid-template-columns:repeat(3,1fr);flex:1;min-height:0;align-items:center;text-align:center}#keys i{display:block;width:34px;height:34px;margin:0 auto 3px;border-radius:50%;border:3px solid var(--mu);transition:background .15s}#keys .on i{background:var(--s1);border-color:var(--s1);box-shadow:0 0 0 4px color-mix(in srgb,var(--s1) 30%,transparent)}#keys .no i{border-style:dashed;opacity:.6}#keys b,#keys span{display:block;line-height:1.3}#keys span{white-space:nowrap;color:var(--mu);font-size:12px}
-#side{grid-area:side;display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:10px;min-height:0;min-width:0}
-#breath{display:grid;gap:6px}#msg{margin:0;min-height:4.4em}.acts{display:flex;flex-wrap:wrap;gap:8px}#bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}#bar i{display:block;height:100%;width:0;background:var(--s1);transition:width .4s}
+#side{grid-area:side;display:grid;grid-template-rows:auto auto auto minmax(0,1fr);gap:10px;min-height:0;min-width:0}
+#breath{display:grid;gap:6px}#pump{display:grid;gap:6px}#pump p{margin:0}#pst{font-size:17px;font-weight:700;padding:6px 10px;border-radius:6px;border:1px solid var(--line)}#pst.ok{background:var(--ok);color:var(--card)}#pump button{flex:1;padding:9px 12px;font-size:16px}#pstop{border-color:var(--bad);color:var(--bad);font-weight:700}#msg{margin:0;min-height:4.4em}.acts{display:flex;flex-wrap:wrap;gap:8px}#bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}#bar i{display:block;height:100%;width:0;background:var(--s1);transition:width .4s}
 select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--mu);border-radius:6px;padding:4px 6px;min-width:0;flex:1}
 #rec .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:end}#rec label{flex:1 1 130px;font-size:12px;color:var(--mu)}#rec input{display:block;width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--mu);border-radius:6px;padding:4px 8px}#rm{margin:6px 0 0}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--bad);margin-right:6px}
 #log{display:flex;flex-direction:column}pre{font:11px/1.5 Consolas,"Microsoft YaHei",monospace;margin:4px 0 0;flex:1;min-height:0;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -29,6 +29,7 @@ select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(-
 <section class="panel" id="board" aria-label="板子状态"></section>
 <div id="cards"></div>
 <div id="side">
+<section class="panel" id="pump"><div class="hd"><h2>水泵测试</h2><span class="part" id="pdir"></span></div><p id="pst" role="status">--</p><p id="pn" class="part"></p><div class="acts"><button class="go" id="prun">开始转</button><button id="pstop">停 / 重启板子</button></div></section>
 <section class="panel" id="breath"><div class="hd"><h2>反应测试</h2><select id="tk" aria-label="测哪个"></select></div><p id="msg" role="status"></p><div id="bar"><i></i></div><div class="acts"><button class="go" id="go">开始</button><button class="go" id="yes" hidden>有反应</button><button id="no" hidden>没反应</button><button id="cancel" hidden>取消</button><button id="tell" hidden>做完了，通知 AI</button></div></section>
 <section class="panel" id="rec"><h2>录一个实验</h2>
 <form class="row" id="r0"><label>实验名字<input id="rn" maxlength="60" required placeholder="比如：探头滴水"></label><label>怎么做的（可不填）<input id="rh" maxlength="500" placeholder="比如：每 10 秒滴一滴"></label><button class="go">开始录</button></form>
@@ -94,9 +95,17 @@ function breath(){if(!T)return;const t=T.test,r=last(t.key);
 $('#go').onclick=async()=>{const t=pick(),now=Date.now()/1000+off,B=S.filter(q=>q.t>now-10&&q[t.key]!=null);if(!fresh()||!B.length)return say('✕ 现在没有这个传感器的读数，先看上面的连接状态。','bad');
  T={test:t,start:now,v0:B.reduce((a,q)=>a+q[t.key],0)/B.length,nz:0,hi:-1e9,lo:1e9,n:0};T.nz=Math.max(...B.map(q=>Math.abs(q[t.key]-T.v0)));btns();const r=await(await post('/api/rec',{do:'start',name:t.name,how:t.how,kind:'breath'})).json();if(r.error){T=null;btns();return say('✕ '+r.error,'bad')}breath()};
 $('#port').onclick=async()=>{await post('/api/port',{on:!want});tick()};
-let busy=false;async function tick(){if(busy)return;busy=true;try{const d=await(await fetch('/api/data?since='+seq)).json();off=d.now-Date.now()/1000;if(d.restart)S=[];S.push(...d.samples);S=S.slice(-1800);seq=d.seq;want=d.want;sensors=d.sensors;presses=d.presses||{};
+let pump={},perr='',perrT=0;
+async function pumpDo(d){try{const r=await(await post('/api/pump',{do:d})).json();perr=r.error||'';perrT=Date.now()}catch(e){perr='小程序没有回答。要停泵就直接关 12V';perrT=Date.now()}tick()}
+$('#prun').onclick=()=>pumpDo('run');$('#pstop').onclick=()=>pumpDo('stop');
+function showPump(){const f=fresh(),n=Math.max(0,Math.round(Date.now()/1000+off-(pump.since||0))),e=$('#pst');if(Date.now()-perrT>8000)perr='';
+ $('#pdir').textContent=!f||pump.refill==null?'方向开关：读不到':'方向开关：'+(pump.refill?'补水档':'排水档');
+ e.className=!f?'warn':pump.on?'ok':'';e.textContent=!f?'◐ 读不到板子':pump.on?`● 正在让泵转 ${n} 秒，现在可以量`:'○ 泵停着，现在量了不算';
+ const m=$('#pn');m.className=perr||pump.bad?'bad':'part';m.textContent=perr||pump.note||(pump.on?'泵没动的话，就是电路后半段的问题。':'补水约 80 秒自己停，排水最多 90 秒。');
+ $('#prun').disabled=!f||pump.on||pump.refill==null;$('#prun').textContent=pump.refill===false?'开始排水':'开始补水'}
+let busy=false;async function tick(){if(busy)return;busy=true;try{const d=await(await fetch('/api/data?since='+seq)).json();off=d.now-Date.now()/1000;if(d.restart)S=[];S.push(...d.samples);S=S.slice(-1800);seq=d.seq;want=d.want;sensors=d.sensors;presses=d.presses||{};pump=d.pump||{};
  const k=JSON.stringify(d.sensors);if(k!=sig){sig=k;build()}
  const on=d.state=='已连接',f=fresh();$('#st').className=on&&f?'ok':on?'warn':'bad';$('#st').textContent=on?(f?'● 已连接，每秒更新':'◐ 已连接，等板子回答'):'✕ '+d.state;$('#port').textContent=want?'断开串口':'连上串口';const R=$('#raw'),end=R.scrollHeight-R.scrollTop-R.clientHeight<30;R.textContent=d.lines.join('\n');if(end)R.scrollTop=R.scrollHeight;board(d.lines);
- rec=d.rec;$('#ai').textContent=d.ai?'AI 在等你的通知':'AI 现在没在等通知';drawAll();breath();showRec()}catch(e){$('#st').className='bad';$('#st').textContent='✕ 小程序没在运行，双击 measure/live/start_live.bat'}busy=false}
+ rec=d.rec;$('#ai').textContent=d.ai?'AI 在等你的通知':'AI 现在没在等通知';drawAll();breath();showRec();showPump()}catch(e){$('#st').className='bad';$('#st').textContent='✕ 小程序没在运行，双击 measure/live/start_live.bat'}busy=false}
 hint();tick();setInterval(tick,400);
 </script></body></html>
