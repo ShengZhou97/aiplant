@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 330" width="960" height="330" font-family="'HarmonyOS Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8fb4e6"/></marker><marker id="arA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ffc04d"/></marker></defs>
+<rect width="960" height="330" rx="14" fill="#0c1d3c"/>
+<text x="40" y="44" fill="#ffffff" font-size="20" font-weight="700" text-anchor="start">Who does what</text>
+<text x="40" y="68" fill="#9fb6d6" font-size="13" font-weight="400" text-anchor="start">The human decides, builds and pays. AI researches, designs, draws, writes checks and keeps records. One owner per step.</text>
+<rect x="40" y="92" width="400" height="208" rx="12" fill="#11284f" stroke="#ff6fcf" stroke-width="1.5"/>
+<circle cx="74" cy="126" r="16" fill="none" stroke="#ff6fcf" stroke-width="2"/>
+<text x="74" y="132" fill="#ff6fcf" font-size="15" font-weight="700" text-anchor="middle">H</text>
+<text x="102" y="132" fill="#ffffff" font-size="16" font-weight="700" text-anchor="start">owns</text>
+<rect x="64" y="160" width="6" height="6" fill="#ff6fcf"/>
+<text x="82" y="168" fill="#dde8f7" font-size="14" font-weight="400" text-anchor="start">Decide: choose the plan and direction</text>
+<rect x="64" y="192" width="6" height="6" fill="#ff6fcf"/>
+<text x="82" y="200" fill="#dde8f7" font-size="14" font-weight="400" text-anchor="start">Build: measure, drill, solder, assemble</text>
+<rect x="64" y="224" width="6" height="6" fill="#ff6fcf"/>
+<text x="82" y="232" fill="#dde8f7" font-size="14" font-weight="400" text-anchor="start">Pay and order (AI only prepares the files)</text>
+<rect x="64" y="256" width="6" height="6" fill="#ff6fcf"/>
+<text x="82" y="264" fill="#dde8f7" font-size="14" font-weight="400" text-anchor="start">Review, accept and sign off</text>
+<rect x="520" y="92" width="400" height="208" rx="12" fill="#11284f" stroke="#3fd0ff" stroke-width="1.5"/>
+<circle cx="554" cy="126" r="16" fill="none" stroke="#3fd0ff" stroke-width="2"/>
+<text x="554" y="132" fill="#3fd0ff" font-size="15" font-weight="700" text-anchor="middle">AI</text>
+<text x="582" y="132" fill="#ffffff" font-size="16" font-weight="700" text-anchor="start">owns</text>
+<rect x="544" y="160" width="6" height="6" fill="#3fd0ff"/>
+<text x="562" y="168" fill="#dde8f7" font-size="14" font-weight="400" text-anchor="start">Research: every number has a source</text>
+<rect x="544" y="192" width="6" height="6" fill="#3fd0ff"/>
+<text x="562" y="200" fill="#dde8f7" font-size="14" font-weight="400" text-anchor="start">Design: dimensions, maths, circuit, 3D</text>
+<rect x="544" y="224" width="6" height="6" fill="#3fd0ff"/>
+<text x="562" y="232" fill="#dde8f7" font-size="14" font-weight="400" text-anchor="start">Drawings and lists: assembly, parts, PCB</text>
+<rect x="544" y="256" width="6" height="6" fill="#3fd0ff"/>
+<text x="562" y="264" fill="#dde8f7" font-size="14" font-weight="400" text-anchor="start">Write check scripts, keep the build log</text>
+<path d="M446 196L512 196" stroke="#8fb4e6" stroke-width="1.6" fill="none" marker-end="url(#ar)"/>
+<path d="M512 214L446 214" stroke="#8fb4e6" stroke-width="1.6" fill="none" marker-end="url(#ar)"/>
+<text x="479" y="186" fill="#ffc04d" font-size="12" font-weight="700" text-anchor="middle">gate</text>
+</svg>

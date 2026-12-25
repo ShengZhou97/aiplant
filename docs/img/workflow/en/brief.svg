@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 240" width="960" height="240" font-family="'HarmonyOS Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8fb4e6"/></marker><marker id="arA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ffc04d"/></marker></defs>
+<rect width="960" height="240" rx="14" fill="#0c1d3c"/>
+<text x="40" y="44" fill="#ffffff" font-size="20" font-weight="700" text-anchor="start">Step 1: ask about the limits first</text>
+<text x="40" y="68" fill="#9fb6d6" font-size="13" font-weight="400" text-anchor="start">The person gives one sentence. AI asks about these points, and only then does step 2 begin.</text>
+<path d="M40 110h190v70H100l-26 22v-22H40z" fill="#11284f" stroke="#ff6fcf" stroke-width="1.5"/>
+<text x="135" y="140" fill="#ffffff" font-size="16" font-weight="700" text-anchor="middle">One sentence</text>
+<text x="135" y="162" fill="#9fb6d6" font-size="12" font-weight="400" text-anchor="middle">“Desk tomatoes, run by AI”</text>
+<rect x="290" y="96" width="170" height="52" rx="9" fill="#11284f" stroke="#3fd0ff" stroke-width="1.5"/><text x="375.0" y="116.0" fill="#ffffff" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="middle">What</text><text x="375.0" y="136.0" fill="#9fb6d6" font-size="12" text-anchor="middle" dominant-baseline="middle">a result you can verify</text>
+<rect x="476" y="96" width="170" height="52" rx="9" fill="#11284f" stroke="#3fd0ff" stroke-width="1.5"/><text x="561.0" y="116.0" fill="#ffffff" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="middle">What not</text><text x="561.0" y="136.0" fill="#9fb6d6" font-size="12" text-anchor="middle" dominant-baseline="middle">control group? auto pH?</text>
+<rect x="662" y="96" width="170" height="52" rx="9" fill="#11284f" stroke="#3fd0ff" stroke-width="1.5"/><text x="747.0" y="116.0" fill="#ffffff" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="middle">How much</text><text x="747.0" y="136.0" fill="#9fb6d6" font-size="12" text-anchor="middle" dominant-baseline="middle">budget ¥600</text>
+<rect x="290" y="162" width="170" height="52" rx="9" fill="#11284f" stroke="#3fd0ff" stroke-width="1.5"/><text x="375.0" y="182.0" fill="#ffffff" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="middle">Where, how big</text><text x="375.0" y="202.0" fill="#9fb6d6" font-size="12" text-anchor="middle" dominant-baseline="middle">desk, 25×25×60 cm</text>
+<rect x="476" y="162" width="170" height="52" rx="9" fill="#11284f" stroke="#3fd0ff" stroke-width="1.5"/><text x="561.0" y="182.0" fill="#ffffff" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="middle">What you have</text><text x="561.0" y="202.0" fill="#9fb6d6" font-size="12" text-anchor="middle" dominant-baseline="middle">3D printer, iron</text>
+<rect x="662" y="162" width="170" height="52" rx="9" fill="#11284f" stroke="#3fd0ff" stroke-width="1.5"/><text x="747.0" y="182.0" fill="#ffffff" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="middle">Who, how often</text><text x="747.0" y="202.0" fill="#9fb6d6" font-size="12" text-anchor="middle" dominant-baseline="middle">weekly pH test</text>
+<rect x="276" y="86" width="570" height="144" rx="12" fill="none" stroke="#36507a" stroke-dasharray="5 4"/>
+<path d="M234 145L272 145" stroke="#8fb4e6" stroke-width="1.6" fill="none" marker-end="url(#ar)"/>
+<path d="M850 145L884 145" stroke="#8fb4e6" stroke-width="1.6" fill="none" marker-end="url(#ar)"/>
+<rect x="888" y="112" width="52" height="66" rx="9" fill="#2a1f0b" stroke="#ffc04d" stroke-width="1.5"/>
+<text x="914" y="141" fill="#ffc04d" font-size="15" font-weight="700" text-anchor="middle">Plan</text>
+<text x="914" y="161" fill="#ffc04d" font-size="12" font-weight="400" text-anchor="middle">chosen</text>
+</svg>

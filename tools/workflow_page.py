@@ -1,18 +1,23 @@
-"""把 docs/workflow.md 生成一个本地网页 docs/workflow.html（深蓝科技风，图文结合，单文件、不联网也能打开）。
+"""把 docs/workflow.md 生成网页 docs/workflow.html，英文版 docs/workflow.en.md 生成 docs/workflow.en.html。
 
-用法：python tools/workflow_page.py [--check]
+用法：python tools/workflow_page.py [--check | --synced]
   --check  只检查网页和示意图是不是和 workflow.md 一致，不写文件
 
 会生成：
   docs/workflow.html            网页（双击就能在浏览器里打开）
-  docs/img/workflow/*.svg       几张流程示意图（workflow.md 里也引用，在 GitHub 上也能看）
+  docs/workflow.en.html         英文网页
+  docs/img/workflow/*.svg       几张流程示意图（workflow.md 里也引用，在 GitHub 上也能看）；en/ 里是英文版
 
 网页是生成的，不要手改：要改内容就改 workflow.md（图片用 ![说明](文件) 写在每步的“项 / 内容”表下面），
 再跑一次这个脚本。图片路径相对 docs/。
+
+改了中文原文，英文也要跟着改：两边的标题、表格行数、图片对不上就报 ❌；
+只是文字变了会报 ⚠️，英文改好后运行 --synced 记下“已经对过”（记在 docs/img/workflow/en/source.txt）。
 """
 
 from __future__ import annotations
 
+import hashlib
 import html
 import importlib.util
 import re
@@ -23,7 +28,11 @@ ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
 SRC = DOCS / "workflow.md"
 OUT = DOCS / "workflow.html"
+SRC_EN = DOCS / "workflow.en.md"
+OUT_EN = DOCS / "workflow.en.html"
 IMG = DOCS / "img" / "workflow"
+SYNCED = IMG / "en" / "source.txt"
+REPO = "https://github.com/ShengZhou97/aiplant/blob/main/"
 
 FONT = "'HarmonyOS Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif"
 NUM = "Bahnschrift,'DIN Alternate','Segoe UI',sans-serif"
@@ -57,6 +66,13 @@ def icon(name: str, cls: str = "ico") -> str:
 
 
 # ───────── 行内格式 ─────────
+def repo_link(href: str) -> str:
+    """.md / .py 在网站上只是纯文本，改成指向 GitHub（那里有排版）。"""
+    if "://" in href or href.startswith("#") or not re.search(r"\.(md|py|yaml)(#.*)?$", href):
+        return href
+    return REPO + (href[3:] if href.startswith("../") else "docs/" + href)
+
+
 def inline(text: str) -> str:
     codes: list[str] = []
 
@@ -67,7 +83,7 @@ def inline(text: str) -> str:
     text = re.sub(r"`([^`]+)`", keep_code, text)
     text = html.escape(text, quote=False)
     text = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", text)
-    text = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r'<a href="\2" target="_blank">\1</a>', text)
+    text = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", lambda m: f'<a href="{repo_link(m.group(2))}" target="_blank" rel="noopener">{m.group(1)}</a>', text)
     for sym, cls in (("✅", "ok"), ("🟡", "wip"), ("⬜", "todo"), ("❌", "bad")):
         text = text.replace(sym, f'<span class="st {cls}">{sym}</span>')
     text = re.sub(r"\x00(\d+)\x00", lambda m: f"<code>{html.escape(codes[int(m.group(1))])}</code>", text)
@@ -131,9 +147,10 @@ def parse_blocks(lines: list[str]) -> list[tuple]:
 
 def owner_class(owner: str) -> str:
     o = re.split(r"[（(]", owner.replace("*", ""))[0]   # “人（AI 带着做）”算人负责
-    if "人" in o and "AI" in o:
+    human = "人" in o or "human" in o.lower()
+    if human and "AI" in o:
         return "both"
-    return "human" if "人" in o else "ai"
+    return "human" if human else "ai"
 
 
 def render_table(rows: list[list[str]], cls: str = "") -> str:
@@ -156,15 +173,75 @@ def render_figs(figs, cls: str) -> str:
     return "".join(out)
 
 
-def render_cat_grid(rows: list[list[str]]) -> str:
+def render_cat_grid(rows: list[list[str]], ui: dict) -> str:
     out = ['<div class="cat-grid">']
     for k, (kind, example, rule) in enumerate(r[:3] for r in rows[1:]):
         out.append(f'<div class="cat"><div class="cat-top">{icon(CAT_ICON[k % len(CAT_ICON)], "cat-ico")}'
                    f'<div class="cat-no">0{k + 1}</div></div><h4>{inline(kind)}</h4>'
-                   f'<div class="cat-ex"><span>实例</span>{inline(example)}</div>'
-                   f'<div class="cat-rule"><span>规则</span>{inline(rule)}</div></div>')
+                   f'<div class="cat-ex"><span>{ui["example"]}</span>{inline(example)}</div>'
+                   f'<div class="cat-rule"><span>{ui["rule"]}</span>{inline(rule)}</div></div>')
     out.append("</div>")
     return "".join(out)
+
+
+# ───────── 两种语言的界面文字 ─────────
+PIT = ("**这次的坑**", "**What went wrong**")
+UI = {
+    "zh": dict(example="实例", rule="规则", out="产出", gate="关口",
+               stats=["个步骤", "个人工拍板关口", "项一键全检", "条规矩", "个真实踩坑", "张图"],
+               page=dict(LANG="zh-CN", SRC="docs/workflow.md", HOME="index.html", HOME_T="aiplant 首页",
+                         SWITCH='<b>中文</b><a href="workflow.en.html" lang="en">English</a>',
+                         COVER_ALT="aiplant 整机渲染", COVER_CAP="案例 1 · aiplant 桌面番茄箱（渲染图，番茄是示意）",
+                         F_ALL="全部", F_HUMAN="人负责", F_AI="AI 负责", F_BOTH="人 + AI",
+                         PIPE_TIP="鼠标放在圆圈上看产出和关口，点击跳到这一步",
+                         FOOT="由 tools/workflow_page.py 从 docs/workflow.md 生成 · 改内容请改 workflow.md 再重新生成 · 点图片可以放大")),
+    "en": dict(example="Example", rule="Rule", out="Output", gate="Gate",
+               stats=["steps", "steps owned by a human", "automatic checks", "rules", "real mistakes", "pictures"],
+               page=dict(LANG="en", SRC="docs/workflow.en.md", HOME="index.en.html", HOME_T="aiplant home",
+                         SWITCH='<a href="workflow.html" lang="zh-CN">中文</a><b>English</b>',
+                         COVER_ALT="Rendering of the complete aiplant", COVER_CAP="Case 1 · aiplant (rendering; the plant is an illustration)",
+                         F_ALL="All", F_HUMAN="Human", F_AI="AI", F_BOTH="Human + AI",
+                         PIPE_TIP="Hover over a circle to see its output and gate; click to jump to the step",
+                         FOOT="Generated by tools/workflow_page.py from docs/workflow.en.md · Click a picture to enlarge it")),
+}
+
+# 示意图里的文字：中文 → 英文（漏翻会报错）
+SVG_EN = {
+    "人和 AI 的分工": "Who does what",
+    "人拍板、动手、付钱；AI 查资料、设计、出图、写检查、记录。每一步只有一个负责方。": "The human decides, builds and pays. AI researches, designs, draws, writes checks and keeps records. One owner per step.",
+    "拍板：定方案、选方向": "Decide: choose the plan and direction", "动手：量尺寸、开孔、焊接、组装": "Build: measure, drill, solder, assemble",
+    "付款下单（AI 只出下单文件）": "Pay and order (AI only prepares the files)", "审查和验收：签字": "Review, accept and sign off",
+    "查资料：每个数都要有来源": "Research: every number has a source", "设计：尺寸、计算、电路、3D": "Design: dimensions, maths, circuit, 3D",
+    "出图出表：装配、采购、PCB": "Drawings and lists: assembly, parts, PCB", "写检查脚本、记搭建记录": "Write check scripts, keep the build log",
+    "人": "H", "负责": "owns", "关口": "gate",
+    "设计只写在数据文件里，图、表、检查都由脚本生成": "The design lives in data files; scripts generate drawings, tables and checks",
+    "改一个数 → 重新生成 → 一键全检。改漏了会报 ❌，不会出现“原理图改了、接线表没改”。": "Change a number → regenerate → run all checks. Anything missed shows ❌, so schematic and wiring table cannot drift apart.",
+    "所有尺寸": "all dimensions", "每个零件": "every part", "引脚、器件": "pins, components",
+    "3D 布局、装配对账": "3D layout, assembly check", "BOM、采购表": "BOM, purchase list", "连接表、原理图、PCB": "netlist, schematic, PCB",
+    "3D 预览 + 20 项检查": "3D preview + 20 checks", "装配说明 · 立创下单表": "Assembly · LCSC list", "嘉立创EDA · Gerber": "EasyEDA · Gerber",
+    "一键": "check", "全检 ✓": "all ✓", "人改的": "edited by the human", "AI 写的脚本": "scripts written by AI", "自动生成": "generated",
+    "第 1 步：先把边界问清楚": "Step 1: ask about the limits first",
+    "人只给一句话；AI 要主动问这几件事，答清楚了才进第 2 步定方案。": "The person gives one sentence. AI asks about these points, and only then does step 2 begin.",
+    "一句需求": "One sentence", "“桌上种番茄，AI 帮着管”": "“Desk tomatoes, run by AI”",
+    "做什么": "What", "人能验收的结果": "a result you can verify", "不做什么": "What not", "对照组？自动 pH？": "control group? auto pH?",
+    "多少钱": "How much", "预算 600 元": "budget ¥600", "放哪里、多大": "Where, how big", "桌面 25×25×60": "desk, 25×25×60 cm",
+    "手上有什么": "What you have", "3D 打印机、烙铁": "3D printer, iron", "谁用、多久动一次手": "Who, how often", "每周测 pH": "weekly pH test",
+    "定": "Plan", "方案": "chosen",
+    "回退：后面发现前面的错，退回出错那一步改，再往下重跑检查": "Going back: return to the step with the mistake, fix it, rerun the checks",
+    "橙色是这次真实发生的：第 9 步发现小鸟镜头角度错 → 回第 3 步改设计 → 第 6 步改装配 → 一键全检全过。": "Orange really happened: wrong camera angle found in step 9 → design fixed in step 3 → assembly updated in step 6 → all checks passed.",
+    "设计": "Design", "按实物改": "Adjust", "装配/PCB": "Assembly", "审查": "Review", "下单": "Order", "搭建": "Build", "数据分析": "Analysis", "验收": "Accept",
+    "找不到零件": "no such part", "装不下": "too big", "审查不通过": "not passed", "搭建问题": "build issue", "设计问题": "design issue",
+    "这次：第 9 步发现镜头被挡 → 回第 3 步": "Lens blocked in step 9 → back to step 3",
+}
+
+
+def svg_en(svg: str) -> str:
+    def swap(m):
+        s = html.unescape(m.group(1))
+        if s not in SVG_EN and re.search(r"[\u4e00-\u9fff]", s):
+            raise SystemExit(f"❌ 示意图里这句还没有英文（tools/workflow_page.py 的 SVG_EN）：{s}")
+        return ">" + html.escape(SVG_EN.get(s, s)) + "</text>"
+    return re.sub(r">([^<>]*)</text>", swap, svg)
 
 
 # ───────── 流程示意图（SVG 文件，深蓝底，GitHub 上也能看）─────────
@@ -302,11 +379,12 @@ DIAGRAMS = {"split.svg": diagram_split, "dataflow.svg": diagram_dataflow,
 
 
 # ───────── 主体 ─────────
-def build() -> str:
-    blocks = parse_blocks(SRC.read_text(encoding="utf-8").splitlines())
+def build(lang: str = "zh") -> str:
+    ui = UI[lang]
+    blocks = parse_blocks((SRC if lang == "zh" else SRC_EN).read_text(encoding="utf-8").splitlines())
 
     title = next(b[1] for b in blocks if b[0] == "h1")
-    overview = next(b[1] for b in blocks if b[0] == "table" and b[1][0][:3] == ["#", "步骤", "负责"])
+    overview = next(b[1] for b in blocks if b[0] == "table" and b[1][0][:3] in (["#", "步骤", "负责"], ["#", "Step", "Owner"]))
     steps = [dict(no=r[0], name=r[1], owner=r[2], out=r[3], gate=r[4], status=r[5]) for r in overview[1:]]
     intro_q = next((b[1] for b in blocks if b[0] == "quote"), [])
 
@@ -343,20 +421,20 @@ def build() -> str:
             continue
         if kind == "h3":
             close_step()
-            m = re.match(r"第\s*(\d+)\s*步\s*·\s*(.+)", data)
+            m = re.match(r"(?:第|Step)\s*(\d+)\s*(?:步)?\s*·\s*(.+)", data)
             if not m:
                 main.append(f"<h3>{inline(data)}</h3>")
                 continue
             n, name = int(m.group(1)), m.group(2)
-            om = re.search(r"（([^）]*)）", name)
+            om = re.search(r"[（(]([^）)]*)[）)]", name)
             owner = om.group(1) if om else ""
-            short = re.sub(r"（.*", "", name).strip()
+            short = re.sub(r"[（(].*", "", name).strip()
             st = next((s["status"] for s in steps if s["no"] == str(n)), "")
             nav.append((f"step-{n}", short, str(n), 3))
-            main.append(f'<article class="step {owner_class(owner)}{" pending" if "还没做" in name else ""}" id="step-{n}">'
+            main.append(f'<article class="step {owner_class(owner)}{" pending" if re.search("还没做|not done yet", name) else ""}" id="step-{n}">'
                         f'<header><div class="step-ico">{icon(STEP_ICON[(n - 1) % 11])}</div>'
                         f'<div class="step-no">STEP<b>{n:02d}</b></div><div class="step-title">'
-                        f'<h3>{inline(short)}</h3><div class="chips"><span class="chip own">{inline(owner.split("，")[0])}</span>'
+                        f'<h3>{inline(short)}</h3><div class="chips"><span class="chip own">{inline(re.split("[，,]", owner)[0])}</span>'
                         f'<span class="chip">{inline(st)}</span></div></div></header><div class="step-body">')
             step_open = True
             continue
@@ -370,8 +448,8 @@ def build() -> str:
             last_kv = False
             continue
         if kind == "p":
-            after_pit = data.startswith("**这次的坑**") and len(data) < 60
-            cls = "pit-label" if after_pit else "pit-note" if data.startswith("**这次的坑**") else ""
+            after_pit = data.startswith(PIT) and len(data) < 90
+            cls = "pit-label" if after_pit else "pit-note" if data.startswith(PIT) else ""
             main.append(f'<p class="{cls}">{inline(data)}</p>')
             continue
         if kind == "table":
@@ -379,14 +457,14 @@ def build() -> str:
             if data is overview:
                 main.append(render_table(data, "overview"))
             elif cur_h2.startswith("4."):
-                main.append(render_cat_grid(data))
+                main.append(render_cat_grid(data, ui))
             elif after_pit:
                 pit_rows += len(data) - 1
                 main.append(render_table(data, "pit"))
-            elif data[0][0] == "规矩":
+            elif data[0][0] in ("规矩", "Rule"):
                 rules = len(data) - 1
                 main.append(render_table(data, "rules"))
-            elif data[0][0] == "项":
+            elif data[0][0] in ("项", "Item"):
                 main.append(render_table(data, "kv"))
                 last_kv = True
             else:
@@ -411,8 +489,7 @@ def build() -> str:
     n_checks = len(ca.STEPS) + 1
 
     n_human = sum(owner_class(s["owner"]) == "human" for s in steps)
-    stats = [(len(steps), "个步骤"), (n_human, "个人工拍板关口"), (n_checks, "项一键全检"),
-             (rules, "条规矩"), (pit_rows, "个真实踩坑"), (n_figs, "张图")]
+    stats = list(zip((len(steps), n_human, n_checks, rules, pit_rows, n_figs), ui["stats"]))
 
     pipeline = []
     for s in steps:
@@ -424,17 +501,20 @@ def build() -> str:
             f'<div class="ring">{icon(STEP_ICON[(no - 1) % 11], "ring-ico")}<span>{no:02d}</span></div>'
             f'<div class="nname">{html.escape(s["name"])}</div>'
             f'<div class="nown">{html.escape(s["owner"].replace("*", ""))}</div>'
-            f'<div class="tip"><b>产出</b>{inline(s["out"])}<b>关口</b>{inline(s["gate"])}</div></a>')
+            f'<div class="tip"><b>{ui["out"]}</b>{inline(s["out"])}<b>{ui["gate"]}</b>{inline(s["gate"])}</div></a>')
 
     nav_html = "".join(
         f'<a href="#{sid}" class="lv{lv}"><i>{(no.zfill(2) if lv == 3 else no) if no else "·"}</i>{html.escape(label)}</a>'
         for sid, label, no, lv in nav)
     rev = (re.search(r"(\d{4}-\d{2}-\d{2})", " ".join(intro_q)) or [None, ""])[1]
 
-    return (TEMPLATE
+    page = TEMPLATE
+    for key, value in ui["page"].items():
+        page = page.replace("{{" + key + "}}", value)
+    return (page
             .replace("{{TITLE}}", html.escape(title))
             .replace("{{REV}}", rev)
-            .replace("{{INTRO}}", "<br>".join(inline(q) for q in intro_q[:2]))
+            .replace("{{INTRO}}", re.sub(r"[、,]$", "", "<br>".join(inline(q) for q in intro_q[:2])))
             .replace("{{STATS}}", "".join(f'<div class="stat"><b data-n="{n}">{n}</b><span>{t}</span></div>' for n, t in stats))
             .replace("{{PIPELINE}}", "".join(pipeline))
             .replace("{{NAV}}", nav_html)
@@ -442,12 +522,13 @@ def build() -> str:
 
 
 TEMPLATE = r"""<!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="{{LANG}}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{TITLE}}</title>
-<!-- 由 tools/workflow_page.py 从 docs/workflow.md 生成，不要手改 -->
+<link rel="alternate" hreflang="zh-CN" href="workflow.html"><link rel="alternate" hreflang="en" href="workflow.en.html">
+<!-- 由 tools/workflow_page.py 从 {{SRC}} 生成，不要手改 -->
 <style>
 :root{--bg:#0a1834;--bg2:#0e2248;--panel:rgba(17,40,79,.62);--line:rgba(120,176,255,.20);--cyan:#3fd0ff;--mag:#ff6fcf;
 --lime:#7ee787;--amber:#ffc04d;--red:#ff6b81;--txt:#dde8f7;--dim:#8ea4c3;
@@ -468,6 +549,8 @@ code{font-family:var(--mono);font-size:.84em;color:#bfe9ff;background:rgba(63,20
 strong{color:#fff;font-weight:700}
 
 /* ── 顶部 ── */
+.top{display:flex;justify-content:space-between;padding:18px 6vw 0;font-size:14px}
+.lang a,.lang b{padding:4px 10px}.lang b{color:#fff}
 .hero{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center;padding:52px 6vw 10px}
 .tag{font:600 12px var(--num);letter-spacing:.32em;color:var(--cyan)}
 .tag:before{content:"";display:inline-block;width:8px;height:8px;margin-right:10px;background:var(--lime);border-radius:50%;box-shadow:0 0 10px var(--lime);animation:blink 1.6s infinite}
@@ -519,7 +602,7 @@ padding:10px 12px;background:#0d2146;border:1px solid var(--c);border-radius:8px
 
 /* ── 布局 ── */
 .layout{display:grid;grid-template-columns:240px 1fr;gap:36px;padding:30px 6vw 80px}
-nav{position:sticky;top:20px;align-self:start;max-height:calc(100vh - 40px);overflow:auto;padding-right:6px;font-size:13px}
+nav{position:sticky;top:20px;align-self:start;max-height:calc(100vh - 40px);overflow:auto;padding-right:6px;font-size:13px;scrollbar-width:thin;scrollbar-color:#36507a transparent}
 nav a{display:flex;gap:10px;align-items:baseline;padding:5px 10px;color:var(--dim);border-left:2px solid transparent;text-decoration:none!important}
 nav a i{font:normal 12px var(--num);color:var(--cyan);opacity:.7;min-width:18px}
 nav a.lv2{margin-top:10px;color:var(--txt);font-weight:700}
@@ -546,6 +629,7 @@ tbody tr:hover td{background:rgba(63,208,255,.04)}
 table.kv thead{display:none}
 table.kv td:first-child{width:96px;font-weight:700;color:var(--cyan);white-space:nowrap}
 table.rules td:first-child{color:#fff;white-space:nowrap}
+html[lang=en] table.rules td:first-child{white-space:normal;width:23%}
 .tbl-wrap:has(table.pit){border-color:rgba(255,107,129,.35);background:rgba(60,14,34,.35)}
 table.pit th{color:var(--red);background:rgba(255,107,129,.08);border-color:rgba(255,107,129,.25)}
 table.pit td:last-child{color:#c9f7d2}
@@ -604,6 +688,7 @@ footer{padding:22px 6vw 40px;color:var(--dim);font-size:12px;border-top:1px soli
 </style>
 </head>
 <body>
+<div class="top"><a href="../{{HOME}}">← {{HOME_T}}</a><span class="lang">{{SWITCH}}</span></div>
 <header class="hero">
   <div>
     <div class="tag">AIPLANT · ON-DEMAND MAKING · WORKFLOW<em>REV {{REV}}</em></div>
@@ -611,17 +696,17 @@ footer{padding:22px 6vw 40px;color:var(--dim);font-size:12px;border-top:1px soli
     <div class="intro">{{INTRO}}</div>
     <div class="stats">{{STATS}}</div>
   </div>
-  <div class="cover"><img src="cover.png" alt="aiplant 整机渲染"><span>案例 1 · aiplant 桌面番茄箱</span></div>
+  <div class="cover"><img src="img/site/hero.jpg" alt="{{COVER_ALT}}"><span>{{COVER_CAP}}</span></div>
 </header>
 <div class="pipe">
   <div class="pipe-head"><h2>// PIPELINE</h2>
     <div class="legend">
-      <button data-f="all" class="on"><i style="background:#fff"></i>全部</button>
-      <button data-f="human"><i style="background:var(--mag)"></i>人负责</button>
-      <button data-f="ai"><i style="background:var(--cyan)"></i>AI 负责</button>
-      <button data-f="both"><i style="background:var(--amber)"></i>人 + AI</button>
+      <button data-f="all" class="on"><i style="background:#fff"></i>{{F_ALL}}</button>
+      <button data-f="human"><i style="background:var(--mag)"></i>{{F_HUMAN}}</button>
+      <button data-f="ai"><i style="background:var(--cyan)"></i>{{F_AI}}</button>
+      <button data-f="both"><i style="background:var(--amber)"></i>{{F_BOTH}}</button>
     </div>
-    <span class="pipe-tip">鼠标放在圆圈上看产出和关口，点击跳到这一步</span></div>
+    <span class="pipe-tip">{{PIPE_TIP}}</span></div>
   <div class="pipeline">{{PIPELINE}}</div>
 </div>
 <div class="layout">
@@ -630,7 +715,7 @@ footer{padding:22px 6vw 40px;color:var(--dim);font-size:12px;border-top:1px soli
 {{MAIN}}
   </main>
 </div>
-<footer>由 tools/workflow_page.py 从 docs/workflow.md 生成 · 改内容请改 workflow.md 再重新生成 · 点图片可以放大</footer>
+<footer>{{FOOT}}</footer>
 <div class="lightbox"><img alt=""><div></div></div>
 <script>
 // 数字滚动
@@ -661,29 +746,58 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')lb.classList.remove(
 
 def outputs() -> dict[Path, str]:
     files = {IMG / name: fn() for name, fn in DIAGRAMS.items()}
+    files |= {IMG / "en" / name: svg_en(fn()) for name, fn in DIAGRAMS.items()}
     files[OUT] = build()
+    files[OUT_EN] = build("en")
     return files
+
+
+def shape(md: str) -> list[str]:
+    """文档骨架：标题级别、表格行数和列数、图片。中英文应该一样。"""
+    out = []
+    for kind, data in parse_blocks(md.splitlines()):
+        if kind == "table":
+            out.append(f"表格 {len(data)} 行 {len(data[0])} 列")
+        elif kind == "figs":
+            out.append("图 " + "、".join(src.replace("img/workflow/en/", "img/workflow/") for _, src in data))
+        elif kind == "list":
+            out.append(f"列表 {len(data)} 条")
+        elif kind != "p" and kind != "quote":
+            out.append(kind)
+    return out
 
 
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
+    zh, en = SRC.read_text(encoding="utf-8"), SRC_EN.read_text(encoding="utf-8")
+    digest = hashlib.sha256(zh.encode()).hexdigest()
+    a, b = shape(zh), shape(en)
+    if a != b:
+        k = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
+        print(f"❌ 中英文结构对不上，第 {k + 1} 块：中文 {a[k:k + 1]}，英文 {b[k:k + 1]}（改 docs/workflow.en.md）")
+        return 1
     files = outputs()
-    missing = [src for src in re.findall(r"!\[[^\]]*\]\(([^)]+)\)", SRC.read_text(encoding="utf-8"))
+    missing = [src for src in re.findall(r"!\[[^\]]*\]\(([^)]+)\)", zh + en)
                if not (DOCS / src).exists() and (DOCS / src) not in files]
     if missing:
         print("❌ workflow.md 引用的图片不存在：" + "、".join(missing))
         return 1
+    if "--synced" in sys.argv:
+        SYNCED.parent.mkdir(parents=True, exist_ok=True)
+        SYNCED.write_text(digest + "\n", encoding="utf-8", newline="\n")
+    if not SYNCED.exists() or SYNCED.read_text(encoding="utf-8").strip() != digest:
+        print("⚠️ workflow.md 改过，英文版可能要跟着改；改好后运行 python tools/workflow_page.py --synced")
     if "--check" in sys.argv:
         stale = [p for p, s in files.items() if not p.exists() or p.read_text(encoding="utf-8") != s]
         if stale:
             print("❌ 不是最新的：" + "、".join(str(p.relative_to(ROOT)) for p in stale) + "（运行 python tools/workflow_page.py）")
             return 1
-        print(f"✅ {OUT.relative_to(ROOT)} 和示意图都是最新的")
+        print("✅ 中英文流程页和示意图都是最新的")
         return 0
-    IMG.mkdir(parents=True, exist_ok=True)
     for p, s in files.items():
+        p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(s, encoding="utf-8", newline="\n")
-    print(f"已生成 {OUT.relative_to(ROOT)}（{len(files[OUT]) // 1024} KB）和 {len(DIAGRAMS)} 张示意图")
+    print(f"已生成 {OUT.name}（{len(files[OUT]) // 1024} KB）、{OUT_EN.name}（{len(files[OUT_EN]) // 1024} KB）和 {len(DIAGRAMS) * 2} 张示意图")
     return 0
 
 

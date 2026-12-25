@@ -37,6 +37,7 @@ STEPS = [
     ("控制板审核图", "tools/board_review.py", True, []),
     ("到货清点表", "tools/arrival_check.py", True, []),
     ("workflow 网页", "tools/workflow_page.py", True, []),
+    ("网站首页", "tools/site_page.py", True, []),
 ]
 
 

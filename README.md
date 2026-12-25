@@ -1,24 +1,29 @@
 # AI 桌面番茄（aiplant）
 
-> 一个用 AI 管理的桌面植物系统：控温、控湿、控水、控光，种出矮生番茄（Micro-Tom）；
-> 同时探索“许愿式硬件开发”——用自然语言描述需求，自动生成控制板的原理图、BOM 和固件引脚配置。
+**中文** | [English](README.en.md)
 
-⚠️ 项目处于早期阶段（2026-12 启动）。下文标注“规划中”的命令尚未实现，完成后会更新本文件。
+> 说一句话，和 AI 一起把它造出来。第一个案例是一台会照顾番茄的桌面种植箱：控温、控水、控光、换气，种矮生番茄（Micro-Tom）。
 
-进度见 [docs/status.md](docs/status.md)，待办见 [docs/todo.md](docs/todo.md)。
+**网站：<https://shengzhou97.github.io/aiplant/>**（流程、3D 模型、实验记录，中英文）
+
+[![整机渲染图，番茄植株是示意](docs/img/site/hero.jpg)](https://shengzhou97.github.io/aiplant/)
+
+⚠️ 正在做第 9 步“搭建”（2026-12 启动），还没有整机连续运行过。最新进展看[搭建记录](docs/build/build-log.md)，待办见 [docs/todo.md](docs/todo.md)。
 
 ## 项目组成
 
 | 部分 | 目录 | 说明 | 状态 |
 |---|---|---|---|
-| 设计文档 | `docs/` | 总体设计、验收表、开发日志 | 进行中 |
-| 模块库与供应商库 | `library/` | 可复用的模块参数和供应商数据，人和 AI 都能使用；以后拆成独立仓库 | 进行中 |
-| EDA 自动化 | `hardware/eda/` | 调用嘉立创EDA专业版 CLI（`lceda-pro`）生成原理图、跑 DRC、对比网表 | 控制板原理图已生成 |
-| 许愿工具 | `wish2hw/` | 自然语言 → 需求规格 → 网表 → 原理图 / 引脚配置 | 规划中 |
-| 固件 | `firmware/` | ESP32 实时控制（温度、湿度、光照、水泵、安全保护） | 规划中 |
-| 仿真 | `sim/` | 结露、加热功率、除湿、CO₂ 计算；以后加控制器仿真 | 进行中 |
-| CAD | `cad/` | 参数化箱体布局、干涉检查、3D 预览 | 进行中 |
-| 测试 | `tests/` | 可复现的测试案例 | 22 个，全部通过 |
+| 设计文档 | `docs/` | 总体设计、流程、验收表、搭建记录 | 进行中 |
+| 按需造物 skill | `skills/on-demand-making/` | 把整个流程做成 AI 能照着执行的步骤，带关口、评分和自测 | 可用，自测还没走完全程 |
+| 模块库与供应商库 | `library/` | 可复用的模块参数和供应商数据，每个数都有出处 | 进行中 |
+| 电路 | `hardware/` | 控制板连接表、原理图、PCB；通过嘉立创EDA专业版命令行生成 | 控制板已焊好并上电 |
+| 固件 | `firmware/` | ESP32-S3：控制板（控制 + 安全保护）和小鸟（摄像头、语音） | 台架测试中 |
+| CAD | `cad/` | 参数化箱体布局、打印件、干涉检查、3D 装配动画 | 打印和装配中 |
+| 仿真 | `sim/` | 结露、加热功率、除湿、CO₂ 计算 | 可用 |
+| 实测 | `measure/` | 传感器测试的原始数据、实验记录网页、实时数据网页 | 进行中 |
+| 电脑端 | `pc/` | 每天看照片和数据、调整设定值 | 只有需求 |
+| 测试 | `tests/`、`tools/check_all.py` | 自动测试和一键全检 | 见下面 |
 
 ## 系统架构
 
@@ -60,7 +65,24 @@ python -m venv .venv
 .venv\Scripts\python -m pytest -v
 ```
 
-预期结果：`37 passed`（不需要硬件、API key 或 EDA 客户端；仓库里已存了嘉立创EDA 导出的网表，用来做对比）。
+预期结果：全部通过（不需要硬件、API key 或 EDA 客户端；仓库里已存了嘉立创EDA 导出的网表，用来做对比）。
+
+一键全检（所有检查 + 测试，约 2 分钟）：
+
+```powershell
+.venv\Scripts\python tools\check_all.py --check
+```
+
+### 更新网站
+
+网站由 GitHub Pages 从 main 分支根目录发布，页面是生成的，不要手改：
+
+```powershell
+.venv\Scripts\python tools\workflow_page.py
+.venv\Scripts\python tools\site_page.py
+```
+
+流程页改 `docs/workflow.md`（英文 `docs/workflow.en.md`），首页改 `tools/site_page.py` 里的文字。
 
 ## 测试案例
 
@@ -77,6 +99,7 @@ python -m venv .venv
 
 ## 文档
 
+- [完整流程和踩坑复盘](docs/workflow.md)（[English](docs/workflow.en.md)）
 - [人机协作硬件开发流程](docs/process.md)：十一个步骤，每步只有一个负责方
 - [项目状态](docs/status.md)
 - [库规范（模块库 + 供应商库）](library/SPEC.md)

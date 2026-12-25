@@ -23,6 +23,18 @@
       ],
       "port": 8770,
       "url": "http://127.0.0.1:8770"
+    },
+    {
+      "name": "site",
+      "runtimeExecutable": ".venv/Scripts/python.exe",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8780",
+        "--bind",
+        "127.0.0.1"
+      ],
+      "port": 8780
     }
   ]
 }

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" width="960" height="360" font-family="'HarmonyOS Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8fb4e6"/></marker><marker id="arA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ffc04d"/></marker></defs>
+<rect width="960" height="360" rx="14" fill="#0c1d3c"/>
+<text x="40" y="44" fill="#ffffff" font-size="20" font-weight="700" text-anchor="start">The design lives in data files; scripts generate drawings, tables and checks</text>
+<text x="40" y="68" fill="#9fb6d6" font-size="13" font-weight="400" text-anchor="start">Change a number → regenerate → run all checks. Anything missed shows ❌, so schematic and wiring table cannot drift apart.</text>
+<rect x="40" y="100" width="200" height="56" rx="9" fill="#11284f" stroke="#ff6fcf" stroke-width="1.5"/><text x="140.0" y="122.0" fill="#ffffff" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="middle">cad/params.json</text><text x="140.0" y="142.0" fill="#9fb6d6" font-size="12" text-anchor="middle" dominant-baseline="middle">all dimensions</text>
+<path d="M244 128L300 128" stroke="#8fb4e6" stroke-width="1.6" fill="none" marker-end="url(#ar)"/>
+<rect x="304" y="100" width="240" height="56" rx="9" fill="#11284f" stroke="#3fd0ff" stroke-width="1.5"/><text x="424.0" y="122.0" fill="#ffffff" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="middle">layout.py · assembly.py</text><text x="424.0" y="142.0" fill="#9fb6d6" font-size="12" text-anchor="middle" dominant-baseline="middle">3D layout, assembly check</text>
+<path d="M548 128L604 128" stroke="#8fb4e6" stroke-width="1.6" fill="none" marker-end="url(#ar)"/>
+<rect x="608" y="100" width="200" height="56" rx="9" fill="#11284f" stroke="#7ee787" stroke-width="1.5"/><text x="708.0" y="128.0" fill="#ffffff" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="middle">3D preview + 20 checks</text>
+<path d="M812 128C850 128 840 216 868 216" stroke="#8fb4e6" stroke-width="1.4" fill="none"/>
+<rect x="40" y="176" width="200" height="56" rx="9" fill="#11284f" stroke="#ff6fcf" stroke-width="1.5"/><text x="140.0" y="198.0" fill="#ffffff" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="middle">hardware/bom.yaml</text><text x="140.0" y="218.0" fill="#9fb6d6" font-size="12" text-anchor="middle" dominant-baseline="middle">every part</text>
+<path d="M244 204L300 204" stroke="#8fb4e6" stroke-width="1.6" fill="none" marker-end="url(#ar)"/>
+<rect x="304" y="176" width="240" height="56" rx="9" fill="#11284f" stroke="#3fd0ff" stroke-width="1.5"/><text x="424.0" y="198.0" fill="#ffffff" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="middle">bom_report · purchase</text><text x="424.0" y="218.0" fill="#9fb6d6" font-size="12" text-anchor="middle" dominant-baseline="middle">BOM, purchase list</text>
+<path d="M548 204L604 204" stroke="#8fb4e6" stroke-width="1.6" fill="none" marker-end="url(#ar)"/>
+<rect x="608" y="176" width="200" height="56" rx="9" fill="#11284f" stroke="#7ee787" stroke-width="1.5"/><text x="708.0" y="204.0" fill="#ffffff" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="middle">Assembly · LCSC list</text>
+<path d="M812 204C850 204 840 216 868 216" stroke="#8fb4e6" stroke-width="1.4" fill="none"/>
+<rect x="40" y="252" width="200" height="56" rx="9" fill="#11284f" stroke="#ff6fcf" stroke-width="1.5"/><text x="140.0" y="274.0" fill="#ffffff" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="middle">circuit/*.yaml</text><text x="140.0" y="294.0" fill="#9fb6d6" font-size="12" text-anchor="middle" dominant-baseline="middle">pins, components</text>
+<path d="M244 280L300 280" stroke="#8fb4e6" stroke-width="1.6" fill="none" marker-end="url(#ar)"/>
+<rect x="304" y="252" width="240" height="56" rx="9" fill="#11284f" stroke="#3fd0ff" stroke-width="1.5"/><text x="424.0" y="274.0" fill="#ffffff" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="middle">netlist · schematic · pcb</text><text x="424.0" y="294.0" fill="#9fb6d6" font-size="12" text-anchor="middle" dominant-baseline="middle">netlist, schematic, PCB</text>
+<path d="M548 280L604 280" stroke="#8fb4e6" stroke-width="1.6" fill="none" marker-end="url(#ar)"/>
+<rect x="608" y="252" width="200" height="56" rx="9" fill="#11284f" stroke="#7ee787" stroke-width="1.5"/><text x="708.0" y="280.0" fill="#ffffff" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="middle">EasyEDA · Gerber</text>
+<path d="M812 280C850 280 840 216 868 216" stroke="#8fb4e6" stroke-width="1.4" fill="none"/>
+<circle cx="900" cy="216" r="34" fill="#0f2f2a" stroke="#7ee787" stroke-width="2"/>
+<text x="900" y="212" fill="#7ee787" font-size="13" font-weight="700" text-anchor="middle">check</text>
+<text x="900" y="230" fill="#7ee787" font-size="13" font-weight="700" text-anchor="middle">all ✓</text>
+<text x="40" y="342" fill="#ff6fcf" font-size="12" font-weight="400" text-anchor="start">edited by the human</text>
+<text x="304" y="342" fill="#3fd0ff" font-size="12" font-weight="400" text-anchor="start">scripts written by AI</text>
+<text x="608" y="342" fill="#7ee787" font-size="12" font-weight="400" text-anchor="start">generated</text>
+</svg>

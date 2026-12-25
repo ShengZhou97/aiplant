@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>按需造物 workflow：从一句需求到做出来的小设备</title>
+<link rel="alternate" hreflang="zh-CN" href="workflow.html"><link rel="alternate" hreflang="en" href="workflow.en.html">
 <!-- 由 tools/workflow_page.py 从 docs/workflow.md 生成，不要手改 -->
 <style>
 :root{--bg:#0a1834;--bg2:#0e2248;--panel:rgba(17,40,79,.62);--line:rgba(120,176,255,.20);--cyan:#3fd0ff;--mag:#ff6fcf;
@@ -25,6 +26,8 @@ code{font-family:var(--mono);font-size:.84em;color:#bfe9ff;background:rgba(63,20
 strong{color:#fff;font-weight:700}
 
 /* ── 顶部 ── */
+.top{display:flex;justify-content:space-between;padding:18px 6vw 0;font-size:14px}
+.lang a,.lang b{padding:4px 10px}.lang b{color:#fff}
 .hero{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center;padding:52px 6vw 10px}
 .tag{font:600 12px var(--num);letter-spacing:.32em;color:var(--cyan)}
 .tag:before{content:"";display:inline-block;width:8px;height:8px;margin-right:10px;background:var(--lime);border-radius:50%;box-shadow:0 0 10px var(--lime);animation:blink 1.6s infinite}
@@ -76,7 +79,7 @@ padding:10px 12px;background:#0d2146;border:1px solid var(--c);border-radius:8px
 
 /* ── 布局 ── */
 .layout{display:grid;grid-template-columns:240px 1fr;gap:36px;padding:30px 6vw 80px}
-nav{position:sticky;top:20px;align-self:start;max-height:calc(100vh - 40px);overflow:auto;padding-right:6px;font-size:13px}
+nav{position:sticky;top:20px;align-self:start;max-height:calc(100vh - 40px);overflow:auto;padding-right:6px;font-size:13px;scrollbar-width:thin;scrollbar-color:#36507a transparent}
 nav a{display:flex;gap:10px;align-items:baseline;padding:5px 10px;color:var(--dim);border-left:2px solid transparent;text-decoration:none!important}
 nav a i{font:normal 12px var(--num);color:var(--cyan);opacity:.7;min-width:18px}
 nav a.lv2{margin-top:10px;color:var(--txt);font-weight:700}
@@ -103,6 +106,7 @@ tbody tr:hover td{background:rgba(63,208,255,.04)}
 table.kv thead{display:none}
 table.kv td:first-child{width:96px;font-weight:700;color:var(--cyan);white-space:nowrap}
 table.rules td:first-child{color:#fff;white-space:nowrap}
+html[lang=en] table.rules td:first-child{white-space:normal;width:23%}
 .tbl-wrap:has(table.pit){border-color:rgba(255,107,129,.35);background:rgba(60,14,34,.35)}
 table.pit th{color:var(--red);background:rgba(255,107,129,.08);border-color:rgba(255,107,129,.25)}
 table.pit td:last-child{color:#c9f7d2}
@@ -161,14 +165,15 @@ footer{padding:22px 6vw 40px;color:var(--dim);font-size:12px;border-top:1px soli
 </style>
 </head>
 <body>
+<div class="top"><a href="../index.html">← aiplant 首页</a><span class="lang"><b>中文</b><a href="workflow.en.html" lang="en">English</a></span></div>
 <header class="hero">
   <div>
     <div class="tag">AIPLANT · ON-DEMAND MAKING · WORKFLOW<em>REV 2026-12-17</em></div>
     <h1>按需造物 workflow：从一句需求到做出来的小设备</h1>
-    <div class="intro">2026-12-17 写。拿 aiplant（桌面水培番茄箱）从 12-08 到 12-17 的真实记录复盘出来：git log 全部 29 次提交、<br><a href="devlog.md" target="_blank">devlog.md</a>、<a href="status.md" target="_blank">status.md</a>、<a href="build/build-log.md" target="_blank">build/build-log.md</a>、<a href="step9-build.md" target="_blank">step9-build.md</a>、</div>
-    <div class="stats"><div class="stat"><b data-n="11">11</b><span>个步骤</span></div><div class="stat"><b data-n="5">5</b><span>个人工拍板关口</span></div><div class="stat"><b data-n="16">16</b><span>项一键全检</span></div><div class="stat"><b data-n="12">12</b><span>条规矩</span></div><div class="stat"><b data-n="41">41</b><span>个真实踩坑</span></div><div class="stat"><b data-n="16">16</b><span>张图</span></div></div>
+    <div class="intro">2026-12-17 写。拿 aiplant（桌面水培番茄箱）从 12-08 到 12-17 的真实记录复盘出来：git log 全部 29 次提交、<br><a href="https://github.com/ShengZhou97/aiplant/blob/main/docs/devlog.md" target="_blank" rel="noopener">devlog.md</a>、<a href="https://github.com/ShengZhou97/aiplant/blob/main/docs/status.md" target="_blank" rel="noopener">status.md</a>、<a href="https://github.com/ShengZhou97/aiplant/blob/main/docs/build/build-log.md" target="_blank" rel="noopener">build/build-log.md</a>、<a href="https://github.com/ShengZhou97/aiplant/blob/main/docs/step9-build.md" target="_blank" rel="noopener">step9-build.md</a></div>
+    <div class="stats"><div class="stat"><b data-n="11">11</b><span>个步骤</span></div><div class="stat"><b data-n="5">5</b><span>个人工拍板关口</span></div><div class="stat"><b data-n="17">17</b><span>项一键全检</span></div><div class="stat"><b data-n="12">12</b><span>条规矩</span></div><div class="stat"><b data-n="41">41</b><span>个真实踩坑</span></div><div class="stat"><b data-n="16">16</b><span>张图</span></div></div>
   </div>
-  <div class="cover"><img src="cover.png" alt="aiplant 整机渲染"><span>案例 1 · aiplant 桌面番茄箱</span></div>
+  <div class="cover"><img src="img/site/hero.jpg" alt="aiplant 整机渲染"><span>案例 1 · aiplant 桌面番茄箱（渲染图，番茄是示意）</span></div>
 </header>
 <div class="pipe">
   <div class="pipe-head"><h2>// PIPELINE</h2>
@@ -206,7 +211,7 @@ footer{padding:22px 6vw 40px;color:var(--dim);font-size:12px;border-top:1px soli
 </div></article>
 <article class="step human" id="step-2"><header><div class="step-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M7.5 12.5l3 3 6-7"/></svg></div><div class="step-no">STEP<b>02</b></div><div class="step-title"><h3>定方案</h3><div class="chips"><span class="chip own">人</span><span class="chip"><span class="st ok">✅</span> 12-08</span></div></div></header><div class="step-body">
 <div class="step-top"><div><div class="tbl-wrap"><table class="kv"><thead><tr><th>项</th><th>内容</th></tr></thead><tbody><tr><td>输入</td><td>第 1 步的讨论</td></tr><tr><td>输出</td><td><code>docs/design.md</code>（方案）、<code>docs/acceptance.md</code>（验收表：每个目标怎么测、什么算过）、devlog 里的头脑风暴总结</td></tr><tr><td>负责</td><td><strong>人</strong>拍板（AI 起草）</td></tr><tr><td>关口</td><td>人确认 → 提交一次</td></tr><tr><td>检查</td><td>人工：验收表每一条都有“验收方法”和“通过标准”</td></tr></tbody></table></div></div><div class="figs side"><figure class="photo"><img src="cover.png" alt="方案定下来以后的整机渲染：展示盒 + 番茄巴士控制盒 + 小鸟摄像头" loading="lazy"><figcaption>方案定下来以后的整机渲染：展示盒 + 番茄巴士控制盒 + 小鸟摄像头</figcaption></figure></div></div>
-<p class="pit-note"><strong>这次的坑</strong>：方案改了 v1 → v1.1 → v1.3（加屏幕和关怀、取消对照组）。这是正常的；关键是每次改都写进 design.md 和 devlog，不在聊天里丢掉。</p>
+<p class="pit-label"><strong>这次的坑</strong>：方案改了 v1 → v1.1 → v1.3（加屏幕和关怀、取消对照组）。这是正常的；关键是每次改都写进 design.md 和 devlog，不在聊天里丢掉。</p>
 </div></article>
 <article class="step ai" id="step-3"><header><div class="step-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/></svg></div><div class="step-no">STEP<b>03</b></div><div class="step-title"><h3>设计</h3><div class="chips"><span class="chip own">AI</span><span class="chip"><span class="st ok">✅</span> 12-08 起</span></div></div></header><div class="step-body">
 <div class="step-top"><div><div class="tbl-wrap"><table class="kv"><thead><tr><th>项</th><th>内容</th></tr></thead><tbody><tr><td>输入</td><td>design.md、acceptance.md；人给的实物尺寸（展示盒、水桶……）</td></tr><tr><td>输出</td><td><code>cad/params.json</code>（所有尺寸）、<code>cad/layout.py</code> → 3D 预览网页 + 检查；<code>sim/thermal.py</code> → 热计算报告；<code>hardware/circuit/system.yaml</code>（引脚、功率预算、安全联锁）；<code>docs/step3-design.md</code>（每个设计为什么这样）</td></tr><tr><td>负责</td><td>AI</td></tr><tr><td>关口</td><td>布局检查全过、热计算全过、每个零件写了设计理由</td></tr><tr><td>检查脚本</td><td><code>cad/layout.py</code>（现在 20 项：灯距、水量、干涉、开孔只在顶板、填充率……）、<code>sim/thermal.py --check</code>、<code>pytest tests/test_layout.py tests/test_thermal.py tests/test_pins.py</code></td></tr></tbody></table></div></div><div class="figs side"><figure class="photo"><img src="water_path.png" alt="水路：一根食品级硅胶管，蠕动泵正转补水、反转排水；高水位浮球硬件停泵" loading="lazy"><figcaption>水路：一根食品级硅胶管，蠕动泵正转补水、反转排水；高水位浮球硬件停泵</figcaption></figure><figure class="photo"><img src="air_path.png" alt="气路：增氧、吹气、换气、循环 4 路" loading="lazy"><figcaption>气路：增氧、吹气、换气、循环 4 路</figcaption></figure></div></div>
@@ -224,7 +229,7 @@ footer{padding:22px 6vw 40px;color:var(--dim);font-size:12px;border-top:1px soli
 <div class="tbl-wrap"><table class="pit"><thead><tr><th>发生了什么</th><th>后来怎么防</th></tr></thead><tbody><tr><td>高水位浮球触点只有 0.5A，原来直接串在泵电源里</td><td>每个开关、继电器、MOSFET 都核对额定电流 ≥ 实际电流</td></tr><tr><td>GPIO20 复位时带 USB 上拉，如果读泵栅极，开机时泵可能自己转</td><td>改读方向开关；<strong>加测试防回退</strong>（<code>test_pins.py</code>）</td></tr><tr><td>选了 DFN 封装 MOSFET，后来人说只能用烙铁</td><td>选封装前先问人能焊什么（烙铁 / 热风枪 / 嘉立创贴片）</td></tr><tr><td>想把高水位信号挪到 PCF8574，它的弱上拉会读错甚至抬高泵栅极</td><td>安全信号不进 IO 扩展；先给人看方案再改（eda-workflow 第 2 节）</td></tr></tbody></table></div>
 </div></article>
 <article class="step ai" id="step-6"><header><div class="step-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="1.5"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg></div><div class="step-no">STEP<b>06</b></div><div class="step-title"><h3>装配、电路板、采购资料</h3><div class="chips"><span class="chip own">AI</span><span class="chip"><span class="st ok">✅</span> 12-09–12-12</span></div></div></header><div class="step-body">
-<p class="">这一步最长，分四块：装配、电路（原理图 → PCB）、采购、安全表。电路这一段的细节见 <a href="eda-workflow.md" target="_blank">eda-workflow.md</a>。</p>
+<p class="">这一步最长，分四块：装配、电路（原理图 → PCB）、采购、安全表。电路这一段的细节见 <a href="https://github.com/ShengZhou97/aiplant/blob/main/docs/eda-workflow.md" target="_blank" rel="noopener">eda-workflow.md</a>。</p>
 <div class="step-top"><div><div class="tbl-wrap"><table class="kv"><thead><tr><th>项</th><th>内容</th></tr></thead><tbody><tr><td>输入</td><td>第 5 步的设计和 BOM</td></tr><tr><td>输出</td><td><strong>装配</strong>：<code>cad/assembly.yaml</code> → <code>docs/assembly.md</code> + 3D 分步动画、开孔表、<code>cad/top_board.py</code> 顶板图；<strong>电路</strong>：<code>netlist.json</code>、<code>docs/wiring.md</code>、EDA 原理图和 PCB、Gerber、<code>docs/board-review.md</code>；<strong>采购</strong>：<code>docs/purchase.md</code>、<code>lcsc-bom.csv</code>、<code>lcsc-mall-bom.csv</code>；<strong>安全</strong>：<code>docs/safety-checklist.md</code></td></tr><tr><td>负责</td><td>AI</td></tr><tr><td>关口</td><td>装配用料 = BOM 数量；原理图网表和连接表 0 处不同；PCB DRC 0、飞线 0、网表一致；人看过 Gerber 预览图</td></tr><tr><td>检查脚本</td><td><code>cad/assembly.py</code>、<code>hardware/circuit/netlist.py</code>、<code>schematic.py</code>、<code>pcb.py</code>、<code>tools/purchase.py</code>、<code>tools/board_review.py</code>、<code>pytest tests/test_netlist.py tests/test_assembly_purchase.py</code>；EDA 里 <code>draw.py</code>、<code>pcb_run.py --step all</code>（要人登录，不在一键全检里）</td></tr></tbody></table></div></div><div class="figs side"><figure class="photo"><img src="schematic_v3_P1.png" alt="原理图第 1 页：按功能块排版、块内画真实导线" loading="lazy"><figcaption>原理图第 1 页：按功能块排版、块内画真实导线</figcaption></figure><figure class="photo"><img src="pcb_3d_top.png" alt="控制板 PCB 3D：150×100mm 两层，DRC 0、网表一致" loading="lazy"><figcaption>控制板 PCB 3D：150×100mm 两层，DRC 0、网表一致</figcaption></figure><figure class="photo"><img src="bus_front.png" alt="番茄巴士控制盒（3D 打印），屏幕当挡风玻璃" loading="lazy"><figcaption>番茄巴士控制盒（3D 打印），屏幕当挡风玻璃</figcaption></figure></div></div>
 <p class="pit-label"><strong>这次的坑</strong></p>
 <div class="tbl-wrap"><table class="pit"><thead><tr><th>发生了什么</th><th>怎么发现的</th><th>后来怎么防</th></tr></thead><tbody><tr><td>第一版原理图“太像 AI”：每个引脚一段短线加标签</td><td>人看图</td><td>按功能块排版、块内画真实导线（<code>schematic.py</code>）</td></tr><tr><td>电容旋转 90° 后电源和地接反，一次报 101 个错</td><td>画前坐标连通检查</td><td>画之前先在 Python 里按坐标重算连通关系，必须和连接表一致</td></tr><tr><td>第一次自动布线地线走成 0.3mm、大电流走细过孔；人说布线“有点菜”</td><td>人看图</td><td>布线前先学布线规则；大电流铜先手画锁定，再自动布线</td></tr><tr><td>底层丝印镜像了两次（字反了）；XH 插座外壳伸出板边</td><td><strong>看 3D 图</strong>，DRC 不管</td><td>每次都导出 3D / 预览图给人看，DRC 过了不等于对</td></tr><tr><td>极速布线把线压在相邻焊盘上</td><td>DRC</td><td>加修补步骤：删掉有间距错误的线，用常规引擎重布</td></tr><tr><td>2oz 铜要求焊环 ≥ 0.254mm，原过孔只有 0.152</td><td>人问“外层铜厚是什么”，AI 去查嘉立创工艺页</td><td>下单参数（铜厚等）一定对照工厂工艺页；<code>pcb.py</code> 加焊环检查</td></tr><tr><td>云端工程：客户端没登录导入返回 false；源数据接口的导线不存云端</td><td>试错</td><td>记进 eda-workflow 第 4 节；改用画布接口补画，失败自动重试</td></tr><tr><td>“35°C 温控器”改掉后好几处文档还留着；进气管写“平时盖住”但排气扇是自动开的</td><td>人读文档</td><td>改设计后全文搜旧值；每个需要人动手的步骤问“多久一次、忘了会怎样”</td></tr><tr><td>立创换编号后采购表位号错</td><td>人上传配单时</td><td>修 bug + 加测试</td></tr><tr><td>热计算报告还是旧水箱的数</td><td>一键全检 <code>--check</code> 第一次跑</td><td>生成物过期也算失败</td></tr></tbody></table></div>
@@ -262,7 +267,7 @@ footer{padding:22px 6vw 40px;color:var(--dim);font-size:12px;border-top:1px soli
 <p class=""><strong>人发现的设计错误</strong>（AI 没先发现，人指出来的）：原理图太像 AI、布线太菜、板子太多太麻烦、计泡器画错、BOM 漏进气管（理一遍时）、气石多算、灯板悬空、树枝挡镜头、2oz 焊环（人的问题引出）、冬天 0°C 不够（人的问题引出）。第三块（评分）会用到这份清单。</p>
 </section>
 <section id="sec-17"><h2><span class="h2-no">06</span>现在还没做到的（skill 化时要补）</h2>
-<ul><li>第 10、11 步还没走过，没有真实数据。</li><li>一键全检里的脚本都是 aiplant 专用的（热计算、小鸟视线、顶板图）；通用部分（BOM 对账、网表对比、装配对账、到货清点）还没从 aiplant 目录里分出来（<a href="todo.md" target="_blank">todo.md</a> 第 2 条）。</li><li>嘉立创EDA 那一段要人登录，不在一键全检里。</li><li>还没有“过时文字检查”和“BOM 必填：为什么要 / 人有没有”（<a href="workflow-automation.md" target="_blank">workflow-automation.md</a> 第二节 2、3 条）。</li><li>一键全检还没接进提交前检查或 GitHub CI。</li></ul>
+<ul><li>第 10、11 步还没走过，没有真实数据。</li><li>一键全检里的脚本都是 aiplant 专用的（热计算、小鸟视线、顶板图）；通用部分（BOM 对账、网表对比、装配对账、到货清点）还没从 aiplant 目录里分出来（<a href="https://github.com/ShengZhou97/aiplant/blob/main/docs/todo.md" target="_blank" rel="noopener">todo.md</a> 第 2 条）。</li><li>嘉立创EDA 那一段要人登录，不在一键全检里。</li><li>还没有“过时文字检查”和“BOM 必填：为什么要 / 人有没有”（<a href="https://github.com/ShengZhou97/aiplant/blob/main/docs/workflow-automation.md" target="_blank" rel="noopener">workflow-automation.md</a> 第二节 2、3 条）。</li><li>一键全检还没接进提交前检查或 GitHub CI。</li></ul>
 </section>
   </main>
 </div>
