@@ -1,8 +1,9 @@
-# aiplant: a desktop tomato box, built together with AI
+# On-demand making: building a device with AI, with a desktop tomato box (aiplant) as the example
 
 [中文](README.md) | **English**
 
-> Say what you want and build it with AI. The first case is a desktop box that looks after a dwarf tomato (Micro-Tom): heat, water, light and air.
+> A process for building hardware with AI. A person describes the need at a computer, decides and builds; AI researches, designs, writes the firmware and makes the drawings.
+> aiplant, the box in the picture, is the first example. Its own job is to look after a dwarf tomato (Micro-Tom): heat, water, light and air.
 
 **Website: <https://shengzhou97.github.io/aiplant/index.en.html>** (process, 3D models and test records)
 

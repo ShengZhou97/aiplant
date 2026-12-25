@@ -1,4 +1,4 @@
-# On-demand making: from one sentence to a working device
+# On-demand making: from an idea to a device, with a tomato box as the example
 
 > Written 2026-12-17. This is a retrospective of what actually happened on aiplant (a desktop hydroponic tomato box) from Dec 8 to Dec 17: all 29 commits in the git log,
 > [devlog.md](devlog.md), [status.md](status.md), [build/build-log.md](build/build-log.md), [step9-build.md](step9-build.md),

@@ -23,20 +23,29 @@ AS_OF = "2026-12-25"
 
 # 每一段都是 (中文, 英文)
 T = {
-    "title": ("aiplant：和 AI 一起造一台会照顾番茄的桌面种植箱", "aiplant: a desktop tomato box, built together with AI"),
-    "desc": ("从一句话需求到真的做出来：AI 负责设计，人负责拍板和动手。全过程公开。",
-             "From one sentence to a real device: AI does the design, a person decides and builds. The whole process is public."),
+    "title": ("按需造物：和 AI 一起做小设备，以桌面番茄箱为例",
+             "On-demand making: building a device with AI, with a desktop tomato box as the example"),
+    "desc": ("一套人和 AI 合作做硬件的流程，用一台真实的桌面番茄种植箱从头走一遍。全过程公开。",
+             "A process for people and AI to build hardware together, shown on one real example: a desktop tomato box. Everything is public."),
+    "logo": ("按需造物", "On-demand making"),
     "nav_flow": ("流程", "Process"), "nav_look": ("看模型", "Models"), "nav_now": ("进度", "Progress"),
-    "h1": ("说一句话，<br>和 AI 一起把它造出来", "Say what you want.<br>Build it with AI."),
-    "lead": ("第一个案例是 aiplant：放在桌上的番茄种植箱，自己补光、补水、控温、换气。AI 查资料、画电路板、写固件、出装配图；人拍板、付钱、动手做。",
-             "The first case is aiplant, a tomato box for your desk that handles its own light, water, heat and air. AI does the research, circuit board, firmware and assembly drawings. A person decides, pays and builds."),
-    "cta1": ("看它是怎么做出来的", "See how it was made"), "cta2": ("转动 3D 模型", "Turn the 3D model"),
+    "h1": ("和 AI 一起做小设备，<br>以桌面番茄箱为例",
+             "Building a device with AI.<br>The example: a tomato box."),
+    "lead": ("按需造物是一套人和 AI 合作做硬件的流程：人在电脑上提需求、拍板，再动手做；AI 查资料、画电路板、写固件、出装配图。图里的番茄箱 aiplant 是用它做的第一个例子，功能是照顾番茄。",
+             "On-demand making is a process for building hardware with AI. A person describes the need at a computer, makes the decisions and does the building. AI does the research, circuit board, firmware and assembly drawings. The box in the picture, aiplant, is the first example. Its own job is to look after a tomato."),
+    "cta1": ("看番茄箱是怎么做出来的",
+             "See how the box was made"), "cta2": ("转动番茄箱 3D 模型",
+             "Turn the box in 3D"),
+    "tag": ("例子：桌面番茄箱", "The example: a tomato box"),
     "hero_alt": ("整机渲染图：透明种植箱、站在箱顶的小鸟摄像头、旁边的番茄巴士控制盒", "Rendering: a clear plant box, a bird camera on top and a tomato-bus control box beside it"),
-    "hero_cap": ("按真实设计尺寸渲染，番茄植株是示意", "Rendered from the real design data; the plant is an illustration"),
-    "flow_h": ("11 步，每一步只有一个负责方", "11 steps, one owner for each"),
-    "flow_p": ("粉色由人负责，蓝色由 AI 负责。带勾的已经完成，闪动的正在做。点一步看它的产出、关口和踩过的坑。",
-               "Pink steps belong to the human, blue ones to AI. A tick means done, a pulse means in progress. Click a step for its output, its gate and what went wrong."),
-    "parts_h": ("箱子里外有什么", "What is in it"),
+    "hero_cap": ("图按真实设计尺寸渲染，番茄植株是示意",
+             "Rendered from the real design data; the plant is an illustration"),
+    "flow_h": ("做这台番茄箱，分 11 步",
+             "The tomato box in 11 steps"),
+    "flow_p": ("每一步只有一个负责方：粉色是人，蓝色是 AI，黄色是一起做。带勾的已经完成，闪动的正在做。点一步看它的产出、关口和踩过的坑。",
+             "Every step has one owner: pink is the human, blue is AI, and yellow is shared. A tick means done, a pulse means in progress. Click a step for its output, its gate and what went wrong."),
+    "parts_h": ("这台番茄箱里外有什么",
+             "What is in the tomato box"),
     "bus_h": ("番茄巴士", "The tomato bus"),
     "bus_p": ("停在箱子旁边的控制盒。电路板、12 V 电源、水泵和气泵都在车里，屏幕是它的脸：缺水、过热时表情会变。",
               "The control box parked beside the plant. It carries the circuit board, the 12 V supply, the water pump and the air pump. The screen is its face, and the expression changes when water runs low or it gets too hot."),
@@ -54,7 +63,8 @@ T = {
     "l_solder": ("焊接助手", "Soldering guide"), "l_solder_p": ("按顺序点亮每个要焊的元件", "Lights up each component in soldering order"),
     "l_wire": ("接线助手", "Wiring guide"), "l_wire_p": ("每根线接哪里、插头怎么压", "Where every wire goes and how to crimp it"),
     "zh_only": ("", "in Chinese"),
-    "now_h": ("现在做到哪", "Where it stands"),
+    "now_h": ("番茄箱做到哪了",
+             "Where the tomato box stands"),
     "now_p": (f"截至 {AS_OF}，第 9 步“搭建”正在进行，还没有整机连续运行过。", f"As of {AS_OF}, step 9 (build) is under way. The complete machine has not run continuously yet."),
     "done_h": ("已经在桌上测过", "Tested on the bench"), "todo_h": ("还没完成", "Not done yet"),
     "log_a": ("看搭建记录", "Read the build log"),
@@ -95,14 +105,15 @@ a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}
 :focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:4px}
 .w{max-width:1240px;margin:0 auto;padding:0 32px}
 .bar{position:relative;z-index:3;display:flex;align-items:center;gap:26px;padding-top:22px;font-size:15px}
-.bar .logo{font-weight:800;font-size:22px;color:#fff;margin-right:12px}.bar .logo i{font-style:normal;color:var(--lime)}
-.bar a{color:var(--txt)}.lang{display:flex;margin-left:auto;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.bar .logo{font-weight:800;font-size:22px;color:#fff;margin-right:12px}
+.bar a{color:var(--txt)}.lang{white-space:nowrap;flex:none;display:flex;margin-left:auto;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .lang a,.lang b{padding:3px 13px;font-weight:400}.lang b{background:var(--txt);color:#0a1834}
 .hero{position:relative;overflow:hidden;background:linear-gradient(180deg,#132f66,var(--bg))}
 .hero .w.in{position:relative;z-index:2;min-height:660px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding-bottom:70px}
-.shot{position:absolute;z-index:1;right:max(-60px,calc(50vw - 700px));top:34px;height:calc(100% - 34px);aspect-ratio:1;
--webkit-mask:radial-gradient(ellipse 52% 64% at 47% 47%,#000 60%,rgba(0,0,0,.6) 80%,transparent 100%);mask:radial-gradient(ellipse 52% 64% at 47% 47%,#000 60%,rgba(0,0,0,.6) 80%,transparent 100%)}
+.shot{position:absolute;z-index:1;right:max(-60px,calc(50vw - 700px));top:34px;height:calc(100% - 34px);aspect-ratio:1}
+.shot img{-webkit-mask:radial-gradient(ellipse 52% 64% at 47% 47%,#000 60%,rgba(0,0,0,.6) 80%,transparent 100%);mask:radial-gradient(ellipse 52% 64% at 47% 47%,#000 60%,rgba(0,0,0,.6) 80%,transparent 100%)}
 .shot img{width:100%;height:100%;object-fit:cover;display:block}
+.shot span{position:absolute;left:52%;transform:translateX(-50%);bottom:1.5%;white-space:nowrap;font-size:15px;font-weight:700;color:#0a1834;background:var(--txt);padding:3px 14px;border-radius:7px}
 h1{font-size:clamp(36px,4.7vw,64px);line-height:1.18;font-weight:800;color:#fff;margin:0 0 22px;letter-spacing:-.01em;text-wrap:balance}
 .lead{max-width:31em;margin:0 0 32px;font-size:18px}
 .cta{display:flex;gap:14px;flex-wrap:wrap}.cta a{padding:11px 22px;border-radius:9px;font-weight:700;font-size:16px;border:1px solid var(--line);color:#fff;background:rgba(10,24,52,.55)}
@@ -136,10 +147,12 @@ h3{font-size:21px;color:#fff;margin:0 0 6px;line-height:1.35}.part p{margin:0;fo
 .now li:before{position:absolute;left:4px;content:"✓";color:var(--lime);font-weight:700}.now .todo li:before{content:"";top:19px;width:12px;height:12px;border:2px solid var(--dim);border-radius:50%}
 .more{margin:28px 0 0}
 footer{margin-top:90px;border-top:1px solid var(--line);padding:26px 0 46px;color:var(--dim);font-size:15px}
-@media(max-width:980px){.shot{position:relative;right:auto;height:auto;width:100%;max-width:560px;margin:0 auto 8px}.bar{width:100%}.hero{display:flex;flex-direction:column}
+@media(min-width:981px) and (max-width:1250px){.lead{max-width:44vw}}
+@media(max-width:980px){.shot{position:relative;right:auto;height:auto;width:100%;max-width:560px;margin:0 auto 30px}.bar{width:100%}.hero{display:flex;flex-direction:column}
 .hero .w.in{order:2;min-height:0;padding-bottom:20px;width:100%}.parts,.now{grid-template-columns:1fr}.part.bus{grid-row:auto}.part.bus img{min-height:0;height:300px}.look{grid-template-columns:1fr 1fr}
 .pl{grid-template-columns:repeat(11,96px)}.pl:before{width:1000px}.pl:after{animation:none;display:none}}
-@media(max-width:620px){body{font-size:16px}h1{font-size:33px}.w{padding:0 20px}.bar{gap:16px}.bar .n{display:none}.look{grid-template-columns:1fr}section{padding-top:60px}.lead{font-size:17px}}
+html[lang=en] h1{font-size:clamp(33px,3.3vw,48px)}
+@media(max-width:620px){body{font-size:16px}h1,html[lang=en] h1{font-size:33px}.bar .logo{font-size:18px;white-space:nowrap}.w{padding:0 20px}.bar{gap:16px}.bar .n{display:none}.look{grid-template-columns:1fr}section{padding-top:60px}.lead{font-size:17px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 """
 
@@ -184,8 +197,8 @@ def build(lang: int) -> str:
 </head>
 <body>
 <div class="hero">
-<div class="w bar"><span class="logo">ai<i>plant</i></span><a class="n" href="{flow}">{t['nav_flow']}</a><a class="n" href="#look">{t['nav_look']}</a><a class="n" href="#now">{t['nav_now']}</a><a class="n" href="{REPO}">GitHub</a><span class="lang">{other}</span></div>
-<div class="shot"><img src="docs/img/site/hero.jpg" alt="{t['hero_alt']}"></div>
+<div class="w bar"><span class="logo">{t['logo']}</span><a class="n" href="{flow}">{t['nav_flow']}</a><a class="n" href="#look">{t['nav_look']}</a><a class="n" href="#now">{t['nav_now']}</a><a class="n" href="{REPO}">GitHub</a><span class="lang">{other}</span></div>
+<div class="shot"><img src="docs/img/site/hero.jpg" alt="{t['hero_alt']}"><span>{t['tag']}</span></div>
 <div class="w in"><h1>{t['h1']}</h1><p class="lead">{t['lead']}</p>
 <div class="cta"><a href="{flow}">{t['cta1']}</a><a href="cad/out/layout.html">{t['cta2']}</a></div><p class="cap">{t['hero_cap']}</p></div>
 </div>

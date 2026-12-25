@@ -1,4 +1,4 @@
-# 按需造物 workflow：从一句需求到做出来的小设备
+# 按需造物 workflow：从需求到做出小设备，以桌面番茄箱为例
 
 > 2026-12-17 写。拿 aiplant（桌面水培番茄箱）从 12-08 到 12-17 的真实记录复盘出来：git log 全部 29 次提交、
 > [devlog.md](devlog.md)、[status.md](status.md)、[build/build-log.md](build/build-log.md)、[step9-build.md](step9-build.md)、
